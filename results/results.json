@@ -1,0 +1,2698 @@
+{
+ "meta": {
+  "data_sha256_16": "48c16e73b7b3451a",
+  "cutoff_day": 135,
+  "seed": 0,
+  "test_windows": [
+   [
+    115,
+    121
+   ],
+   [
+    122,
+    128
+   ],
+   [
+    129,
+    135
+   ]
+  ],
+  "metric": "WAPE = sum|pred-y| / sum y (lower is better)",
+  "domain_correlation": {
+   "ACC-DIGI~ACC-OKALA": 0.9812,
+   "ACC-DIGI~ACC-SNAPP": 0.9987,
+   "ACC-OKALA~ACC-SNAPP": 0.9854
+  },
+  "cat_note": "CAT-style = supervised analogue of You et al. 2022 (per-source models, learned correspondence, adaptive source weights); not a reproduction of the RL method."
+ },
+ "table": [
+  {
+   "k": 7,
+   "method": "Naive (plan x recent level)",
+   "wape": 0.023684683682250712,
+   "wape_ci": [
+    0.014876989950881662,
+    0.0326209932402051
+   ],
+   "mae": 1.0469712867990102,
+   "n_cells": 9
+  },
+  {
+   "k": 7,
+   "method": "Independent",
+   "wape": 0.040092426357599895,
+   "wape_ci": [
+    0.023704359602638926,
+    0.06007801501243684
+   ],
+   "mae": 1.8779141723393704,
+   "n_cells": 9
+  },
+  {
+   "k": 7,
+   "method": "Pooled",
+   "wape": 0.03151680688460038,
+   "wape_ci": [
+    0.02194080986390057,
+    0.043221139562813364
+   ],
+   "mae": 1.4712369173940074,
+   "n_cells": 9
+  },
+  {
+   "k": 7,
+   "method": "Pooled + domain",
+   "wape": 0.021567340622656177,
+   "wape_ci": [
+    0.016346104852313383,
+    0.027936411694067714
+   ],
+   "mae": 1.0065625495665051,
+   "n_cells": 9
+  },
+  {
+   "k": 7,
+   "method": "CAT-style v1 (pre-declared)",
+   "wape": 0.03600982480430168,
+   "wape_ci": [
+    0.022107453244129396,
+    0.05372416118345777
+   ],
+   "mae": 1.6814473354349895,
+   "n_cells": 9
+  },
+  {
+   "k": 7,
+   "method": "CAT-style",
+   "wape": 0.03272257816178972,
+   "wape_ci": [
+    0.020297250682281522,
+    0.04603499994661673
+   ],
+   "mae": 1.5248567649553255,
+   "n_cells": 9
+  },
+  {
+   "k": 14,
+   "method": "Naive (plan x recent level)",
+   "wape": 0.023684683682250685,
+   "wape_ci": [
+    0.014862901108363325,
+    0.033396898317448354
+   ],
+   "mae": 1.0469712867990086,
+   "n_cells": 9
+  },
+  {
+   "k": 14,
+   "method": "Independent",
+   "wape": 0.03890974053420963,
+   "wape_ci": [
+    0.023834589019100887,
+    0.05571805838061704
+   ],
+   "mae": 1.8114609742018846,
+   "n_cells": 9
+  },
+  {
+   "k": 14,
+   "method": "Pooled",
+   "wape": 0.033291204116352564,
+   "wape_ci": [
+    0.022357040839480875,
+    0.046727149567863425
+   ],
+   "mae": 1.5686189813978917,
+   "n_cells": 9
+  },
+  {
+   "k": 14,
+   "method": "Pooled + domain",
+   "wape": 0.02274761559550155,
+   "wape_ci": [
+    0.019242791955469494,
+    0.026207651908623036
+   ],
+   "mae": 1.0552023121407001,
+   "n_cells": 9
+  },
+  {
+   "k": 14,
+   "method": "CAT-style v1 (pre-declared)",
+   "wape": 0.03749107085814542,
+   "wape_ci": [
+    0.02385246173097191,
+    0.05354309791321323
+   ],
+   "mae": 1.7548215957261712,
+   "n_cells": 9
+  },
+  {
+   "k": 14,
+   "method": "CAT-style",
+   "wape": 0.03235814947631924,
+   "wape_ci": [
+    0.02327269486007406,
+    0.042552371423701295
+   ],
+   "mae": 1.5062835595763282,
+   "n_cells": 9
+  },
+  {
+   "k": 30,
+   "method": "Naive (plan x recent level)",
+   "wape": 0.02368468368225068,
+   "wape_ci": [
+    0.015163758686717594,
+    0.033119855914741925
+   ],
+   "mae": 1.0469712867990089,
+   "n_cells": 9
+  },
+  {
+   "k": 30,
+   "method": "Independent",
+   "wape": 0.04007567592099312,
+   "wape_ci": [
+    0.02148494783114047,
+    0.06615377192233643
+   ],
+   "mae": 1.8205242867864213,
+   "n_cells": 9
+  },
+  {
+   "k": 30,
+   "method": "Pooled",
+   "wape": 0.034874816720249,
+   "wape_ci": [
+    0.022250746683400487,
+    0.05032252967991163
+   ],
+   "mae": 1.6475098561349713,
+   "n_cells": 9
+  },
+  {
+   "k": 30,
+   "method": "Pooled + domain",
+   "wape": 0.022416712539585954,
+   "wape_ci": [
+    0.017499999396861952,
+    0.02798111137084897
+   ],
+   "mae": 1.0118047338555596,
+   "n_cells": 9
+  },
+  {
+   "k": 30,
+   "method": "CAT-style v1 (pre-declared)",
+   "wape": 0.03578475780138763,
+   "wape_ci": [
+    0.024362620368261274,
+    0.04899507829086806
+   ],
+   "mae": 1.6594588912371184,
+   "n_cells": 9
+  },
+  {
+   "k": 30,
+   "method": "CAT-style",
+   "wape": 0.029109318425506854,
+   "wape_ci": [
+    0.02130467960639941,
+    0.03727323769940881
+   ],
+   "mae": 1.3243936929004547,
+   "n_cells": 9
+  },
+  {
+   "k": "all",
+   "method": "Naive (plan x recent level)",
+   "wape": 0.023684683682250716,
+   "wape_ci": [
+    0.014980586529216381,
+    0.03291065907425748
+   ],
+   "mae": 1.04697128679901,
+   "n_cells": 9
+  },
+  {
+   "k": "all",
+   "method": "Independent",
+   "wape": 0.021016582563214425,
+   "wape_ci": [
+    0.01518805088034819,
+    0.02707251247342143
+   ],
+   "mae": 0.9362129851063299,
+   "n_cells": 9
+  },
+  {
+   "k": "all",
+   "method": "Pooled",
+   "wape": 0.026353334841355484,
+   "wape_ci": [
+    0.017583471449411796,
+    0.03692314962584747
+   ],
+   "mae": 1.2091683179675308,
+   "n_cells": 9
+  },
+  {
+   "k": "all",
+   "method": "Pooled + domain",
+   "wape": 0.02020754901354924,
+   "wape_ci": [
+    0.014991075073721275,
+    0.02560779417538866
+   ],
+   "mae": 0.9022690366962256,
+   "n_cells": 9
+  },
+  {
+   "k": "all",
+   "method": "CAT-style v1 (pre-declared)",
+   "wape": 0.03144971712602597,
+   "wape_ci": [
+    0.021588708921063668,
+    0.04238650349546983
+   ],
+   "mae": 1.4442338106002626,
+   "n_cells": 9
+  },
+  {
+   "k": "all",
+   "method": "CAT-style",
+   "wape": 0.026742136972202804,
+   "wape_ci": [
+    0.019092628698177346,
+    0.03391902361602982
+   ],
+   "mae": 1.2231283202593948,
+   "n_cells": 9
+  }
+ ],
+ "paired_vs_independent": [
+  {
+   "k": 7,
+   "method": "CAT-style",
+   "mean_diff_wape": -0.007369848195810176,
+   "ci": [
+    -0.027485013000385052,
+    0.01692413182114847
+   ],
+   "wins": 5,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": 7,
+   "method": "CAT-style v1 (pre-declared)",
+   "mean_diff_wape": -0.004082601553298219,
+   "ci": [
+    -0.02673935484176584,
+    0.020931883094407258
+   ],
+   "wins": 5,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": 7,
+   "method": "Naive (plan x recent level)",
+   "mean_diff_wape": -0.016407742675349186,
+   "ci": [
+    -0.029186872040367035,
+    -0.0030237342115756135
+   ],
+   "wins": 6,
+   "n": 9,
+   "verdict": "better"
+  },
+  {
+   "k": 7,
+   "method": "Pooled",
+   "mean_diff_wape": -0.00857561947299952,
+   "ci": [
+    -0.02690924369314327,
+    0.009047444202333124
+   ],
+   "wins": 5,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": 7,
+   "method": "Pooled + domain",
+   "mean_diff_wape": -0.018525085734943724,
+   "ci": [
+    -0.039376178604506575,
+    0.0018163868292525077
+   ],
+   "wins": 5,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": 14,
+   "method": "CAT-style",
+   "mean_diff_wape": -0.006551591057890402,
+   "ci": [
+    -0.02548962458651869,
+    0.011834054513896478
+   ],
+   "wins": 5,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": 14,
+   "method": "CAT-style v1 (pre-declared)",
+   "mean_diff_wape": -0.001418669676064229,
+   "ci": [
+    -0.02260901092311172,
+    0.021117990773965725
+   ],
+   "wins": 5,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": 14,
+   "method": "Naive (plan x recent level)",
+   "mean_diff_wape": -0.015225056851958959,
+   "ci": [
+    -0.025648632432578936,
+    -0.0038238491067934615
+   ],
+   "wins": 6,
+   "n": 9,
+   "verdict": "better"
+  },
+  {
+   "k": 14,
+   "method": "Pooled",
+   "mean_diff_wape": -0.005618536417857085,
+   "ci": [
+    -0.024558952438343398,
+    0.010124856779510081
+   ],
+   "wins": 3,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": 14,
+   "method": "Pooled + domain",
+   "mean_diff_wape": -0.016162124938708094,
+   "ci": [
+    -0.03222582853677174,
+    -0.0005183222588407337
+   ],
+   "wins": 6,
+   "n": 9,
+   "verdict": "better"
+  },
+  {
+   "k": 30,
+   "method": "CAT-style",
+   "mean_diff_wape": -0.010966357495486264,
+   "ci": [
+    -0.03724218892156372,
+    0.008295820141348765
+   ],
+   "wins": 5,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": 30,
+   "method": "CAT-style v1 (pre-declared)",
+   "mean_diff_wape": -0.004290918119605491,
+   "ci": [
+    -0.031055278426179774,
+    0.01974026896994251
+   ],
+   "wins": 5,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": 30,
+   "method": "Naive (plan x recent level)",
+   "mean_diff_wape": -0.01639099223874244,
+   "ci": [
+    -0.03559842738338,
+    -0.0024697837082654187
+   ],
+   "wins": 6,
+   "n": 9,
+   "verdict": "better"
+  },
+  {
+   "k": 30,
+   "method": "Pooled",
+   "mean_diff_wape": -0.00520085920074412,
+   "ci": [
+    -0.025973740062610395,
+    0.013082675516402539
+   ],
+   "wins": 3,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": 30,
+   "method": "Pooled + domain",
+   "mean_diff_wape": -0.017658963381407163,
+   "ci": [
+    -0.04072348919196676,
+    -0.0014408435995139008
+   ],
+   "wins": 6,
+   "n": 9,
+   "verdict": "better"
+  },
+  {
+   "k": "all",
+   "method": "CAT-style",
+   "mean_diff_wape": 0.0057255544089883795,
+   "ci": [
+    -0.00047164437361124227,
+    0.012638634641685352
+   ],
+   "wins": 3,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": "all",
+   "method": "CAT-style v1 (pre-declared)",
+   "mean_diff_wape": 0.010433134562811546,
+   "ci": [
+    0.0008807974345724664,
+    0.02232156174406563
+   ],
+   "wins": 2,
+   "n": 9,
+   "verdict": "worse"
+  },
+  {
+   "k": "all",
+   "method": "Naive (plan x recent level)",
+   "mean_diff_wape": 0.002668101119036292,
+   "ci": [
+    -0.0008040569852871431,
+    0.006720280497998087
+   ],
+   "wins": 3,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": "all",
+   "method": "Pooled",
+   "mean_diff_wape": 0.0053367522781410555,
+   "ci": [
+    -0.0035493432297793353,
+    0.01360618549842442
+   ],
+   "wins": 3,
+   "n": 9,
+   "verdict": "no significant difference"
+  },
+  {
+   "k": "all",
+   "method": "Pooled + domain",
+   "mean_diff_wape": -0.0008090335496651868,
+   "ci": [
+    -0.002201350657739086,
+    0.0004100162879656674
+   ],
+   "wins": 5,
+   "n": 9,
+   "verdict": "no significant difference"
+  }
+ ],
+ "cells": [
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 7,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.8351149983803009,
+   "wape": 0.01877667555244788,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 7,
+   "method": "Independent",
+   "mae": 0.45104012655768483,
+   "wape": 0.010141159162431886,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 7,
+   "method": "Pooled",
+   "mae": 1.2874117015240294,
+   "wape": 0.02894608750749959,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 7,
+   "method": "Pooled + domain",
+   "mae": 0.7941122827759105,
+   "wape": 0.017854772953205696,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 7,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 1.0990296068715968,
+   "wape": 0.02471051578619222,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 7,
+   "method": "CAT-style",
+   "mae": 1.045997499974865,
+   "wape": 0.02351814507438133,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 14,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.8351149983802971,
+   "wape": 0.018776675552447795,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 14,
+   "method": "Independent",
+   "mae": 0.5185398395053075,
+   "wape": 0.011658818661254237,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 14,
+   "method": "Pooled",
+   "mae": 1.1263272454292428,
+   "wape": 0.025324274254833083,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 14,
+   "method": "Pooled + domain",
+   "mae": 0.7907462505589161,
+   "wape": 0.017779091286656574,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 14,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 1.1278823236882525,
+   "wape": 0.02535923854117056,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 14,
+   "method": "CAT-style",
+   "mae": 1.0689335464924186,
+   "wape": 0.024033837769101486,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 30,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.8351149983802978,
+   "wape": 0.01877667555244781,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 30,
+   "method": "Independent",
+   "mae": 0.6559089639506845,
+   "wape": 0.014747417819019674,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 30,
+   "method": "Pooled",
+   "mae": 0.9101956276254878,
+   "wape": 0.020464783918774352,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 30,
+   "method": "Pooled + domain",
+   "mae": 0.8682435601201727,
+   "wape": 0.019521536148312233,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 30,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 1.2823760785078586,
+   "wape": 0.02883286686152573,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": 30,
+   "method": "CAT-style",
+   "mae": 1.23441306061928,
+   "wape": 0.02775446924304591,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": "all",
+   "method": "Naive (plan x recent level)",
+   "mae": 0.8351149983803009,
+   "wape": 0.01877667555244788,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": "all",
+   "method": "Independent",
+   "mae": 0.8414427066739624,
+   "wape": 0.01891894736633106,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": "all",
+   "method": "Pooled",
+   "mae": 0.8798616880176166,
+   "wape": 0.01978275743936825,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": "all",
+   "method": "Pooled + domain",
+   "mae": 0.8056254982961452,
+   "wape": 0.018113635400662794,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": "all",
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.9960792271473822,
+   "wape": 0.02239578562108675,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "115-121",
+   "k": "all",
+   "method": "CAT-style",
+   "mae": 0.9433951222481811,
+   "wape": 0.02121123936532313,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 7,
+   "method": "Naive (plan x recent level)",
+   "mae": 1.593391642371218,
+   "wape": 0.033427796693102474,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 7,
+   "method": "Independent",
+   "mae": 3.1238823634735815,
+   "wape": 0.06553599363930591,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 7,
+   "method": "Pooled",
+   "mae": 0.6298937424120749,
+   "wape": 0.013214554036616954,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 7,
+   "method": "Pooled + domain",
+   "mae": 0.7742301669063819,
+   "wape": 0.0162425909141199,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 7,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 1.2517764685892705,
+   "wape": 0.0262610447955791,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 7,
+   "method": "CAT-style",
+   "mae": 1.1972275129338081,
+   "wape": 0.02511666111049947,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 14,
+   "method": "Naive (plan x recent level)",
+   "mae": 1.5933916423712156,
+   "wape": 0.033427796693102425,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 14,
+   "method": "Independent",
+   "mae": 2.687517747805149,
+   "wape": 0.056381491212695437,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 14,
+   "method": "Pooled",
+   "mae": 0.5293505643377993,
+   "wape": 0.011105256594499286,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 14,
+   "method": "Pooled + domain",
+   "mae": 1.1465324751004042,
+   "wape": 0.024053128848260226,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 14,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 1.5603542128333425,
+   "wape": 0.03273470376573446,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 14,
+   "method": "CAT-style",
+   "mae": 1.4517485591251578,
+   "wape": 0.030456263478150163,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 30,
+   "method": "Naive (plan x recent level)",
+   "mae": 1.593391642371218,
+   "wape": 0.033427796693102474,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 30,
+   "method": "Independent",
+   "mae": 2.864467026611062,
+   "wape": 0.060093713844987316,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 30,
+   "method": "Pooled",
+   "mae": 0.46081940610114425,
+   "wape": 0.009667539988135894,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 30,
+   "method": "Pooled + domain",
+   "mae": 1.4134024716737685,
+   "wape": 0.029651800105044094,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 30,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 1.854441856835665,
+   "wape": 0.03890437461893004,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": 30,
+   "method": "CAT-style",
+   "mae": 1.8047530817253556,
+   "wape": 0.037861952763469,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": "all",
+   "method": "Naive (plan x recent level)",
+   "mae": 1.5933916423712167,
+   "wape": 0.033427796693102446,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": "all",
+   "method": "Independent",
+   "mae": 1.0435363313996235,
+   "wape": 0.021892370588803292,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": "all",
+   "method": "Pooled",
+   "mae": 0.3750113952991163,
+   "wape": 0.007867371929352092,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": "all",
+   "method": "Pooled + domain",
+   "mae": 1.0595000869063316,
+   "wape": 0.022227274550482484,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": "all",
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 1.505058509026801,
+   "wape": 0.03157465403552729,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "122-128",
+   "k": "all",
+   "method": "CAT-style",
+   "mae": 1.4596279536989945,
+   "wape": 0.030621565462216668,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 7,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.4677149112797027,
+   "wape": 0.007679447331410287,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 7,
+   "method": "Independent",
+   "mae": 2.1457277925065092,
+   "wape": 0.03523087071355488,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 7,
+   "method": "Pooled",
+   "mae": 2.0500307674320606,
+   "wape": 0.033659613851503734,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 7,
+   "method": "Pooled + domain",
+   "mae": 0.8399744974995517,
+   "wape": 0.013791606292017658,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 7,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.8738163644681788,
+   "wape": 0.014347258525278931,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 7,
+   "method": "CAT-style",
+   "mae": 0.8991086581079611,
+   "wape": 0.01476253465228083,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 14,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.46771491127969966,
+   "wape": 0.007679447331410237,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 14,
+   "method": "Independent",
+   "mae": 2.0118419775557714,
+   "wape": 0.033032589154551366,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 14,
+   "method": "Pooled",
+   "mae": 2.1498901852867,
+   "wape": 0.03529921336279961,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 14,
+   "method": "Pooled + domain",
+   "mae": 0.875518191442064,
+   "wape": 0.014375200954091746,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 14,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.8734152317503229,
+   "wape": 0.01434067229613509,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 14,
+   "method": "CAT-style",
+   "mae": 1.0017967000326162,
+   "wape": 0.016448577561129742,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 30,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.46771491127970205,
+   "wape": 0.007679447331410276,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 30,
+   "method": "Independent",
+   "mae": 1.3840970137400017,
+   "wape": 0.02272559600354968,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 30,
+   "method": "Pooled",
+   "mae": 2.2052834017149334,
+   "wape": 0.036208718871003596,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 30,
+   "method": "Pooled + domain",
+   "mae": 0.585870286436176,
+   "wape": 0.009619449581829316,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 30,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.8406254798100357,
+   "wape": 0.013802294820962274,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": 30,
+   "method": "CAT-style",
+   "mae": 0.6757804041335402,
+   "wape": 0.011095690763725055,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": "all",
+   "method": "Naive (plan x recent level)",
+   "mae": 0.46771491127970205,
+   "wape": 0.007679447331410276,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": "all",
+   "method": "Independent",
+   "mae": 0.4901444122592402,
+   "wape": 0.008047719044131388,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": "all",
+   "method": "Pooled",
+   "mae": 1.3829948762921154,
+   "wape": 0.02270749992348274,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": "all",
+   "method": "Pooled + domain",
+   "mae": 0.5268865555458672,
+   "wape": 0.008650991138751533,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": "all",
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.8148376487427452,
+   "wape": 0.01337888242658143,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-DIGI",
+   "window": "129-135",
+   "k": "all",
+   "method": "CAT-style",
+   "mae": 0.620930242023084,
+   "wape": 0.010195101706399347,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 7,
+   "method": "Naive (plan x recent level)",
+   "mae": 1.0323939099449344,
+   "wape": 0.025034956245777857,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 7,
+   "method": "Independent",
+   "mae": 0.49817720814025923,
+   "wape": 0.012080509666218757,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 7,
+   "method": "Pooled",
+   "mae": 1.6922693148908383,
+   "wape": 0.041036553825297466,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 7,
+   "method": "Pooled + domain",
+   "mae": 1.5687740029733912,
+   "wape": 0.03804186381344252,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 7,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 2.850476261773378,
+   "wape": 0.06912240357649069,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 7,
+   "method": "CAT-style",
+   "mae": 2.6224281280983575,
+   "wape": 0.06359236800238512,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 14,
+   "method": "Naive (plan x recent level)",
+   "mae": 1.0323939099449335,
+   "wape": 0.025034956245777833,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 14,
+   "method": "Independent",
+   "mae": 0.6981975404043504,
+   "wape": 0.01693088723844268,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 14,
+   "method": "Pooled",
+   "mae": 1.685453605348989,
+   "wape": 0.04087127680407479,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 14,
+   "method": "Pooled + domain",
+   "mae": 1.234026701443805,
+   "wape": 0.029924435023464094,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 14,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 2.839397045725064,
+   "wape": 0.0688537389840951,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 14,
+   "method": "CAT-style",
+   "mae": 2.4795901301322467,
+   "wape": 0.06012862902168265,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 30,
+   "method": "Naive (plan x recent level)",
+   "mae": 1.0323939099449302,
+   "wape": 0.02503495624577775,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 30,
+   "method": "Independent",
+   "mae": 0.7879649104770058,
+   "wape": 0.019107694133968962,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 30,
+   "method": "Pooled",
+   "mae": 1.8746831514378468,
+   "wape": 0.04545998404179536,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 30,
+   "method": "Pooled + domain",
+   "mae": 1.074054617127745,
+   "wape": 0.026045204341434924,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 30,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 2.692666613062991,
+   "wape": 0.0652956107093797,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": 30,
+   "method": "CAT-style",
+   "mae": 2.1238102430124246,
+   "wape": 0.05150117217466618,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": "all",
+   "method": "Naive (plan x recent level)",
+   "mae": 1.0323939099449366,
+   "wape": 0.025034956245777906,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": "all",
+   "method": "Independent",
+   "mae": 0.9806973708371443,
+   "wape": 0.023781345020300267,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": "all",
+   "method": "Pooled",
+   "mae": 1.8802624551532794,
+   "wape": 0.0455952789355876,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": "all",
+   "method": "Pooled + domain",
+   "mae": 1.0174177301436387,
+   "wape": 0.024671792532351515,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": "all",
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 2.6286763041835055,
+   "wape": 0.063743882664958,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "115-121",
+   "k": "all",
+   "method": "CAT-style",
+   "mae": 1.8514726654418674,
+   "wape": 0.0448971431573663,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 7,
+   "method": "Naive (plan x recent level)",
+   "mae": 2.2042759961127505,
+   "wape": 0.05160512365481355,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 7,
+   "method": "Independent",
+   "mae": 4.240800105398979,
+   "wape": 0.09928294561134732,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 7,
+   "method": "Pooled",
+   "mae": 3.045898339485017,
+   "wape": 0.07130865677724121,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 7,
+   "method": "Pooled + domain",
+   "mae": 0.9427982079388583,
+   "wape": 0.022072198848066917,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 7,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 2.463989479722484,
+   "wape": 0.05768537243497455,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 7,
+   "method": "CAT-style",
+   "mae": 2.0767329152473315,
+   "wape": 0.04861916523990409,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 14,
+   "method": "Naive (plan x recent level)",
+   "mae": 2.2042759961127496,
+   "wape": 0.05160512365481354,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 14,
+   "method": "Independent",
+   "mae": 3.6512587446553226,
+   "wape": 0.08548097395514133,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 14,
+   "method": "Pooled",
+   "mae": 3.2991214953535026,
+   "wape": 0.07723695808519906,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 14,
+   "method": "Pooled + domain",
+   "mae": 1.2353850491712925,
+   "wape": 0.028922058007354676,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 14,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 2.1014412496728507,
+   "wape": 0.049197621229799184,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 14,
+   "method": "CAT-style",
+   "mae": 1.6630470842331149,
+   "wape": 0.03893421267435386,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 30,
+   "method": "Naive (plan x recent level)",
+   "mae": 2.204275996112751,
+   "wape": 0.05160512365481357,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 30,
+   "method": "Independent",
+   "mae": 5.832379796624894,
+   "wape": 0.13654400861663632,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 30,
+   "method": "Pooled",
+   "mae": 3.625972675483709,
+   "wape": 0.08488899240262864,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 30,
+   "method": "Pooled + domain",
+   "mae": 1.6623582321257875,
+   "wape": 0.03891808570194152,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 30,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 1.8822076082575334,
+   "wape": 0.0440650610628854,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": 30,
+   "method": "CAT-style",
+   "mae": 1.614033853739543,
+   "wape": 0.03778674573972174,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": "all",
+   "method": "Naive (plan x recent level)",
+   "mae": 2.204275996112751,
+   "wape": 0.05160512365481357,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": "all",
+   "method": "Independent",
+   "mae": 1.575857985485698,
+   "wape": 0.03689299631571868,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": "all",
+   "method": "Pooled",
+   "mae": 2.538147457955966,
+   "wape": 0.05942151239361793,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": "all",
+   "method": "Pooled + domain",
+   "mae": 1.541189712690224,
+   "wape": 0.03608136451114237,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": "all",
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 1.7312298645084903,
+   "wape": 0.040530465055382714,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "122-128",
+   "k": "all",
+   "method": "CAT-style",
+   "mae": 1.5221442139835286,
+   "wape": 0.035635483270517396,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 7,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.4073046480674399,
+   "wape": 0.007509567699224088,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 7,
+   "method": "Independent",
+   "mae": 1.9084226913411564,
+   "wape": 0.0351860197701179,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 7,
+   "method": "Pooled",
+   "mae": 1.2319599643994004,
+   "wape": 0.022713923838794916,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 7,
+   "method": "Pooled + domain",
+   "mae": 1.9848966260533298,
+   "wape": 0.03659598695971899,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 7,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 4.434327668112007,
+   "wape": 0.08175669976325914,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 7,
+   "method": "CAT-style",
+   "mae": 3.707092475383218,
+   "wape": 0.06834850042409796,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 14,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.4073046480674402,
+   "wape": 0.007509567699224095,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 14,
+   "method": "Independent",
+   "mae": 1.9102101200708537,
+   "wape": 0.03521897499691653,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 14,
+   "method": "Pooled",
+   "mae": 2.0121953131081582,
+   "wape": 0.037099299012529695,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 14,
+   "method": "Pooled + domain",
+   "mae": 1.5676581413516326,
+   "wape": 0.028903266873032733,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 14,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 4.546331765273438,
+   "wape": 0.0838217445748395,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 14,
+   "method": "CAT-style",
+   "mae": 3.111488836096409,
+   "wape": 0.05736722173663265,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 30,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.40730464806743816,
+   "wape": 0.007509567699224057,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 30,
+   "method": "Independent",
+   "mae": 1.3729512240211277,
+   "wape": 0.025313411505218333,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 30,
+   "method": "Pooled",
+   "mae": 2.594762054149316,
+   "wape": 0.04784021346543954,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 30,
+   "method": "Pooled + domain",
+   "mae": 0.8911793908629015,
+   "wape": 0.016430875511958678,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 30,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 3.7785098625993934,
+   "wape": 0.06966523890657353,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": 30,
+   "method": "CAT-style",
+   "mae": 1.8221989076804688,
+   "wape": 0.03359629241553103,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": "all",
+   "method": "Naive (plan x recent level)",
+   "mae": 0.4073046480674404,
+   "wape": 0.007509567699224098,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": "all",
+   "method": "Independent",
+   "mae": 0.7324750926264717,
+   "wape": 0.013504808555887537,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": "all",
+   "method": "Pooled",
+   "mae": 1.2520622215209944,
+   "wape": 0.02308455368914915,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": "all",
+   "method": "Pooled + domain",
+   "mae": 0.5631810722841889,
+   "wape": 0.01038349650392271,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": "all",
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 2.7665434225952135,
+   "wape": 0.05100738531562729,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-OKALA",
+   "window": "129-135",
+   "k": "all",
+   "method": "CAT-style",
+   "mae": 2.100447132401992,
+   "wape": 0.038726417717683786,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 7,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.92225461613216,
+   "wape": 0.024058816073012867,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 7,
+   "method": "Independent",
+   "mae": 0.5106339058453777,
+   "wape": 0.013320884500314201,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 7,
+   "method": "Pooled",
+   "mae": 0.9329033829674331,
+   "wape": 0.024336609990454776,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 7,
+   "method": "Pooled + domain",
+   "mae": 0.82254653276406,
+   "wape": 0.021457735637323304,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 7,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.8371059229967425,
+   "wape": 0.021837545817306327,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 7,
+   "method": "CAT-style",
+   "mae": 0.8328900646119696,
+   "wape": 0.021727566902920947,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 14,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.9222546161321594,
+   "wape": 0.024058816073012856,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 14,
+   "method": "Independent",
+   "mae": 0.5919531344019353,
+   "wape": 0.015442255680050487,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 14,
+   "method": "Pooled",
+   "mae": 0.9141868546442543,
+   "wape": 0.02384835272985011,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 14,
+   "method": "Pooled + domain",
+   "mae": 0.8592149888819361,
+   "wape": 0.022414304057789637,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 14,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.8992774918284341,
+   "wape": 0.023459412830306975,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 14,
+   "method": "CAT-style",
+   "mae": 0.9071773910573663,
+   "wape": 0.023665497158018252,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 30,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.9222546161321604,
+   "wape": 0.02405881607301288,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 30,
+   "method": "Independent",
+   "mae": 0.7573363910907437,
+   "wape": 0.01975660150671505,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 30,
+   "method": "Pooled",
+   "mae": 0.8867094613941278,
+   "wape": 0.023131551166803332,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 30,
+   "method": "Pooled + domain",
+   "mae": 0.8857308255576086,
+   "wape": 0.023106021536285444,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 30,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.9264414713027258,
+   "wape": 0.02416803838181024,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": 30,
+   "method": "CAT-style",
+   "mae": 0.9303996301016328,
+   "wape": 0.024271294698303462,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": "all",
+   "method": "Naive (plan x recent level)",
+   "mae": 0.922254616132161,
+   "wape": 0.024058816073012895,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": "all",
+   "method": "Independent",
+   "mae": 0.8706577563139432,
+   "wape": 0.022712811034276775,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": "all",
+   "method": "Pooled",
+   "mae": 0.8674382316171959,
+   "wape": 0.022628823433492068,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": "all",
+   "method": "Pooled + domain",
+   "mae": 0.8208560443326609,
+   "wape": 0.021413635939112895,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": "all",
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.831195141111924,
+   "wape": 0.021683351507267582,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "115-121",
+   "k": "all",
+   "method": "CAT-style",
+   "mae": 0.8162318764638999,
+   "wape": 0.021293005472971305,
+   "n_train_target": 339,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 7,
+   "method": "Naive (plan x recent level)",
+   "mae": 1.4209912536443083,
+   "wape": 0.03469862363550055,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 7,
+   "method": "Independent",
+   "mae": 2.447427509122258,
+   "wape": 0.05976276475763653,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 7,
+   "method": "Pooled",
+   "mae": 0.548133557232605,
+   "wape": 0.013384656630098494,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 7,
+   "method": "Pooled + domain",
+   "mae": 0.470158665592754,
+   "wape": 0.011480618578427713,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 7,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.5657096520886491,
+   "wape": 0.01381384034169957,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 7,
+   "method": "CAT-style",
+   "mae": 0.5794472278148287,
+   "wape": 0.014149292772222561,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 14,
+   "method": "Naive (plan x recent level)",
+   "mae": 1.4209912536443094,
+   "wape": 0.03469862363550058,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 14,
+   "method": "Independent",
+   "mae": 2.819233390790405,
+   "wape": 0.06884174558906804,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 14,
+   "method": "Pooled",
+   "mae": 0.5131722069536038,
+   "wape": 0.012530949239564744,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 14,
+   "method": "Pooled + domain",
+   "mae": 0.766689498622553,
+   "wape": 0.01872148775706234,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 14,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.8030444437845242,
+   "wape": 0.01960922479008722,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 14,
+   "method": "CAT-style",
+   "mae": 0.8046327446010947,
+   "wape": 0.019648008879794173,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 30,
+   "method": "Naive (plan x recent level)",
+   "mae": 1.4209912536443075,
+   "wape": 0.034698623635500525,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 30,
+   "method": "Independent",
+   "mae": 1.908325239499529,
+   "wape": 0.046598639569174545,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 30,
+   "method": "Pooled",
+   "mae": 0.4961256125169652,
+   "wape": 0.012114695189367754,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 30,
+   "method": "Pooled + domain",
+   "mae": 1.0171118265574497,
+   "wape": 0.024836451578728425,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 30,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.9758937537030145,
+   "wape": 0.023829963753213144,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": 30,
+   "method": "CAT-style",
+   "mae": 0.9930436403955779,
+   "wape": 0.024248740056171086,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": "all",
+   "method": "Naive (plan x recent level)",
+   "mae": 1.4209912536443106,
+   "wape": 0.03469862363550061,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": "all",
+   "method": "Independent",
+   "mae": 1.3552544909745763,
+   "wape": 0.03309342361682105,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": "all",
+   "method": "Pooled",
+   "mae": 0.6303899612179277,
+   "wape": 0.015393243239042419,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": "all",
+   "method": "Pooled + domain",
+   "mae": 1.153491304042738,
+   "wape": 0.028166648121973833,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": "all",
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 1.0736443594599816,
+   "wape": 0.026216897149604203,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "122-128",
+   "k": "all",
+   "method": "CAT-style",
+   "mae": 1.0648308965973516,
+   "wape": 0.026001684684353932,
+   "n_train_target": 360,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 7,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.5392996052582762,
+   "wape": 0.010371146254966853,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 7,
+   "method": "Independent",
+   "mae": 1.5751158486685286,
+   "wape": 0.03029068939747171,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 7,
+   "method": "Pooled",
+   "mae": 1.8226314862026063,
+   "wape": 0.035050605503896284,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 7,
+   "method": "Pooled + domain",
+   "mae": 0.8615719635943107,
+   "wape": 0.0165686916075829,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 7,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.7567945942925992,
+   "wape": 0.014553742197934602,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 7,
+   "method": "CAT-style",
+   "mae": 0.7627864024255909,
+   "wape": 0.014668969277415213,
+   "n_train_target": 18,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 14,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.5392996052582729,
+   "wape": 0.010371146254966788,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 14,
+   "method": "Independent",
+   "mae": 1.4143962726278663,
+   "wape": 0.027199928319766666,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 14,
+   "method": "Pooled",
+   "mae": 1.8878733621187762,
+   "wape": 0.03630525696382263,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 14,
+   "method": "Pooled + domain",
+   "mae": 1.0210495126936994,
+   "wape": 0.019635567551801913,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 14,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 1.0422505969793125,
+   "wape": 0.02004328071114063,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 14,
+   "method": "CAT-style",
+   "mae": 1.0681370444165286,
+   "wape": 0.02054109700801017,
+   "n_train_target": 39,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 30,
+   "method": "Naive (plan x recent level)",
+   "mae": 0.5392996052582739,
+   "wape": 0.010371146254966808,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 30,
+   "method": "Independent",
+   "mae": 0.8212880150627464,
+   "wape": 0.0157940002896682,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 30,
+   "method": "Pooled",
+   "mae": 1.7730373147912122,
+   "wape": 0.03409687143829255,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 30,
+   "method": "Pooled + domain",
+   "mae": 0.7082913942384268,
+   "wape": 0.013620988350738978,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 30,
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.7019672970548473,
+   "wape": 0.013499371097208605,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": 30,
+   "method": "CAT-style",
+   "mae": 0.7211104146962684,
+   "wape": 0.01386750797492824,
+   "n_train_target": 87,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": "all",
+   "method": "Naive (plan x recent level)",
+   "mae": 0.5392996052582723,
+   "wape": 0.010371146254966775,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": "all",
+   "method": "Independent",
+   "mae": 0.5358507193863081,
+   "wape": 0.010304821526659774,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": "all",
+   "method": "Pooled",
+   "mae": 1.0763465746335672,
+   "wape": 0.020698972589107065,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": "all",
+   "method": "Pooled + domain",
+   "mae": 0.6322733260242362,
+   "wape": 0.012159102423543008,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": "all",
+   "method": "CAT-style v1 (pre-declared)",
+   "mae": 0.6508398186263209,
+   "wape": 0.01251615035819848,
+   "n_train_target": 381,
+   "n_test": 21
+  },
+  {
+   "target": "ACC-SNAPP",
+   "window": "129-135",
+   "k": "all",
+   "method": "CAT-style",
+   "mae": 0.6290747794756555,
+   "wape": 0.012097591912993377,
+   "n_train_target": 381,
+   "n_test": 21
+  }
+ ]
+}

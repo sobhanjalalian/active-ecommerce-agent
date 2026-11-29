@@ -1,0 +1,11 @@
+# Python >= 3.10
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.4
+openpyxl>=3.1
+fastapi>=0.115
+uvicorn>=0.30
+httpx>=0.27
+google-auth>=2.29   # Google sign-in token verification
+requests>=2.31      # transport used by google-auth
+pytest>=8
