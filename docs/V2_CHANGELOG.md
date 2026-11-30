@@ -1,5 +1,14 @@
 # V2 Changelog and Capability Status
 
+## 2.0.0-alpha.2 — 2026-11-30
+### Added
+Digikala public catalogue collector (`app/connectors/digikala_public.py`): search, category listing and
+product page for any query, normalised to toman; registered for search_results / products / prices /
+availability / promotions. **Off by default**; not verified against the live site.
+Routes `GET /api/v2/digikala/status`, `GET /api/v2/digikala/search`, `GET /api/v2/digikala/products/{id}`,
+`POST /api/v2/digikala/collect`. Manual check `python -m app.connectors.digikala_check`.
+`tests/test_v2_digikala.py` (20 tests, synthetic fixtures).
+
 ## 2.0.0-alpha.1 — 2026-11-30
 First V2 delivery: Phases 0–3 foundation, promotion intelligence, KPI engine, budget optimizer, two agents,
 approval workflow, V2 API. V1 is unchanged and all 81 V1 tests still pass. Total: 119 passed.

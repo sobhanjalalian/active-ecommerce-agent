@@ -1,0 +1,117 @@
+{
+ "status": 200,
+ "data": {
+  "products": [
+   {
+    "id": 1001,
+    "title_fa": "شامپو نمونه یک ۴۰۰ میلی‌لیتر",
+    "title_en": "Sample Shampoo One 400ml",
+    "status": "marketable",
+    "url": {
+     "base": null,
+     "uri": "/product/dkp-1001/"
+    },
+    "data_layer": {
+     "brand": "اکتیو",
+     "category": "شامپو"
+    },
+    "rating": {
+     "rate": 86,
+     "count": 120
+    },
+    "images": {
+     "main": {
+      "url": [
+       "https://dkstatics-public.digikala.com/1001.jpg"
+      ]
+     }
+    },
+    "default_variant": {
+     "id": 10010,
+     "seller": {
+      "id": 1,
+      "title": "فروشگاه نمونه"
+     },
+     "price": {
+      "selling_price": 1200000,
+      "rrp_price": 1500000,
+      "discount_percent": 20,
+      "is_incredible": true,
+      "is_promotion": true
+     }
+    }
+   },
+   {
+    "id": 1002,
+    "title_fa": "شامپو نمونه دو",
+    "title_en": "Sample Shampoo Two",
+    "status": "marketable",
+    "url": {
+     "base": null,
+     "uri": "/product/dkp-1002/"
+    },
+    "data_layer": {
+     "brand": "برند دیگر",
+     "category": "شامپو"
+    },
+    "rating": {
+     "rate": 86,
+     "count": 120
+    },
+    "images": {
+     "main": {
+      "url": [
+       "https://dkstatics-public.digikala.com/1002.jpg"
+      ]
+     }
+    },
+    "default_variant": {
+     "id": 10020,
+     "seller": {
+      "id": 1,
+      "title": "فروشگاه نمونه"
+     },
+     "price": {
+      "selling_price": 900000,
+      "rrp_price": 900000,
+      "discount_percent": 0,
+      "is_incredible": false,
+      "is_promotion": false
+     }
+    }
+   },
+   {
+    "id": 1003,
+    "title_fa": "شامپو نمونه سه",
+    "title_en": "Sample Shampoo Three",
+    "status": "out_of_stock",
+    "url": {
+     "base": null,
+     "uri": "/product/dkp-1003/"
+    },
+    "data_layer": {
+     "brand": "اکتیو",
+     "category": "شامپو"
+    },
+    "rating": {
+     "rate": 86,
+     "count": 120
+    },
+    "images": {
+     "main": {
+      "url": [
+       "https://dkstatics-public.digikala.com/1003.jpg"
+      ]
+     }
+    },
+    "default_variant": []
+   }
+  ],
+  "pager": {
+   "current_page": 1,
+   "total_pages": 7,
+   "total_items": 140
+  }
+ },
+ "_fixture_note": "SYNTHETIC fixture shaped like api.digikala.com responses (assumed shape, not a saved real response)."
+}

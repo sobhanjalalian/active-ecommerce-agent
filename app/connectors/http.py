@@ -101,7 +101,7 @@ class PoliteHttpClient:
                 elif r.status_code >= 500:
                     last_error, status = f"HTTP {r.status_code}", "TEMPORARILY_UNAVAILABLE"
                 elif r.status_code >= 400:
-                    raise CollectionError("ERROR", f"HTTP {r.status_code}")
+                    raise CollectionError("ERROR", f"HTTP {r.status_code} for {url}: {r.text[:200]!r}")
                 else:
                     return HttpResponse(str(r.url), r.status_code, r.text, attempt)
             if attempt < self.s.http_max_retries:
