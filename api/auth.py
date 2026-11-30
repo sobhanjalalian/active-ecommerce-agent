@@ -165,10 +165,38 @@ def _unb64(s: str) -> bytes:
     return base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
 
 
+REVOKED = RUNTIME / "revoked_sessions.json"
+_revoked_lock = threading.Lock()
+
+
+def _load_revoked() -> dict[str, float]:
+    """sid -> exp of logged-out sessions; entries past their expiry are dropped."""
+    try:
+        data = json.loads(REVOKED.read_text(encoding="utf-8"))
+    except (FileNotFoundError, ValueError):
+        return {}
+    now = time.time()
+    return {sid: exp for sid, exp in data.items() if exp > now}
+
+
+def revoke(token: str | None) -> None:
+    """Logout: the token stops working on the server, not only in this browser."""
+    data = read_token(token)
+    if not data or not data.get("sid"):
+        return
+    with _revoked_lock:
+        revoked = _load_revoked()
+        revoked[data["sid"]] = data["exp"]
+        RUNTIME.mkdir(parents=True, exist_ok=True)
+        tmp = REVOKED.with_name(REVOKED.name + ".tmp")
+        tmp.write_text(json.dumps(revoked), encoding="utf-8")
+        os.replace(tmp, REVOKED)
+
+
 def make_token(user: dict) -> str:
     hours = float(setting("SESSION_HOURS", "12") or 12)
-    payload = _b64(json.dumps({**user, "role": MANAGER_ROLE, "exp": time.time() + hours * 3600},
-                              ensure_ascii=False).encode())
+    payload = _b64(json.dumps({**user, "role": MANAGER_ROLE, "sid": secrets.token_hex(16),
+                               "exp": time.time() + hours * 3600}, ensure_ascii=False).encode())
     sig = _b64(hmac.new(_secret(), payload.encode(), hashlib.sha256).digest())
     return f"{payload}.{sig}"
 
@@ -184,7 +212,14 @@ def read_token(token: str | None) -> dict | None:
         data = json.loads(_unb64(payload))
     except Exception:
         return None
-    return data if data.get("exp", 0) > time.time() else None
+    if data.get("exp", 0) <= time.time():
+        return None
+    sid = data.get("sid")
+    if not sid:            # tokens from before logout revocation existed: treat as expired
+        return None
+    if sid in _load_revoked():
+        return None
+    return data
 
 
 def cookie_from_headers(headers) -> str | None:

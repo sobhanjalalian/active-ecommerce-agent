@@ -38,6 +38,22 @@ def test_tampered_or_missing_token_is_rejected():
     assert auth.read_token(tok[:-2] + ("AA" if not tok.endswith("AA") else "BB")) is None
 
 
+def test_logout_revokes_the_token_on_the_server(tmp_path, monkeypatch):
+    monkeypatch.setattr(auth, "REVOKED", tmp_path / "revoked.json")
+    tok, other = auth.make_token({"email": "a"}), auth.make_token({"email": "a"})
+    auth.revoke(tok)
+    assert auth.read_token(tok) is None              # a copied cookie no longer works
+    assert auth.read_token(other)["email"] == "a"    # other sessions are untouched
+    auth.revoke("garbage")                           # bad input is ignored
+
+
+def test_scheduler_interval_is_parsed_safely(monkeypatch):
+    from api import main
+    for raw, want in (("", None), ("abc", None), ("-5", None), ("0", None), ("30", 30.0)):
+        monkeypatch.setenv("PIPELINE_INTERVAL_MIN", raw)
+        assert main._interval_minutes() == want, raw
+
+
 def test_wrong_password_then_lockout():
     for _ in range(5):
         with pytest.raises(auth.AuthError) as e:

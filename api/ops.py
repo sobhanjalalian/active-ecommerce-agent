@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import threading
 from pathlib import Path
 
@@ -125,7 +126,7 @@ def overview(account: str | None = None, month: str | None = None) -> dict:
                 {"name": "فروش روزانه اکانت", "level": "اکانت × محصول × روز", "unit": "عدد (فروش خالص)",
                  "as_of": f"تا پایان روز {w.config.last_sales_day}"},
                 {"name": "مشاهده قیمت و موجودی", "level": "عرضه × فروشگاه/لوکیشن", "unit": "تومان / وضعیت",
-                 "as_of": f"آخرین مشاهده ساعت {last_obs:g}" if last_obs else "بدون مشاهده",
+                 "as_of": f"آخرین مشاهده ساعت {last_obs:g}" if last_obs is not None else "بدون مشاهده",
                  "freshness": f"آستانه تازگی {w.config.max_observation_age_h:g} ساعت"},
                 {"name": "موجودی اکانت", "level": "جمع کل اکانت (نه فروشگاه)", "unit": "عدد",
                  "as_of": f"گزارش ساعت {float(stock.iloc[-1]['report_hour']):g}" if len(stock) else "—"},
@@ -309,13 +310,25 @@ def comparison() -> dict:
     return clean(scenarios.compare(wb(), wb()))
 
 
+_acceptance_lock = threading.Lock()
+
+
+def write_json_atomic(path: Path, data) -> None:
+    """Write to a temp file next to `path`, then swap it in: readers never see a half-written file."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data, ensure_ascii=False, indent=1), encoding="utf-8")
+    os.replace(tmp, path)
+
+
 def acceptance_results(rerun: bool = False) -> dict:
-    if rerun or not ACCEPTANCE.exists():
-        res = acceptance.run(DATA)
-        ACCEPTANCE.parent.mkdir(exist_ok=True)
-        ACCEPTANCE.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
-        return res
-    return json.loads(ACCEPTANCE.read_text(encoding="utf-8"))
+    # one rerun at a time (it is slow and rewrites the file); concurrent callers wait and get its result
+    with _acceptance_lock:
+        if rerun or not ACCEPTANCE.exists():
+            res = acceptance.run(DATA)
+            write_json_atomic(ACCEPTANCE, res)
+            return res
+        return json.loads(ACCEPTANCE.read_text(encoding="utf-8"))
 
 
 # ------------------------------------------------------------------ budget & matching

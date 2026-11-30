@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
+import logging
 import threading
-import time
+from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -17,7 +17,46 @@ from core.cases import CaseError
 
 from . import auth, ops, service
 
-app = FastAPI(title="Active e-commerce accounts – manager panel")
+log = logging.getLogger("active.scheduler")
+
+
+# optional scheduled pipeline: PIPELINE_INTERVAL_MIN=30 runs it every 30 minutes (idempotent)
+def _interval_minutes() -> float | None:
+    raw = auth.setting("PIPELINE_INTERVAL_MIN")
+    if not raw:
+        return None
+    try:
+        minutes = float(raw)
+    except ValueError:
+        log.warning("PIPELINE_INTERVAL_MIN=%r is not a number; scheduled pipeline disabled", raw)
+        return None
+    if minutes <= 0:
+        log.warning("PIPELINE_INTERVAL_MIN=%r must be positive; scheduled pipeline disabled", raw)
+        return None
+    return minutes
+
+
+def _scheduler(minutes: float, stop: threading.Event):
+    while not stop.wait(minutes * 60):
+        try:
+            ops.run_pipeline("schedule", "زمان‌بندی خودکار")
+        except Exception:      # keep the loop alive, but never silently
+            log.exception("scheduled pipeline run failed")
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    """Start the scheduler when the server starts (not on import), stop it on shutdown."""
+    stop = threading.Event()
+    minutes = _interval_minutes()
+    if minutes:
+        threading.Thread(target=_scheduler, args=(minutes, stop), daemon=True, name="pipeline-scheduler").start()
+        log.info("scheduled pipeline every %g minutes", minutes)
+    yield
+    stop.set()
+
+
+app = FastAPI(title="Active e-commerce accounts – manager panel", lifespan=lifespan)
 app.add_middleware(auth.AuthGate)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"],
                    allow_headers=["*"], allow_credentials=True)
@@ -76,7 +115,8 @@ def auth_me(request: Request):
 
 
 @app.post("/api/auth/logout")
-def auth_logout():
+def auth_logout(request: Request):
+    auth.revoke(request.cookies.get(auth.COOKIE))
     r = JSONResponse({"ok": True})
     r.delete_cookie(auth.COOKIE, path="/")
     return r
@@ -267,21 +307,6 @@ def ops_budget_decide(proposal_id: str, body: DecideIn, request: Request):
 @app.get("/api/ops/matching")
 def ops_matching(status: str | None = None):
     return ops.matching_view(status)
-
-
-# optional scheduled pipeline: PIPELINE_INTERVAL_MIN=30 runs it every 30 minutes (idempotent)
-def _scheduler(minutes: float):
-    while True:
-        time.sleep(minutes * 60)
-        try:
-            ops.run_pipeline("schedule", "زمان‌بندی خودکار")
-        except Exception:      # a failed run is recorded; keep the loop alive
-            pass
-
-
-_interval = auth.setting("PIPELINE_INTERVAL_MIN")
-if _interval:
-    threading.Thread(target=_scheduler, args=(float(_interval),), daemon=True).start()
 
 
 DIST = Path(__file__).resolve().parents[1] / "frontend" / "dist"

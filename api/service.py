@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from functools import lru_cache
+import os
+import threading
 from pathlib import Path
 
 import numpy as np
@@ -59,9 +60,17 @@ def cells(target: str | None = None, window: str | None = None, k: str | None = 
     return out
 
 
-@lru_cache(maxsize=1)
+_wb_cache: dict = {}
+_wb_lock = threading.Lock()
+
+
 def _workbook():
-    return ingest.load(DATA)
+    """The workbook, reloaded whenever the data file's content changes (the ops pipeline may reload it too)."""
+    h = _data_hash()
+    with _wb_lock:
+        if _wb_cache.get("hash") != h:
+            _wb_cache.update(hash=h, wb=ingest.load(DATA))
+        return _wb_cache["wb"]
 
 
 def domains() -> dict:
@@ -95,10 +104,15 @@ def domains() -> dict:
     }
 
 
+_rerun_lock = threading.Lock()
+
+
 def rerun() -> dict:
-    """Recompute the experiment from the data file and overwrite results.json."""
-    res = experiment.run(DATA)
-    RESULTS.parent.mkdir(exist_ok=True)
-    RESULTS.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
-    _workbook.cache_clear()
-    return results_status()
+    """Recompute the experiment from the data file and overwrite results.json (one rerun at a time)."""
+    with _rerun_lock:
+        res = experiment.run(DATA)
+        RESULTS.parent.mkdir(exist_ok=True)
+        tmp = RESULTS.with_name(RESULTS.name + ".tmp")
+        tmp.write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(tmp, RESULTS)        # readers never see a half-written results.json
+        return results_status()
