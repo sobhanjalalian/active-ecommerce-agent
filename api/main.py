@@ -15,6 +15,8 @@ from pydantic import BaseModel
 
 from core.cases import CaseError
 
+from app import api_v2
+
 from . import auth, ops, service
 
 log = logging.getLogger("active.scheduler")
@@ -57,6 +59,7 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="Active e-commerce accounts – manager panel", lifespan=lifespan)
+app.include_router(api_v2.router)          # V2: connectors, ingestion, promotions, analytics, budget, agents
 app.add_middleware(auth.AuthGate)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"],
                    allow_headers=["*"], allow_credentials=True)
@@ -75,7 +78,7 @@ class GoogleIn(BaseModel):
 
 def _session_response(user: dict) -> JSONResponse:
     r = JSONResponse({"ok": True, "user": {k: user.get(k) for k in ("email", "name", "picture", "method")}})
-    r.set_cookie(auth.COOKIE, auth.make_token(user), httponly=True, samesite="lax",
+    r.set_cookie(auth.COOKIE, auth.make_token(user), httponly=True, samesite="lax", secure=auth.is_production(),
                  max_age=int(float(auth.setting("SESSION_HOURS", "12") or 12) * 3600), path="/")
     return r
 

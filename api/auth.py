@@ -96,7 +96,14 @@ class AuthError(Exception):
         self.code, self.status = code, status
 
 
+def is_production() -> bool:
+    return setting("APP_ENV", "development").lower() == "production"
+
+
 def password_login(email: str, password: str) -> dict:
+    if is_production() and using_default_password():
+        # the demo password is public (README); never accept it on a production deployment
+        raise AuthError("default_password_disabled", 403)
     email = (email or "").strip().lower()
     with _lock:
         recent = [t for t in _fail.get(email, []) if time.time() - t < 60]
