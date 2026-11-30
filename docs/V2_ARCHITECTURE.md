@@ -52,7 +52,8 @@ measured need. Revisit when a collection run exceeds the HTTP timeout or several
 **D5 — Connectors return status, not data, when they cannot collect.** No private API contract and no
 verified public page structure were available, so no endpoint or HTML selector is guessed. Each
 capability reports `NOT_CONFIGURED`, `AUTH_REQUIRED` or `UNSUPPORTED` with the reason; parsers plug in
-through `app.connectors.base.PARSERS` once verified.
+through `app.connectors.base.PARSERS`. The first one is Digikala's catalogue JSON parser
+(`digikala_public.py`), off by default and fail-closed (`ParseError` → no data) until verified live.
 
 **D6 — Deterministic numbers, no LLM.** Every number (discount, KPI, allocation) comes from tested code.
 No LLM is called anywhere in V2; agents report `llm_tokens: 0`.

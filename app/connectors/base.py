@@ -8,8 +8,9 @@ whether that is possible right now (`AccessStatus`). Three access methods exist:
                  page parser for that capability (robots.txt and rate limits are always honoured)
   file_import    internal reports uploaded by a person (handled by app.ingestion, not here)
 
-No page parser or API endpoint mapping ships with V2, because neither the platforms' private API
-contracts nor a verified page structure were available. Those capabilities therefore report
+No private API endpoint mapping ships, because the platforms' API contracts were not available. The only
+public parsers are Digikala's catalogue JSON parsers (digikala_public.py: search / category / product),
+which are off unless DIGIKALA_PUBLIC_COLLECTION_ENABLED=true. Everything else reports
 NOT_CONFIGURED / AUTH_REQUIRED / UNSUPPORTED with the reason, and the pipeline continues.
 """
 
@@ -66,8 +67,9 @@ class PageParser(Protocol):
     def parse(self, url: str, html: str) -> list[dict]: ...
 
 
-# (platform, capability) -> parser. Empty in V2: add a parser only after verifying the page structure
-# and the site's terms of use. Tests register fakes here.
+# (platform, capability) -> parser. Digikala's public parsers register themselves from digikala_public.py
+# (inactive until enabled in .env); add others only after checking the page structure and the site's
+# terms of use. Tests register fakes here.
 PARSERS: dict[tuple[str, Capability], PageParser] = {}
 
 

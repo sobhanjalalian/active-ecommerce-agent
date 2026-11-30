@@ -17,8 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_service_table_equals_experiment():
     api_table = service.results_summary()["table"]
     code_table = experiment.run(service.DATA)["table"]
-    assert [(r["method"], r["k"], r["wape"]) for r in api_table] == \
-           [(r["method"], r["k"], r["wape"]) for r in code_table]
+    # same rows; WAPE equal up to floating-point noise (Windows and Linux differ in the last digit)
+    assert [(r["method"], r["k"]) for r in api_table] == [(r["method"], r["k"]) for r in code_table]
+    assert [r["wape"] for r in api_table] == pytest.approx([r["wape"] for r in code_table], rel=1e-9)
 
 
 def test_results_are_fresh():

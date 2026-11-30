@@ -42,6 +42,41 @@ up to `HTTP_MAX_RETRIES` · timeout `HTTP_TIMEOUT_S`. No CAPTCHA solving, no log
 3. Register it: `PARSERS[("digikala", Capability.PRICES)] = MyParser()`.
 4. Add a fixture-based test with a saved, legally obtained page.
 
+## Digikala public catalogue collector (`digikala_public.py`)
+Off by default. Enabled only with `DIGIKALA_PUBLIC_COLLECTION_ENABLED=true` and
+`DIGIKALA_PUBLIC_BASE_URL=https://api.digikala.com`. Works for any search text, category slug or product id
+(not tied to the Active brand). It reads the JSON the Digikala website itself loads, instead of HTML: the
+site is rendered by JavaScript, so HTML scrapers such as ArefShojaei/Digikala-scraper no longer see prices.
+
+| Capability | Request | Records returned |
+|---|---|---|
+| search_results | `/v1/search/?q=&page=` or `/v1/categories/{slug}/search/?page=` | every product, with `result_rank`, `result_page`, `total_pages`, `total_items` |
+| products, availability | same, or `/v2/product/{id}/` | every product |
+| prices | same | products that show a price |
+| promotions | same | products whose shown reference price is above the sale price |
+
+Record fields: `platform_product_id` (`dkp-<id>`), `title`, `title_en`, `brand`, `category`, `sale_price`,
+`list_price` (null when not shown or below the sale price — a discount is never invented), `discount_pct`,
+`discount_percent_shown`, `is_incredible_offer`, `availability`, `seller`, `rating_rate`, `rating_count`,
+`url`, `image`, `observed_at`, plus `sale_price_rial` / `list_price_rial`. **Prices are converted from rial to
+toman (÷ 10).**
+
+**Not verified against the live site** (built without internet access). The endpoint paths, the JSON
+envelope `{status, data}` and the rial unit are assumptions; any mismatch makes `parse()` raise
+`ParseError` → status ERROR, no data.
+
+**Live check, 2026-11-30 (from the developer's machine):** robots.txt did not block the requests, but
+`/v1/search/?q=` answered `{"status":404}` and `/v2/product/{id}/` answered **HTTP 403** to the identified
+client. Digikala therefore refuses this automated access; the collector correctly reports
+`AUTH_REQUIRED` and does not retry or disguise itself. It stays off. Going further needs Digikala's
+permission or an official (seller-center / partner) API for the Active account; until then use file import.
+
+Verify on a connected machine with
+`python -m app.connectors.digikala_check "query"` (saves raw responses to `data/runtime/digikala_check/`).
+Digikala's terms of use were not reviewed here, and `robots.txt` decides: if it is unreachable or disallows
+the path, the status is UNSUPPORTED and nothing is requested. Tests: `tests/test_v2_digikala.py` (synthetic
+fixtures in `tests/fixtures/digikala/`).
+
 ## What is needed from the business to go live
 | Platform | Needed |
 |---|---|

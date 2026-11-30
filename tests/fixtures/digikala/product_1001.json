@@ -1,0 +1,54 @@
+{
+ "status": 200,
+ "data": {
+  "product": {
+   "id": 1001,
+   "title_fa": "شامپو نمونه یک ۴۰۰ میلی‌لیتر",
+   "title_en": "Sample Shampoo One 400ml",
+   "status": "marketable",
+   "url": {
+    "base": null,
+    "uri": "/product/dkp-1001/"
+   },
+   "data_layer": {
+    "brand": "اکتیو",
+    "category": "شامپو"
+   },
+   "rating": {
+    "rate": 86,
+    "count": 120
+   },
+   "images": {
+    "main": {
+     "url": [
+      "https://dkstatics-public.digikala.com/1001.jpg"
+     ]
+    }
+   },
+   "default_variant": {
+    "id": 10010,
+    "seller": {
+     "id": 1,
+     "title": "فروشگاه نمونه"
+    },
+    "price": {
+     "selling_price": 1200000,
+     "rrp_price": 1500000,
+     "discount_percent": 20,
+     "is_incredible": false,
+     "is_promotion": true
+    }
+   },
+   "brand": {
+    "code": "active",
+    "title_fa": "اکتیو",
+    "title_en": "Active"
+   },
+   "category": {
+    "code": "shampoo",
+    "title_fa": "شامپو"
+   }
+  }
+ },
+ "_fixture_note": "SYNTHETIC fixture shaped like api.digikala.com responses (assumed shape, not a saved real response)."
+}

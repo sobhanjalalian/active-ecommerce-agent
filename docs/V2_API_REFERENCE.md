@@ -8,6 +8,10 @@ Base: `/api/v2`. Every route needs a manager session cookie (401 otherwise). Int
 |---|---|---|
 | GET | /connectors | per-platform, per-capability access status (fetches nothing) |
 | POST | /ingestion/collect | `{capability, platforms?}` — run collectors independently; unavailable ones recorded |
+| GET | /digikala/status | is Digikala public collection enabled; status of each public capability (fetches nothing) |
+| GET | /digikala/search | `q` (search text) **or** `category` (slug, e.g. category-shampoo), `page`, `pages` (1–5). Any brand. Returns normalised items (toman), nothing stored; audited |
+| GET | /digikala/products/{id} | one product page (`123456` or `dkp-123456`); nothing stored; audited |
+| POST | /digikala/collect | `{capability: products/prices/availability/promotions, q? \| category? \| product_ids?, page?, pages?}` — stores observations with origin LIVE through validation/quarantine/promotion detection |
 | POST | /ingestion/import | multipart: `file` (.csv/.xlsx/.json, ≤ UPLOAD_MAX_MB), `dataset`, `origin` (IMPORTED or SIMULATED), `platform?` |
 | GET | /ingestion/datasets | accepted datasets, file types, origins |
 | GET | /ingestion/runs | run history; filters `platform`, `status` |

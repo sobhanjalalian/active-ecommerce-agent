@@ -6,6 +6,7 @@ approval is taken from the server-side session (`request.state.user`), never fro
 
 from __future__ import annotations
 
+import threading
 from datetime import date
 from typing import Literal
 
@@ -20,12 +21,13 @@ from app.agents.agents import BudgetAgent, orchestrate
 from app.analytics.kpi import media_kpis
 from app.config import PLATFORMS, DataOrigin, load_settings
 from app.connectors.base import Capability
-from app.connectors.platforms import all_connectors
+from app.connectors import digikala_public as dk
+from app.connectors.platforms import all_connectors, get_connector
 from app.db import as_utc, budget_optimization_runs, get_engine, ingestion_runs, quarantined_records, raw_records, utcnow
 from app.governance import audit, list_audit
 from app.ingestion.datasets import DATASETS
 from app.ingestion.readers import ALLOWED, UnsupportedFile
-from app.ingestion.runner import collect_all, import_file
+from app.ingestion.runner import collect as collect_one, collect_all, import_file
 from app.intelligence import promotions as promo
 from app.optimization.budget import SCENARIOS, compare
 from app.optimization.inputs import lines_from_history
@@ -61,6 +63,108 @@ class CollectIn(BaseModel):
 def collect(body: CollectIn, request: Request, eng: Engine = Depends(engine)):
     """Run one capability on each platform independently; unavailable ones are recorded, not faked."""
     return collect_all(eng, body.capability, actor=actor(request), platforms=body.platforms)
+
+
+# ------------------------------------------------------------------ Digikala public catalogue
+# Any search text, category or product id (not only Active). OFF unless DIGIKALA_PUBLIC_COLLECTION_ENABLED=true
+# and DIGIKALA_PUBLIC_BASE_URL are set; then every call goes through the polite HTTP client.
+_dk_lock = threading.Lock()                 # one Digikala request sequence at a time (keeps the interval honest)
+_dk_cache: dict = {}
+
+
+def digikala_connector():                   # overridden in tests
+    s = load_settings()
+    ps = s.platforms["digikala"]
+    key = (ps.public_collection_enabled, ps.public_base_url)
+    with _dk_lock:
+        if key not in _dk_cache:            # reuse the client: robots.txt cache + per-host interval survive
+            _dk_cache.clear()
+            _dk_cache[key] = get_connector("digikala", s)
+        return _dk_cache[key]
+
+
+def _dk_fetch(con, cap: Capability, params: dict):
+    try:
+        with _dk_lock:
+            return con.fetch(cap, **params)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+
+
+def _dk_out(res, query: dict) -> dict:
+    first = res.records[0] if res.records else {}
+    return {"platform": "digikala", "capability": res.capability.value, "status": res.status.value,
+            "reason": res.reason, "method": res.method, "request_id": res.request_id,
+            "fetched_at": res.fetched_at.isoformat(), "query": query, "count": len(res.records),
+            "pager": {"total_pages": first.get("total_pages"), "total_items": first.get("total_items")}
+            if "total_pages" in first else None,
+            "price_unit": "toman", "items": res.records}
+
+
+def _dk_audit(eng: Engine, request: Request, action: str, res, query: dict) -> None:
+    with eng.begin() as c:
+        audit(c, actor(request), action, "digikala", res.request_id,
+              {"query": query, "status": res.status.value, "count": len(res.records)})
+
+
+@router.get("/digikala/status")
+def digikala_status(con=Depends(digikala_connector)):
+    """Is public collection enabled, and what each public capability would do right now (fetches nothing)."""
+    h = con.health_check()
+    caps = {c["capability"]: c for c in h["capabilities"]}
+    return {"enabled": con.settings.public_collection_enabled, "base_url": con.settings.public_base_url,
+            "connected": h["connected"],
+            "capabilities": {k.value: {"status": caps[k.value]["status"], "reason": caps[k.value]["reason"]}
+                             for k in dk.PARSER_BY_CAPABILITY}}
+
+
+@router.get("/digikala/search")
+def digikala_search(request: Request, q: str | None = Query(None, max_length=100),
+                    category: str | None = Query(None, max_length=100),
+                    page: int = Query(1, ge=1, le=500), pages: int = Query(1, ge=1, le=dk.MAX_PAGES),
+                    con=Depends(digikala_connector), eng: Engine = Depends(engine)):
+    """Search text (`q`) or a category slug (`category`, e.g. category-shampoo). Nothing is stored."""
+    query = {k: v for k, v in {"q": q, "category": category, "page": page, "pages": pages}.items() if v}
+    res = _dk_fetch(con, Capability.SEARCH_RESULTS, query)
+    _dk_audit(eng, request, "digikala.search", res, query)
+    return _dk_out(res, query)
+
+
+@router.get("/digikala/products/{product_id}")
+def digikala_product(product_id: str, request: Request, con=Depends(digikala_connector),
+                     eng: Engine = Depends(engine)):
+    """One product page by id (123456 or dkp-123456). Nothing is stored."""
+    query = {"product_id": product_id}
+    res = _dk_fetch(con, Capability.PRODUCTS, query)
+    _dk_audit(eng, request, "digikala.product", res, query)
+    if res.status.value == "AVAILABLE" and not res.records:
+        raise HTTPException(404, "product not found")
+    out = _dk_out(res, query)
+    out["item"] = res.records[0] if res.records else None
+    return out
+
+
+class DigikalaCollectIn(BaseModel):
+    capability: Literal["products", "prices", "availability", "promotions"] = "prices"
+    q: str | None = Field(None, max_length=100)
+    category: str | None = Field(None, max_length=100)
+    product_ids: list[str] | None = Field(None, max_length=dk.MAX_PRODUCT_IDS)
+    page: int = Field(1, ge=1, le=500)
+    pages: int = Field(1, ge=1, le=dk.MAX_PAGES)
+
+
+@router.post("/digikala/collect")
+def digikala_collect(body: DigikalaCollectIn, request: Request, con=Depends(digikala_connector),
+                     eng: Engine = Depends(engine)):
+    """Collect and STORE observations (origin LIVE) through the normal ingestion pipeline: validation,
+    quarantine, de-duplication, promotion detection and audit. Changes nothing on Digikala."""
+    params = body.model_dump(exclude_none=True, exclude={"capability"})
+    try:
+        with _dk_lock:
+            return collect_one(eng, "digikala", Capability(body.capability), actor=actor(request),
+                               connector=con, **params)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
 
 
 @router.post("/ingestion/import")
