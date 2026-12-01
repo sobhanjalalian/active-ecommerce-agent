@@ -72,8 +72,9 @@ class CaseStore:
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
         cols = {r[1] for r in self.db.execute("PRAGMA table_info(drafts)")}
-        if "impact" not in cols:          # added after the first release; old databases get the column here
-            self.db.execute("ALTER TABLE drafts ADD COLUMN impact TEXT")
+        for col in ("impact", "llm"):     # added after the first release; old databases get the columns here
+            if col not in cols:
+                self.db.execute(f"ALTER TABLE drafts ADD COLUMN {col} TEXT")
 
     # ------------------------------------------------------------ ids & low level
     def _next(self, table: str, col: str, prefix: str, width: int = 3) -> str:
@@ -124,6 +125,8 @@ class CaseStore:
         for k in ("evidence", "missing", "trace"):
             d[k] = json.loads(d[k] or "[]")
         d["impact"] = json.loads(d["impact"]) if d.get("impact") else None
+        d["llm"] = json.loads(d["llm"]) if d.get("llm") else None
+        d["author"] = "model" if (d["llm"] or {}).get("used") else "rules"
         return d
 
     def cases(self, status: str | None = None, only_open: bool = False) -> list[dict]:
@@ -291,20 +294,29 @@ class CaseStore:
 
     # ------------------------------------------------------------ drafts & human decisions
     def save_draft(self, case_id: str, hour: float, decision: str, action: str, reason: str, priority: float,
-                   evidence: list, missing: list, trace: list, run_id: str, impact: dict | None = None) -> str:
+                   evidence: list, missing: list, trace: list, run_id: str, impact: dict | None = None,
+                   llm: dict | None = None) -> str:
         did = self._next("drafts", "draft_id", "DRAFT-", 4)
         self._supersede_pending(case_id)
         self.db.execute("INSERT INTO drafts (draft_id, case_id, hour, decision, action, reason, priority, evidence, missing, "
-                        "trace, approval_status, decided_by, decided_hour, final_action, run_id, impact) "
-                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                        "trace, approval_status, decided_by, decided_hour, final_action, run_id, impact, llm) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         (did, case_id, float(hour), decision, action, reason, float(priority),
                          json.dumps(evidence, ensure_ascii=False, default=str),
                          json.dumps(missing, ensure_ascii=False), json.dumps(trace, ensure_ascii=False, default=str),
                          PENDING, None, None, None, run_id,
-                         json.dumps(impact, ensure_ascii=False) if impact else None))
+                         json.dumps(impact, ensure_ascii=False) if impact else None,
+                         json.dumps(llm, ensure_ascii=False, default=str) if llm else None))
         self._event(case_id, hour, EV_DRAFT, self._status(case_id), PENDING, did, "عامل",
                     f"{decision}: {action} (بدون اقدام بیرونی)")
         return did
+
+    def set_draft_llm(self, draft_id: str, llm: dict | None) -> None:
+        """Record the latest model review on a draft that a re-run kept unchanged (metadata only, not content)."""
+        if llm:
+            self.db.execute("UPDATE drafts SET llm=? WHERE draft_id=?",
+                            (json.dumps(llm, ensure_ascii=False, default=str), draft_id))
+            self.db.commit()
 
     def _supersede_pending(self, case_id: str) -> None:
         """Retire the case's still-pending drafts so only the latest one can be approved."""

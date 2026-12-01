@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { DECISION_TONE, L, accName, api, num, tv, impactKind, impactLabel } from "../lib.jsx";
-import { Card, Empty, Kpi, Loading, VChip, Reason, Txt } from "../ui.jsx";
+import { Author, Card, Empty, Kpi, Loading, VChip, Reason, Txt } from "../ui.jsx";
 import { DraftActions } from "./Cases.jsx";
 
 export default function Approvals({ notify, tick, refresh, openCase }) {
@@ -46,7 +46,7 @@ export default function Approvals({ notify, tick, refresh, openCase }) {
                     <td><a href="#" onClick={(e) => { e.preventDefault(); openCase(r.case_id); }}>{r.case_id}</a>
                       <div className="sub">{accName(r.account_id)} · {tv(r.issue_type)}</div>
                       <div className="sub ltr">{r.scope_id}</div></td>
-                    <td><VChip value={r.decision} tones={DECISION_TONE} /></td>
+                    <td><VChip value={r.decision} tones={DECISION_TONE} /><Author r={r} /></td>
                     <td><div style={{ fontWeight: 500 }}><Txt>{r.action}</Txt></div><Reason text={r.reason} style={{ marginTop: 6 }} />
                       {r.missing?.length > 0 && <div className="sub" style={{ color: "var(--red)" }}>{L("داده ناقص: ", "Missing: ")}{r.missing.join(L("؛ ", "; "))}</div>}</td>
                     <td className="n" style={{ whiteSpace: "nowrap" }}>{impactLabel(r.impact)

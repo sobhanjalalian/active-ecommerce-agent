@@ -221,11 +221,11 @@ class Tools:
 
     # the only write ----------------------------------------------------
     def write_draft_action(self, case_id, decision, action, reason, priority, evidence, missing, run_id,
-                           impact=None) -> str:
+                           impact=None, llm=None) -> str:
         t0 = time.perf_counter()
         assert decision in DECISIONS
         did = self.store.save_draft(case_id, self.as_of, decision, action, reason, priority, evidence, missing,
-                                    list(self.trace), run_id, impact)
+                                    list(self.trace), run_id, impact, llm)
         return self._log("write_draft_action", {"case_id": case_id, "decision": decision}, {"draft_id": did}, t0)
 
 
@@ -507,10 +507,12 @@ def _group(items: list[tuple[dict, dict, "Tools"]]) -> None:
 
 
 def run_agent(store: CaseStore, wb, as_of: float, case_ids: list[str] | None = None,
-              broken_tools: set[str] | None = None) -> dict:
+              broken_tools: set[str] | None = None, use_llm: bool | None = None, client=None) -> dict:
     """Review open cases, write one draft per case (skipped if an identical pending draft exists).
 
-    Two passes: decide every case first, then join related ones (same product, same problem), then write."""
+    Passes: the rules decide every case; if a language model is configured (core/llm.py), the model reviews the
+    most costly LLM_MAX_CASES cases with the same tools and its draft replaces the rule draft only when it
+    passes the guard (core/llm_agent.py); related cases are joined; drafts are written."""
     run_id = "RUN-" + uuid.uuid4().hex[:8]
     t_start = time.perf_counter()
     items = []
@@ -528,7 +530,9 @@ def run_agent(store: CaseStore, wb, as_of: float, case_ids: list[str] | None = N
                  "priority": 1.0, "evidence": [], "missing": [f"خروجی ابزار {e}"]}
         d.setdefault("impact", None)
         d["priority"] = round(rank_key(d), 4)
+        d["author"], d["llm"] = "rules", None
         items.append((c, d, tools))
+    llm_meta = _model_pass(items, store, wb, as_of, broken_tools, use_llm, client)
     _group(items)
     results = []
     for c, d, tools in items:
@@ -538,7 +542,9 @@ def run_agent(store: CaseStore, wb, as_of: float, case_ids: list[str] | None = N
                 and last["action"] == d["action"] and [x["ref"] for x in last["evidence"]] == [x["ref"] for x in d["evidence"]])
         draft_id = last["draft_id"] if same else tools.write_draft_action(
             c["case_id"], d["decision"], d["action"], d["reason"], d["priority"], d["evidence"], d["missing"], run_id,
-            d["impact"])["draft_id"]
+            d["impact"], d["llm"])["draft_id"]
+        if same:
+            store.set_draft_llm(draft_id, d["llm"])
         results.append({"case_id": c["case_id"], "issue_type": c["issue_type"], "account_id": c["account_id"],
                         "scope_id": c["scope_id"], **d, "draft_id": draft_id, "reused_draft": bool(same),
                         "tools": [x["tool"] for x in tools.trace], "tool_calls": len(tools.trace),
@@ -548,7 +554,39 @@ def run_agent(store: CaseStore, wb, as_of: float, case_ids: list[str] | None = N
         r["rank"] = i
     return {"run_id": run_id, "as_of": as_of, "results": results,
             "elapsed_ms": round((time.perf_counter() - t_start) * 1000, 1),
-            "tool_calls": sum(r["tool_calls"] for r in results), "llm_tokens": 0}
+            "tool_calls": sum(r["tool_calls"] for r in results), "llm_tokens": llm_meta["tokens"], "llm": llm_meta}
+
+
+def _model_pass(items, store, wb, as_of, broken_tools, use_llm, client) -> dict:
+    """Let the model review the costliest cases (by the rule ranking). Never raises: any failure keeps the rules."""
+    from . import llm, llm_agent
+    meta = {"enabled": False, "model": None, "reviewed": 0, "used": 0, "overruled": 0, "errors": 0,
+            "tokens": 0, "requests": 0, "ms": 0.0}
+    try:
+        client = client or llm.Client()
+    except Exception:                               # pragma: no cover
+        return meta
+    if use_llm is False or (use_llm is None and not client.s.enabled):
+        return meta
+    meta.update(enabled=True, model=client.s.model, provider=client.s.provider, mode=client.s.mode)
+    order = sorted(range(len(items)), key=lambda i: -items[i][1]["priority"])[:max(0, client.s.max_cases)]
+    for i in order:
+        c, d, tools = items[i]
+        nd, ntools, info = llm_agent.review(c, wb, as_of, store, d, client, broken_tools)
+        meta["reviewed"] += 1
+        meta["ms"] += info["ms"]
+        if info["used"]:
+            nd = dict(nd, author="model", llm=info)
+            items[i] = (c, nd, ntools)
+            meta["used"] += 1
+        else:
+            d["llm"] = info
+            meta["errors" if info.get("error") else "overruled"] += 1
+            if info.get("error") and "سقف" in info["error"]:
+                break
+    meta["tokens"], meta["requests"] = client.tokens, client.calls
+    meta["ms"] = round(meta["ms"], 1)
+    return meta
 
 
 FIXED_ORDER = [ISSUE_DISCOUNT, ISSUE_OOS, ISSUE_CREATIVE, ISSUE_DESTINATION, ISSUE_MEDIA_EVIDENCE, ISSUE_TITLE]

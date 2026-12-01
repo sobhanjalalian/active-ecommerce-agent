@@ -166,6 +166,13 @@ def _agent(st, ctx, *, store, broken_tools=None, **_):
     st["metrics"] = {"cases_reviewed": len(run_["results"]), "new_drafts": sum(not r["reused_draft"] for r in run_["results"]),
                      "reused_drafts": sum(r["reused_draft"] for r in run_["results"]), "decisions": dec,
                      "tool_calls": run_["tool_calls"], "llm_tokens": run_["llm_tokens"], "agent_ms": run_["elapsed_ms"]}
+    m = run_.get("llm") or {}
+    if m.get("enabled"):
+        st["metrics"].update({"model_reviewed": m["reviewed"], "model_drafts": m["used"],
+                              "model_overruled": m["overruled"], "model_errors": m["errors"]})
+        if m["errors"]:
+            st["notes"].append({"fa": f"مدل زبانی برای {m['errors']} پرونده جواب نداد؛ پیش‌نویس قاعده‌ای جایش ماند.",
+                                "en": f"Language model failed on {m['errors']} cases; rule drafts kept."})
     if broken_tools:
         st["status"] = "warning"
         st["notes"].append({"fa": "ابزارهای از کار افتاده: " + "، ".join(sorted(broken_tools)), "en": "Unavailable tools: " + ", ".join(sorted(broken_tools))})

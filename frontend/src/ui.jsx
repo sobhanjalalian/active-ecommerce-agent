@@ -333,3 +333,16 @@ export function Reason({ text, style }) {
   return <div className="reason" style={style}>{parts.map(([k, v], i) =>
     <div key={i}>{k && <b>{k}: </b>}<Txt>{v}</Txt></div>)}</div>;
 }
+
+// who wrote the draft: the model (passed the guard), the rules after the model was overruled, or the rules alone
+export function Author({ r }) {
+  if (!r.llm) return null;
+  if (r.llm.used) return <div style={{ marginTop: 6 }}><Chip tone="blue">{L("نوشته‌ی مدل", "Written by model")}</Chip></div>;
+  return (
+    <div style={{ marginTop: 6 }}>
+      <Chip tone="gray">{r.llm.error ? L("مدل در دسترس نبود", "Model unavailable") : L("مدل رد شد", "Model overruled")}</Chip>
+      <div className="sub guard">{(r.llm.guard || []).join(" · ")}</div>
+    </div>
+  );
+}
+
