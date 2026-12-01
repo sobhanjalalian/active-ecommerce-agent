@@ -1,5 +1,23 @@
 # V2 Changelog and Capability Status
 
+## 2.0.0-alpha.6 — 2026-12-01
+### Added
+V2 pages in the panel (Persian/English, RTL):
+* **پروموشن‌ها** — active discounts per platform, cap breaches, filterable list; a row opens the price history
+  with the lowest allowed price, the change events and the same product on the other platforms.
+* **تخصیص بودجه** — history per platform, then the budget agent for a total budget (platform or campaign level,
+  margin, platforms, out-of-stock lines): three scenario cards, split per platform, line details with
+  lower/upper bounds and marginal return, and the pending recommendation to approve or reject.
+* **بازار واقعی** — the dated public market checks (`market_checks/`), with a second date to compare;
+  marked as real public data that the graded demo does not use.
+* Sample loader `POST /api/v2/sample/load` (`app/sample_data.py`) and `GET /api/v2/sample/status`;
+  `GET /api/v2/market/snapshots[/{date}]`; promotion history returns its observations.
+* `tests/test_v2_sample_and_pages.py` (4 tests). Total 200 passed.
+
+### Fixed
+* The optimizer ignored `include_platforms` when it built lines from the KPI history; unchecked platforms
+  now stay out.
+
 ## 2.0.0-alpha.5 — 2026-12-01
 ### Added
 * `python -m app.connectors.market_snapshot {run,show,compare,import-dumps}`: the fixed set of public checks in
