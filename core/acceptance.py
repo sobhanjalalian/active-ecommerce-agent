@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import inspect
 import json
+import os
 import shutil
 import sys
 from pathlib import Path
@@ -20,6 +21,11 @@ from . import agent, cases, ingest, matching, monitor, rules, scenarios
 from .monitor import at
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# The acceptance run must be deterministic and offline: the 18 criteria are about the rules/tools, not a model.
+# Same as tests/conftest.py: never call a real model here, even if .env configures one (a rate limit, 429, made
+# the run wait on retries). Model quality is checked separately by scripts/llm_check.py.
+os.environ["LLM_PROVIDER"] = "off"
 
 
 def _store_at_cutoff(wb):
