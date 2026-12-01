@@ -3,8 +3,7 @@
     python scripts/llm_check.py                 # ping + model review of the costliest cases + one question
     python scripts/llm_check.py --cases 8       # more cases
     python scripts/llm_check.py --fresh         # ignore saved answers, call the API again
-    python scripts/llm_check.py --local         # use the local Ollama model (LLM_LOCAL_MODEL, default gemma4:e4b)
-    python scripts/llm_check.py --local --model qwen3.5:4b
+    python scripts/llm_check.py --model claude-haiku-5-5   # try another model without editing .env
 
 Writes results/llm_check.md (readable report) and results/llm_check.json.
 """
@@ -33,15 +32,10 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--cases", type=int, default=None, help="how many cases the model reviews (default LLM_MAX_CASES)")
     ap.add_argument("--fresh", action="store_true", help="call the API even if a saved answer exists")
-    ap.add_argument("--local", action="store_true", help="test the local Ollama model instead of the cloud one")
-    ap.add_argument("--model", default=None, help="model name (with --local: the Ollama model)")
+    ap.add_argument("--model", default=None, help="model name, overrides LLM_MODEL for this run")
     ap.add_argument("--question", default="امروز مهم‌ترین مشکل چیست و چه کسی باید چه کار کند؟")
     a = ap.parse_args()
-    if a.local:                                  # a few cases only: a CPU is slow
-        os.environ.update(LLM_PROVIDER="ollama", LLM_MODEL=a.model or os.environ.get("LLM_LOCAL_MODEL") or "gemma4:e4b",
-                          LLM_FALLBACK_MODELS="", LLM_LOCAL_MODEL="", LLM_BASE_URL=os.environ.get("LLM_LOCAL_URL", "http://localhost:11434"),
-                          LLM_TIMEOUT="600", LLM_MAX_CASES=str(a.cases or 2))
-    elif a.model:
+    if a.model:
         os.environ["LLM_MODEL"] = a.model
     if a.fresh:
         os.environ["LLM_MODE"] = "fresh"
@@ -63,8 +57,6 @@ def main() -> int:
     except llm.LLMError as e:
         report["ping"] = {"ok": False, "error": str(e)}
         print(f"\n1) ping FAILED: {e}")
-        if s.provider == "ollama":
-            print("   Ollama اجرا نیست یا مدل دانلود نشده. بررسی: ollama list  و  ollama pull " + s.model)
         _write(report)
         return 2
 

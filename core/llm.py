@@ -2,9 +2,7 @@
 
 Two wire formats, standard library only (no SDK to install):
   anthropic   Anthropic Messages API (Claude)
-  ollama      a local Ollama server, native /api/chat (tool calling is more reliable there than on its /v1 URL)
-  openai      any OpenAI-compatible chat API: OpenAI, OpenRouter, or a local Ollama server
-              (LLM_BASE_URL=http://localhost:11434/v1) as the spare.
+  openai      any OpenAI-compatible chat API: OpenAI, Google Gemini (its OpenAI-compatible address), OpenRouter
 
 Settings (environment or `.env`):
   LLM_PROVIDER     off | anthropic | openai                 (default off)
@@ -13,10 +11,6 @@ Settings (environment or `.env`):
   LLM_BASE_URL     API address for the openai format        (default https://api.openai.com/v1)
   LLM_MODE         live | fresh | replay                    (default live)
   LLM_FALLBACK_MODELS  comma list tried in order when the model is overloaded or unreachable
-  LLM_LOCAL_MODEL  last resort: a local Ollama model used when every cloud model failed (e.g. gemma4:e4b)
-  LLM_LOCAL_URL    Ollama address (default http://localhost:11434)
-  LLM_NUM_CTX      context window for Ollama (default 16384)
-  LLM_THINK        off (default) | default: for Ollama thinking models, `off` skips the slow thinking phase
   LLM_TIMEOUT      seconds per request                      (default 90)
   LLM_MAX_CASES    cases per agent run sent to the model    (default 5)
   LLM_MAX_STEPS    tool steps per case                      (default 8)
@@ -48,7 +42,7 @@ except Exception:                       # pragma: no cover - core can run withou
 ROOT = Path(__file__).resolve().parents[1]
 CACHE_DIR = ROOT / "results" / "llm_cache"
 
-DEFAULT_MODEL = {"anthropic": "claude-sonnet-5-5", "openai": "gpt-4o-mini", "ollama": "gemma4:e4b"}
+DEFAULT_MODEL = {"anthropic": "claude-sonnet-5-5", "openai": "gpt-4o-mini"}
 
 
 class LLMError(Exception):
@@ -72,26 +66,18 @@ class Settings:
     max_steps: int = 8
     max_calls: int = 60
     fallbacks: tuple = ()
-    local_model: str = ""
-    local_url: str = "http://localhost:11434"
-    num_ctx: int = 16384
-    think: str = "off"
 
     @property
     def enabled(self) -> bool:
-        if self.provider not in ("anthropic", "openai", "ollama"):
+        if self.provider not in ("anthropic", "openai"):
             return False
-        return self.mode == "replay" or bool(self.api_key) or self._local() or self.provider == "ollama"
-
-    def _local(self) -> bool:
-        return "localhost" in self.base_url or "127.0.0.1" in self.base_url
+        return self.mode == "replay" or bool(self.api_key)
 
     def public(self) -> dict:
         """What the panel may show: never the key."""
         return {"provider": self.provider, "model": self.model, "mode": self.mode, "enabled": self.enabled,
                 "base_url": self.base_url if self.provider == "openai" else "",
-                "key_set": bool(self.api_key), "fallbacks": list(self.fallbacks), "local_model": self.local_model,
-                "max_cases": self.max_cases, "max_steps": self.max_steps,
+                "key_set": bool(self.api_key), "fallbacks": list(self.fallbacks), "max_cases": self.max_cases, "max_steps": self.max_steps,
                 "max_calls": self.max_calls}
 
 
@@ -112,14 +98,11 @@ def settings() -> Settings:
     except ValueError:
         timeout = 90.0
     return Settings(provider=p, api_key=key, model=e("LLM_MODEL") or DEFAULT_MODEL.get(p, ""),
-                    base_url=(e("LLM_BASE_URL") or ("http://localhost:11434" if p == "ollama" else "https://api.openai.com/v1")).rstrip("/"),
+                    base_url=(e("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/"),
                     mode=e("LLM_MODE", "live").lower() or "live", timeout=timeout,
                     max_cases=_int("LLM_MAX_CASES", 5), max_steps=_int("LLM_MAX_STEPS", 8),
                     max_calls=_int("LLM_MAX_CALLS", 60),
-                    fallbacks=tuple(m.strip() for m in e("LLM_FALLBACK_MODELS").split(",") if m.strip()),
-                    local_model=e("LLM_LOCAL_MODEL"),
-                    local_url=(e("LLM_LOCAL_URL") or "http://localhost:11434").rstrip("/"),
-                    num_ctx=_int("LLM_NUM_CTX", 16384), think=(e("LLM_THINK") or "off").lower())
+                    fallbacks=tuple(m.strip() for m in e("LLM_FALLBACK_MODELS").split(",") if m.strip()))
 
 
 # ---------------------------------------------------------------- neutral message format
@@ -164,9 +147,6 @@ class Client:
         t0 = time.perf_counter()
         raw, cached, last, used = None, False, None, s
         cands = [dataclasses.replace(s, model=m) for m in [s.model, *[m for m in s.fallbacks if m != s.model]]]
-        if s.local_model and not (s.provider == "ollama" and s.model == s.local_model):
-            cands.append(dataclasses.replace(s, provider="ollama", model=s.local_model, base_url=s.local_url,
-                                             timeout=max(s.timeout, 300.0)))
         for c in cands:
             url, headers, body = _BUILD[c.provider](c, system, messages, tools or [], max_tokens)
             key = hashlib.sha256(json.dumps([c.provider, url, body], ensure_ascii=False, sort_keys=True)
@@ -314,47 +294,5 @@ def _openai_parse(raw: dict) -> Reply:
     return r
 
 
-# ---------------------------------------------------------------- Ollama native API (/api/chat)
-
-def _ollama_request(s: Settings, system, messages, tools, max_tokens):
-    out: list[dict] = [{"role": "system", "content": system}]
-    for m in messages:
-        if m["role"] == "assistant":
-            x = {"role": "assistant", "content": m.get("content") or ""}
-            if m.get("tool_calls"):
-                x["tool_calls"] = [{"function": {"name": c["name"], "arguments": c["args"]}} for c in m["tool_calls"]]
-            out.append(x)
-        elif m["role"] == "tool":
-            out.append({"role": "tool", "tool_name": m.get("name", ""), "content": m["content"]})
-        else:
-            out.append({"role": "user", "content": m["content"]})
-    body = {"model": s.model, "messages": out, "stream": False, "keep_alive": "30m",
-            "options": {"num_ctx": s.num_ctx, "num_predict": max_tokens, "temperature": 0}}
-    if s.think == "off":
-        body["think"] = False
-    if tools:
-        body["tools"] = [{"type": "function", "function": {"name": t["name"], "description": t["description"],
-                                                           "parameters": t["parameters"]}} for t in tools]
-    return f"{s.base_url}/api/chat", {}, body
-
-
-def _ollama_parse(raw: dict) -> Reply:
-    if raw.get("error"):
-        raise LLMError(f"خطای Ollama: {raw['error']}")
-    msg = raw.get("message") or {}
-    r = Reply(text=msg.get("content") or "")
-    for i, c in enumerate(msg.get("tool_calls") or []):
-        f = c.get("function") or {}
-        args = f.get("arguments") or {}
-        if isinstance(args, str):
-            try:
-                args = json.loads(args)
-            except json.JSONDecodeError:
-                args = {"_unparsed": args}
-        r.tool_calls.append({"id": c.get("id") or f"call_{i}", "name": f.get("name", ""), "args": args})
-    r.input_tokens, r.output_tokens = int(raw.get("prompt_eval_count") or 0), int(raw.get("eval_count") or 0)
-    return r
-
-
-_BUILD = {"anthropic": _anthropic_request, "openai": _openai_request, "ollama": _ollama_request}
-_PARSE = {"anthropic": _anthropic_parse, "openai": _openai_parse, "ollama": _ollama_parse}
+_BUILD = {"anthropic": _anthropic_request, "openai": _openai_request}
+_PARSE = {"anthropic": _anthropic_parse, "openai": _openai_parse}

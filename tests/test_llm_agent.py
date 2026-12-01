@@ -153,18 +153,18 @@ def test_off_by_default(wb, monkeypatch):
 
 
 def test_openai_format_round_trip():
-    s = llm.Settings(provider="openai", api_key="k", model="m", base_url="http://localhost:11434/v1")
+    s = llm.Settings(provider="openai", api_key="k", model="m", base_url="https://example.test/v1")
     url, headers, body = llm._openai_request(s, "sys", [
         {"role": "user", "content": "q"},
         {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "name": "read_product", "args": {"product_id": "P1"}}]},
         {"role": "tool", "tool_call_id": "c1", "name": "read_product", "content": "{}"}], llm_agent.TOOLS, 100)
-    assert url == "http://localhost:11434/v1/chat/completions" and body["messages"][0]["role"] == "system"
+    assert url == "https://example.test/v1/chat/completions" and body["messages"][0]["role"] == "system"
     assert body["messages"][2]["tool_calls"][0]["function"]["arguments"] == '{"product_id": "P1"}'
     r = llm._openai_parse({"choices": [{"message": {"content": None, "tool_calls": [
         {"id": "x", "function": {"name": "submit_draft", "arguments": '{"decision": "بررسی تکمیلی"}'}}]}}],
         "usage": {"prompt_tokens": 5, "completion_tokens": 2}})
     assert r.tool_calls[0]["args"]["decision"] == "بررسی تکمیلی" and r.input_tokens == 5
-    assert s.enabled                                       # a local server needs no key
+    assert s.enabled
     # extra fields of a tool call (Gemini's thought signature) go back unchanged
     raw = {"id": "g1", "type": "function", "function": {"name": "read_product", "arguments": "{}"},
            "extra_content": {"google": {"thought_signature": "sig"}}}
@@ -212,32 +212,3 @@ def test_fallback_model_used_when_first_is_overloaded():
     import pytest as _p
     with _p.raises(llm.LLMError):
         llm.Client(s, transport=bad_key).chat("s", [{"role": "user", "content": "q"}])
-
-
-def test_ollama_native_format_and_local_last_resort():
-    s = llm.Settings(provider="ollama", model="gemma4:e4b", base_url="http://localhost:11434", num_ctx=8192)
-    url, headers, body = llm._ollama_request(s, "sys", [
-        {"role": "user", "content": "q"},
-        {"role": "assistant", "content": "", "tool_calls": [{"id": "c1", "name": "read_product", "args": {"product_id": "P1"}}]},
-        {"role": "tool", "tool_call_id": "c1", "name": "read_product", "content": "{}"}], llm_agent.TOOLS, 300)
-    assert url == "http://localhost:11434/api/chat" and body["stream"] is False and body["think"] is False
-    assert body["options"]["num_ctx"] == 8192 and body["messages"][2]["tool_calls"][0]["function"]["arguments"] == {"product_id": "P1"}
-    assert body["messages"][3] == {"role": "tool", "tool_name": "read_product", "content": "{}"}
-    r = llm._ollama_parse({"message": {"content": "", "tool_calls": [{"function": {"name": "submit_draft", "arguments": {"decision": "x"}}}]},
-                           "prompt_eval_count": 40, "eval_count": 9})
-    assert r.tool_calls[0]["args"] == {"decision": "x"} and r.input_tokens == 40 and r.output_tokens == 9
-    assert s.enabled                                       # no key needed
-
-    # cloud model down on every attempt -> the local model answers
-    seen = []
-
-    def transport(url, headers, body, timeout):
-        seen.append(url)
-        if "api.anthropic.com" in url:
-            raise llm.LLMError("503", retriable=True)
-        return {"message": {"content": "محلی"}, "prompt_eval_count": 5, "eval_count": 2}
-    s2 = llm.Settings(provider="anthropic", api_key="k", model="claude-x", mode="fresh", local_model="gemma4:e4b")
-    c = llm.Client(s2, transport=transport)
-    assert c.chat("s", [{"role": "user", "content": "q"}]).text == "محلی"
-    assert seen[0].startswith("https://api.anthropic.com") and seen[-1] == "http://localhost:11434/api/chat"
-    assert c.used_model == "ollama:gemma4:e4b"
