@@ -11,7 +11,8 @@ Settings (environment or `.env`):
   LLM_MODEL        model name                               (default per provider)
   LLM_BASE_URL     API address for the openai format        (default https://api.openai.com/v1)
   LLM_MODE         live | fresh | replay                    (default live)
-  LLM_TIMEOUT      seconds per request                      (default 60)
+  LLM_FALLBACK_MODELS  comma list tried in order when the model is overloaded or unreachable
+  LLM_TIMEOUT      seconds per request                      (default 90)
   LLM_MAX_CASES    cases per agent run sent to the model    (default 5)
   LLM_MAX_STEPS    tool steps per case                      (default 8)
   LLM_MAX_CALLS    model requests per agent run (cost cap)  (default 60)
@@ -24,6 +25,7 @@ Every answer is saved under results/llm_cache/ keyed by the exact request (model
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import json
 import os
@@ -45,7 +47,12 @@ DEFAULT_MODEL = {"anthropic": "claude-sonnet-5-5", "openai": "gpt-4o-mini"}
 
 
 class LLMError(Exception):
-    """The model could not be used (no key, network, refused, budget). The caller falls back to rules."""
+    """The model could not be used (no key, network, refused, budget). The caller falls back to rules.
+    `retriable` = overloaded / timed out / connection lost: another model may still answer."""
+
+    def __init__(self, msg: str = "", retriable: bool = False):
+        super().__init__(msg)
+        self.retriable = retriable
 
 
 @dataclass
@@ -59,6 +66,7 @@ class Settings:
     max_cases: int = 5
     max_steps: int = 8
     max_calls: int = 60
+    fallbacks: tuple = ()
 
     @property
     def enabled(self) -> bool:
@@ -73,7 +81,7 @@ class Settings:
         """What the panel may show: never the key."""
         return {"provider": self.provider, "model": self.model, "mode": self.mode, "enabled": self.enabled,
                 "base_url": self.base_url if self.provider == "openai" else "",
-                "key_set": bool(self.api_key), "max_cases": self.max_cases, "max_steps": self.max_steps,
+                "key_set": bool(self.api_key), "fallbacks": list(self.fallbacks), "max_cases": self.max_cases, "max_steps": self.max_steps,
                 "max_calls": self.max_calls}
 
 
@@ -90,14 +98,15 @@ def settings() -> Settings:
     p = e("LLM_PROVIDER", "off").lower()
     key = e("LLM_API_KEY") or (e("ANTHROPIC_API_KEY") if p == "anthropic" else e("OPENAI_API_KEY") if p == "openai" else "")
     try:
-        timeout = float(e("LLM_TIMEOUT") or 60)
+        timeout = float(e("LLM_TIMEOUT") or 90)
     except ValueError:
-        timeout = 60.0
+        timeout = 90.0
     return Settings(provider=p, api_key=key, model=e("LLM_MODEL") or DEFAULT_MODEL.get(p, ""),
                     base_url=(e("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/"),
                     mode=e("LLM_MODE", "live").lower() or "live", timeout=timeout,
                     max_cases=_int("LLM_MAX_CASES", 5), max_steps=_int("LLM_MAX_STEPS", 8),
-                    max_calls=_int("LLM_MAX_CALLS", 60))
+                    max_calls=_int("LLM_MAX_CALLS", 60),
+                    fallbacks=tuple(m.strip() for m in e("LLM_FALLBACK_MODELS").split(",") if m.strip()))
 
 
 # ---------------------------------------------------------------- neutral message format
@@ -123,6 +132,7 @@ class Client:
     def __init__(self, s: Settings | None = None, transport=None):
         self.s = s or settings()
         self.calls = 0
+        self.used_model = self.s.model
         self.input_tokens = 0
         self.output_tokens = 0
         self.transport = transport or _http_post       # tests pass a fake transport
@@ -138,23 +148,37 @@ class Client:
             raise LLMError("مدل زبانی تنظیم نشده است (LLM_PROVIDER یا کلید).")
         if self.calls >= s.max_calls:
             raise LLMError(f"سقف {s.max_calls} درخواست به مدل در این اجرا پر شد.")
-        url, headers, body = (_anthropic_request if s.provider == "anthropic" else _openai_request)(
-            s, system, messages, tools or [], max_tokens)
-        key = hashlib.sha256(json.dumps([s.provider, url, body], ensure_ascii=False, sort_keys=True)
-                             .encode("utf-8")).hexdigest()[:32]
-        path = CACHE_DIR / f"{key}.json"
         t0 = time.perf_counter()
-        if s.mode in ("replay", "live") and path.exists():
-            raw, cached = json.loads(path.read_text(encoding="utf-8")), True
-        elif s.mode == "replay":
-            raise LLMError("جواب ضبط‌شده‌ای برای این درخواست نیست (حالت replay).")
-        else:
-            raw, cached = self.transport(url, headers, body, s.timeout), False
+        raw, cached, last = None, False, None
+        for model in [s.model, *[m for m in s.fallbacks if m != s.model]]:
+            s2 = dataclasses.replace(s, model=model)
+            url, headers, body = (_anthropic_request if s.provider == "anthropic" else _openai_request)(
+                s2, system, messages, tools or [], max_tokens)
+            key = hashlib.sha256(json.dumps([s.provider, url, body], ensure_ascii=False, sort_keys=True)
+                                 .encode("utf-8")).hexdigest()[:32]
+            path = CACHE_DIR / f"{key}.json"
+            if s.mode in ("replay", "live") and path.exists():
+                raw, cached = json.loads(path.read_text(encoding="utf-8")), True
+                break
+            if s.mode == "replay":
+                last = LLMError("جواب ضبط‌شده‌ای برای این درخواست نیست (حالت replay).")
+                continue
+            try:
+                raw = self.transport(url, headers, body, s.timeout)
+            except LLMError as e:
+                last = e
+                if e.retriable:
+                    continue                      # overloaded / unreachable: try the next model
+                raise
+            self.used_model = model
             try:
                 CACHE_DIR.mkdir(parents=True, exist_ok=True)
                 path.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
             except OSError:
                 pass
+            break
+        if raw is None:
+            raise last or LLMError("سرویس مدل جواب نداد.")
         self.calls += 0 if cached else 1
         r = (_anthropic_parse if s.provider == "anthropic" else _openai_parse)(raw)
         r.ms, r.cached = round((time.perf_counter() - t0) * 1000, 1), cached
@@ -181,12 +205,13 @@ def _http_post(url: str, headers: dict, body: dict, timeout: float) -> dict:
             if e.code in (429, 500, 502, 503, 504, 529) and attempt < tries - 1:
                 time.sleep(3 * 2 ** attempt)
                 continue
-            raise LLMError(f"سرویس مدل خطای {e.code} داد. {detail}") from None
+            raise LLMError(f"سرویس مدل خطای {e.code} داد. {detail}",
+                           retriable=e.code in (429, 500, 502, 503, 504, 529)) from None
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             if attempt < tries - 1:
                 time.sleep(2 * (attempt + 1))
                 continue
-            raise LLMError(f"اتصال به سرویس مدل برقرار نشد: {e}") from None
+            raise LLMError(f"اتصال به سرویس مدل برقرار نشد: {e}", retriable=True) from None
     raise LLMError("سرویس مدل جواب نداد.")
 
 

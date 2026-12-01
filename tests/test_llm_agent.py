@@ -193,3 +193,22 @@ def test_ask_answers_with_tools_and_flags_unsourced_numbers(wb):
 
 def test_numbers_helper_reads_persian_digits():
     assert llm_agent.numbers("۱٫۸ میلیون و ۲۵٪ و ۱۲٬۰۰۰") == [1.8, 25.0, 12000.0]
+
+
+def test_fallback_model_used_when_first_is_overloaded():
+    tried = []
+
+    def transport(url, headers, body, timeout):
+        tried.append(body["model"])
+        if body["model"] == "big":
+            raise llm.LLMError("503", retriable=True)
+        return {"choices": [{"message": {"content": "ok"}}], "usage": {}}
+    s = llm.Settings(provider="openai", api_key="k", model="big", mode="fresh", fallbacks=("small",))
+    r = llm.Client(s, transport=transport).chat("s", [{"role": "user", "content": "q"}])
+    assert r.text == "ok" and tried == ["big", "small"]
+
+    def bad_key(url, headers, body, timeout):
+        raise llm.LLMError("401", retriable=False)
+    import pytest as _p
+    with _p.raises(llm.LLMError):
+        llm.Client(s, transport=bad_key).chat("s", [{"role": "user", "content": "q"}])
