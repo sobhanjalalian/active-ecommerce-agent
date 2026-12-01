@@ -72,3 +72,16 @@ def test_market_snapshots_are_served_read_only(client, tmp_path, monkeypatch):
     assert client.get("/api/v2/market/snapshots/2026-12-01").json()["checks"] == [{"id": "x"}]
     assert client.get("/api/v2/market/snapshots/2026-12-02").status_code == 404
     assert client.get("/api/v2/market/snapshots/..%2F..%2Fapp").status_code in (404, 422)
+
+
+def test_dotenv_is_read_by_command_line_tools_too(tmp_path, monkeypatch):
+    from app import config
+    (tmp_path / ".env").write_text("﻿# c\nHTTP_CONTACT=me@example.com\nAPP_ENV=x\n", encoding="utf-8")
+    monkeypatch.delenv("HTTP_CONTACT", raising=False)
+    monkeypatch.setenv("APP_ENV", "dev")                               # the real environment wins
+    config._load_dotenv(tmp_path / ".env")
+    try:
+        s = config.load_settings()
+        assert s.http_user_agent.endswith("(+me@example.com)") and config.env("APP_ENV") == "dev"
+    finally:
+        monkeypatch.delenv("HTTP_CONTACT", raising=False)
