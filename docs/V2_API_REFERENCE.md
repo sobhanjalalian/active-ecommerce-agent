@@ -21,7 +21,7 @@ Base: `/api/v2`. Every route needs a manager session cookie (401 otherwise). Int
 | GET | /ingestion/runs | run history; filters `platform`, `status` |
 | GET | /data-quality/quarantine | rejected rows with reasons and raw payload; filter `run_id` |
 | GET | /promotions | filters `platform`, `status`, `product_id`, `breach_only`; `sort` (±last_seen_at, first_seen_at, discount_pct, platform) |
-| GET | /promotions/{id}/history | promotion + its events |
+| GET | /promotions/{id}/history | promotion + its events + its price observations (for the chart); list items carry the product `title` |
 | GET | /products/{product_id}/cross-platform | active discount of one product on each platform |
 | GET | /analytics/media-kpis | `group_by` platform/campaign/total, `platform`, `date_from`, `date_to` |
 | POST | /budgets/optimize | `{total_budget, level, scenario, date_from?, date_to?, include_platforms?, overrides?}` |
@@ -32,6 +32,10 @@ Base: `/api/v2`. Every route needs a manager session cookie (401 otherwise). Int
 | POST | /recommendations/{id}/approve | `{edited_action?, note?}`; decider = session user |
 | POST | /recommendations/{id}/reject | `{note?}` |
 | GET | /audit | audit log; filter `action` |
+| GET | /sample/status | row counts: product_observations, promotions, discount_policies, media_performance |
+| POST | /sample/load | load the SIMULATED sample from the workbook once; `{loaded, runs}` or `{loaded: false, reason}` |
+| GET | /market/snapshots | dated public market checks: `[{date, source, checks}]` (read-only, outside the demo) |
+| GET | /market/snapshots/{date} | one `summary.json`; `date` must be `YYYY-MM-DD`, 404 if absent |
 
 Errors: 400 bad input · 401 no session · 404 not found · 409 decision on a non-pending item ·
 413 file too large · 415 unsupported file · 422 schema validation.

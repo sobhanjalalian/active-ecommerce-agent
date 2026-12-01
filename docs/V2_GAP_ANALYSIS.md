@@ -38,7 +38,7 @@ core/monitor.py ─► core/cases.py (SQLite case store, state machine)
                          │
 api/ops.py, api/service.py (plain functions) ─► api/main.py (FastAPI, 33 routes, AuthGate)
                          │
-frontend/ (React, 21 .jsx files, prebuilt into frontend/dist; Node is NOT installed on this machine)
+frontend/ (React, prebuilt into frontend/dist; rebuild with `node build.mjs` when the UI changes)
 ```
 
 * Size: ~3,700 lines of Python (api + core + tests), ~1,950 lines of JSX.
@@ -83,7 +83,7 @@ frontend/ (React, 21 .jsx files, prebuilt into frontend/dist; Node is NOT instal
 * Business logic and persistence are mixed inside `CaseStore` and `api/ops.py` (raw SQL strings throughout).
 * Schema is created implicitly by several modules (`cases`, `pipeline`, `budget`) — no single schema source.
 * Everything is keyed to the workbook's scenario hour, so V1 modules cannot consume real timestamped data without an adapter.
-* The frontend cannot be rebuilt here (no Node), so UI changes are blocked until Node is installed.
+* ~~The frontend cannot be rebuilt here (no Node)~~ — resolved: `frontend/build.mjs` (esbuild) rebuilds `frontend/dist`; Node is needed only by whoever changes the UI.
 * `api/ops.py` relies on one process-wide lock and one SQLite connection; fine for a demo, not for multiple workers.
 
 ## 5. Security issues
@@ -110,12 +110,13 @@ frontend/ (React, 21 .jsx files, prebuilt into frontend/dist; Node is NOT instal
 | 0 Audit | this document | done |
 | 1 Core | `app/config.py`, connector interface, data-origin labels | done |
 | 2 Data infra | SQLAlchemy schema, Alembic, raw/quarantine/runs, validation, normalization, snapshots/change detection for promotions | done (SQLite + PostgreSQL-ready) |
-| 3 Connectors | 3 connectors with honest status; polite public HTTP client (robots.txt, rate limit, retry); file import | done; Digikala public catalogue parser (search/category/product JSON, off by default, not verified live); Snapp/Okala parsers **not implemented** |
+| 3 Connectors | 3 connectors with honest status; polite public HTTP client (robots.txt, rate limit, retry); file import | done; public catalogue collectors for Digikala (not verified live), **Okala and Snapp Market (verified live 2026-12-01, no login)**; all off by default. Fixed re-runnable market checks in `market_checks/` |
 | 4 Intelligence | promotions + history + cap check; media placements and keywords | promotions done; banners (slider A/B/C, carousel, store) + keywords planned from a rate card (SIMULATED sample) — done; cross-sell **next** |
 | 5 Analytics | media KPI engine with attribution | done |
 | 6 Agents | recommendation schema, promotion + budget agents, approval | done (2 agents); others next |
 | 7 Budget | optimizer, constraints, 3 scenarios, approval | done |
-| 8 Frontend | V2 pages | **blocked**: needs Node to rebuild |
+| 8 Frontend | V2 pages | done (alpha.6): promotions, budget allocation, media plan, real market (outside the demo), sample loader; dist rebuilt with `node build.mjs` |
 | 9 Production | Docker, compose, docs | Dockerfile/compose written; RBAC, rate limiting next |
 
-The final status of each capability is in `docs/V2_CHANGELOG.md`.
+> Sections 1–6 describe the codebase as audited **before** V2 (kept for the record). The current status of each
+> capability is in `docs/V2_CHANGELOG.md`; the table above is kept up to date.

@@ -15,7 +15,7 @@ Code: `app/ingestion/runner.py`, `app/ingestion/datasets.py`, `app/intelligence/
 | 9 Change detection | promotion events STARTED / DISCOUNT_CHANGED / ENDED / SUSPICIOUS_PRICE | done for promotions |
 | 10 Intelligence | cap compliance, cross-platform comparison | done for promotions |
 | 11 Agent execution | `POST /api/v2/agents/run` | manual trigger |
-| 12 Reporting | `ingestion_runs` + audit log + API | done (UI blocked on Node) |
+| 12 Reporting | `ingestion_runs` + audit log + API + V2 pages (promotions, allocation, media, market) | done |
 
 ## Datasets and validation rules
 **product_observations** — required: platform, platform_product_id, sale_price, observed_at.
@@ -43,3 +43,20 @@ detail (duplicates, promotion events), content_sha256.
 * **Lineage:** normalized row → `raw_id` → `run_id` → who/when/what file hash.
 * **Timezones:** stored in UTC; timestamps without an offset are read in `IMPORT_TIMEZONE` (Asia/Tehran).
 * Dead-letter queue = `quarantined_records` (rejected rows with reasons, re-importable after correction).
+
+## Sample data for the demo
+`POST /api/v2/sample/load` (button on the promotions and allocation pages) fills V2 once from the
+operational sheets of `data/active_sample.xlsx` through the same validation/quarantine path, with origin
+`SIMULATED` and source `sample_workbook` (`app/sample_data.py`):
+* discount_policies: approved policies only;
+* product_observations: rows with a sale price, in time order, up to the analysis cut-off (day 135, 18:00);
+  the workbook's 3 broken rows land in quarantine;
+* media_performance: the latest cumulative report per commitment (never summed). The workbook has no
+  attributed sales, so revenue = spend × an assumed return per channel (keyword 7, banner 4.5, SMS 3),
+  `attribution_method=manual`, `is_estimated=true`; the page says so.
+A second call does nothing (`{"loaded": false}`). The «مرجع محاسبات» and «ورودی آزمون» sheets are never read.
+
+## Real market snapshots (outside the demo)
+`python -m app.connectors.market_snapshot run` repeats the fixed public checks in `market_checks/checks.json`
+and saves `market_checks/<date>/` (summary.json + gzipped raw answers). They are **not** ingested into V2;
+the «بازار واقعی» page only reads the summaries (`GET /api/v2/market/snapshots`).
