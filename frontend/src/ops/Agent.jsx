@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { APPROVAL_TONE, DECISION_TONE, L, accName, api, num, timeAgo, tv } from "../lib.jsx";
-import { Btn, Card, Empty, Kpi, Loading, VChip } from "../ui.jsx";
+import { Btn, Card, Empty, Kpi, Loading, VChip, Reason, Txt } from "../ui.jsx";
 import { Trace } from "./Cases.jsx";
 
 export default function Agent({ notify, tick, openCase, go }) {
@@ -39,7 +39,7 @@ export default function Agent({ notify, tick, openCase, go }) {
                     <td><a href="#" onClick={(e) => { e.preventDefault(); openCase(r.case_id); }}>{r.case_id}</a>
                       <div className="sub">{accName(r.account_id)} · {tv(r.issue_type)}</div></td>
                     <td><VChip value={r.decision} tones={DECISION_TONE} /></td>
-                    <td>{r.action}<div className="sub">{r.reason}</div><Trace trace={r.trace} /></td>
+                    <td><Txt>{r.action}</Txt><Reason text={r.reason} style={{ marginTop: 6 }} /><Trace trace={r.trace} /></td>
                     <td>{r.tools.map((t, i) => <div key={i}><code>{t}</code></div>)}</td>
                     <td><VChip value={r.approval_status} tones={APPROVAL_TONE} /></td>
                   </tr>

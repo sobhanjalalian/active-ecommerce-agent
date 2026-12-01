@@ -31,11 +31,45 @@ CHECK = "بررسی تکمیلی"
 HUMAN = "ارجاع برای بررسی انسانی"
 DECISIONS = [ACTION, CHECK, HUMAN]
 
-ACCOUNT_FA = {"ACC-DIGI": "دیجی‌کالا", "ACC-OKALA": "اکالا", "ACC-SNAPP": "اسنپ"}
+ACCOUNT_FA = {"ACC-DIGI": "دیجی‌کالا", "ACC-OKALA": "اکالا", "ACC-SNAPP": "اسنپ‌مارکت"}
+
+# ---- wording helpers: every message is read by a person, so numbers, times and money are written plainly
+_FA = str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")
+
+
+def fa(x, nd: int = 0) -> str:
+    """Number in Persian digits with a thousands separator."""
+    return f"{x:,.{nd}f}".replace(",", "٬").replace(".", "٫").translate(_FA)
 
 
 def pct(x) -> str:
-    return "نامشخص" if x is None or (isinstance(x, float) and np.isnan(x)) else f"{x * 100:.1f}٪"
+    if x is None or (isinstance(x, float) and np.isnan(x)):
+        return "نامشخص"
+    v = round(x * 100, 1)
+    return f"{fa(v, 0 if v == int(v) else 1)}٪"
+
+
+def toman(x) -> str:
+    return "نامشخص" if x is None else f"{fa(x)} تومان"
+
+
+def when(hour: float) -> str:
+    """Scenario hour -> 'روز ۱۳۵، ساعت ۱۷:۰۰' (same convention as the panel)."""
+    day = int(hour // 24) + 1
+    m = int(round((hour - (day - 1) * 24) * 60))
+    if m >= 1440:
+        day, m = day + 1, m - 1440
+    return f"روز {fa(day)}، ساعت {f'{m // 60:02d}:{m % 60:02d}'.translate(_FA)}"
+
+
+def ago(age_h: float) -> str:
+    if age_h < 1:
+        return "کمتر از یک ساعت پیش"
+    return f"{fa(age_h, 0 if age_h == int(age_h) else 1)} ساعت پیش"
+
+
+def acc(account_id: str) -> str:
+    return ACCOUNT_FA.get(account_id, account_id)
 
 
 class Tools:
@@ -48,6 +82,15 @@ class Tools:
         self.trace: list[dict] = []
         self.broken = broken or set()       # simulate an unavailable tool
         self._obs = rules.observation_status(self.wb["observations"], self.wb.config)
+
+    def product_name(self, product_id) -> str:
+        """Plain product name for messages (reference catalogue, not a decision input)."""
+        try:
+            p = self.wb["products"]
+            n = p.loc[p["شناسه داخلی محصول"] == product_id, "نام دقیق مرجع رسمی"]
+            return str(n.iloc[0]) if len(n) else str(product_id)
+        except Exception:
+            return str(product_id)
 
     def _log(self, name, args, result, t0):
         self.trace.append({"tool": name, "args": args, "result": result,
@@ -157,14 +200,27 @@ class ToolUnavailable(Exception):
     pass
 
 
+TOOL_FA = {"read_latest_observation": "خواندن آخرین مشاهده‌ی عرضه", "read_valid_policy": "خواندن سقف تخفیف مصوب",
+           "read_category_performance": "خواندن فروش و هدف", "read_account_stock": "خواندن موجودی اکانت",
+           "read_evidence": "خواندن شاهد", "read_media_report": "خواندن گزارش اجرای رسانه"}
+
+
 # ---------------------------------------------------------------------- decision policy
 
 def _ev(o: dict) -> dict:
     return {"ref": o["observation_id"], "hour": o["observed_hour"], "age_h": o["age_h"], "source": o.get("source")}
 
 
+def _seen(o: dict) -> str:
+    """'روز ۱۳۵، ساعت ۱۷:۰۰ (۱ ساعت پیش؛ مشاهده‌ی OBS-069)'"""
+    return f"{when(o['observed_hour'])} ({ago(o['age_h'])}؛ مشاهده‌ی {o['observation_id']})"
+
+
 def decide(case: dict, tools: Tools) -> dict:
-    """Return {decision, action, reason, priority, evidence, missing} for one open case."""
+    """Return {decision, action, reason, priority, evidence, missing} for one open case.
+
+    Wording: `action` = what is wrong, in one line, then who should do what.
+    `reason` = «مشکل» (what it means), «شاهد» (which data, from when), «اولویت» (why it ranks where it does)."""
     t = case["issue_type"]
     owner = case["owner"]
     if t in (ISSUE_DISCOUNT, ISSUE_OOS):
@@ -173,66 +229,90 @@ def decide(case: dict, tools: Tools) -> dict:
         return _decide_title(case, tools)
     if t in (ISSUE_CREATIVE, ISSUE_DESTINATION, ISSUE_MEDIA_EVIDENCE):
         return _decide_media(case, tools)
-    return {"decision": HUMAN, "action": "نوع پرونده برای عامل تعریف نشده؛ بررسی انسانی", "reason": t,
-            "priority": 0.5, "evidence": [], "missing": ["قاعده برای این نوع پرونده"]}
+    return {"decision": HUMAN, "action": f"عامل برای پرونده‌ای از نوع «{t}» قاعده‌ای ندارد؛ یک نفر آن را دستی بررسی کند.",
+            "reason": "این نوع پرونده برای عامل تعریف نشده است، پس عامل درباره‌اش پیشنهادی نمی‌دهد.",
+            "priority": 0.5, "evidence": [], "missing": ["قاعده‌ی عامل برای این نوع پرونده"]}
 
 
 def _decide_offer(case, tools: Tools, owner) -> dict:
-    o = tools.read_latest_observation(case["scope_id"])
+    scope = case["scope_id"]
+    o = tools.read_latest_observation(scope)
     if o is None:
-        return {"decision": HUMAN, "action": "هیچ مشاهده‌ای از این عرضه تا این زمان در دسترس نیست؛ پرونده باز بماند",
-                "reason": "بدون مشاهده نمی‌توان وضعیت عرضه را سنجید", "priority": 1.0, "evidence": [],
-                "missing": ["مشاهده همان عرضه"]}
+        return {"decision": HUMAN,
+                "action": f"از عرضه‌ی {scope} هنوز هیچ مشاهده‌ای ثبت نشده است. {owner} وضعیت آن را دستی ببیند؛ پرونده باز بماند.",
+                "reason": "مشکل: بدون دست‌کم یک مشاهده از صفحه‌ی همین عرضه نمی‌شود گفت کالا ناموجود است یا تخفیفش چقدر است.",
+                "priority": 1.0, "evidence": [], "missing": ["یک مشاهده از صفحه‌ی همین عرضه"]}
     ev = [_ev(o)]
+    name = tools.product_name(o["product_id"])
+    a = acc(o["account_id"])
+    where = f"«{name}» در {a} ({o['location']}، عرضه‌ی {scope})"
     if o["time_status"] == rules.FETCH_ERROR:
         return {"decision": CHECK,
-                "action": f"بررسی منبع و دریافت دوباره عرضه {case['scope_id']} در {o['location']}؛ پرونده با خطای دریافت بسته نشود",
-                "reason": f"آخرین مشاهده ({o['observation_id']}، ساعت {o['observed_hour']:g}) خطای دریافت است؛ "
-                          "خطای دریافت نه ناموجودی است و نه رفع مشکل",
-                "priority": 2.0, "evidence": ev, "missing": ["شاهد معتبر از وضعیت فعلی همان عرضه"]}
+                "action": f"صفحه‌ی {where} در آخرین تلاش باز نشد (خطای دریافت). بررسی منبع: صفحه دوباره دریافت شود؛ "
+                          "تا آن موقع پرونده باز بماند و بسته نشود.",
+                "reason": f"مشکل: وضعیت فعلی این عرضه معلوم نیست. خطای دریافت نه یعنی کالا ناموجود است و نه یعنی مشکل رفع شده؛ "
+                          f"پس نه اقدامی پیشنهاد می‌شود و نه پرونده بسته می‌شود. شاهد: تلاش ناموفق در {_seen(o)}.",
+                "priority": 2.0, "evidence": ev, "missing": ["یک مشاهده‌ی موفق از وضعیت فعلی همین عرضه"]}
     if o["time_status"] == rules.STALE:
         return {"decision": CHECK,
-                "action": f"دریافت تازه همان عرضه ({case['scope_id']}، {o['location']}) پیش از هر تصمیم",
-                "reason": f"آخرین شاهد {o['age_h']:g} ساعت سن دارد و از آستانه {o['max_age_h']:g} ساعت کهنه‌تر است",
-                "priority": 1.5, "evidence": ev, "missing": ["مشاهده تازه (کمتر از آستانه تازگی)"]}
+                "action": f"آخرین اطلاعات {where} قدیمی است. قبل از هر تصمیم، دریافت تازه‌ی همین صفحه انجام شود.",
+                "reason": f"مشکل: آخرین مشاهده ({o['observation_id']}) مال {ago(o['age_h'])} است و حد مجاز {fa(o['max_age_h'])} ساعت است؛ "
+                          "ممکن است وضعیت عرضه در این مدت عوض شده باشد، پس بر اساس آن تصمیم گرفته نمی‌شود.",
+                "priority": 1.5, "evidence": ev, "missing": [f"مشاهده‌ای تازه‌تر از {fa(o['max_age_h'])} ساعت"]}
 
     if case["status"] == REVIEW:
+        now = o["availability"] if case["issue_type"] == ISSUE_OOS else f"تخفیف {pct(o['observed_discount'])}"
         return {"decision": ACTION,
-                "action": f"بازبینی شاهد رفع و بستن پرونده توسط {owner}",
-                "reason": f"مشاهده تازه همان عرضه ({o['observation_id']}، ساعت {o['observed_hour']:g}) رفع مسئله را نشان می‌دهد؛ "
-                          "بستن با انسان است و اثر فروش اندازه‌گیری نشده",
+                "action": f"مشکل {where} ظاهراً رفع شده است. {owner} شاهد رفع را ببیند و اگر درست است پرونده را ببندد.",
+                "reason": f"شاهد: مشاهده‌ی تازه‌ی همین عرضه ({_seen(o)}) وضعیت را «{now}» نشان می‌دهد. "
+                          "بستن پرونده فقط کار انسان است؛ اثر این رفع روی فروش هنوز اندازه‌گیری نشده.",
                 "priority": 0.8, "evidence": ev, "missing": []}
 
     perf = tools.read_category_performance(o["account_id"])
     gap = 0.0 if perf["realization"] is None else max(0.0, 1.0 - perf["realization"])
-    perf_txt = (f"تحقق دسته {perf['category']} در {ACCOUNT_FA.get(o['account_id'], o['account_id'])} "
-                f"({perf['month']}، تا روز {perf['last_sales_day']}) {pct(perf['realization'])}")
+    if perf["realization"] is None:
+        perf_txt = f"فروش {perf['category']} در {a} نسبت به هدف ({perf['month']}) معلوم نیست"
+    else:
+        perf_txt = (f"فروش {perf['category']} در {a} تا روز {fa(perf['last_sales_day'])} ({perf['month']}) "
+                    f"{pct(perf['realization'])} هدف است"
+                    + (f"، یعنی {pct(gap)} عقب‌تر از برنامه" if gap > 0.0005 else "، یعنی طبق برنامه"))
     ev.append({"ref": f"category:{o['account_id']}:{perf['month']}", "hour": None, "source": "فروش و هدف تا مقطع"})
 
     if case["issue_type"] == ISSUE_DISCOUNT:
         if o["observed_discount"] is None:
-            return {"decision": CHECK, "action": "تکمیل قیمت مرجع یا مشخصات عرضه؛ درصد تخفیف بدون مخرج معتبر ساخته نمی‌شود",
-                    "reason": "قیمت مرجع صفر یا مفقود است", "priority": 1.2, "evidence": ev,
-                    "missing": ["قیمت مرجع معتبر"]}
-        p = tools.read_valid_policy(o["account_id"], o["product_id"], case["scope_id"], o["location"], o["day"])
+            return {"decision": CHECK,
+                    "action": f"درصد تخفیف {where} معلوم نیست، چون قیمت مرجع (قیمت قبل از تخفیف) ثبت نشده یا صفر است. "
+                              f"{owner} قیمت مرجع درست را ثبت کند تا تخفیف قابل سنجش شود.",
+                    "reason": f"شاهد: در {_seen(o)} قیمت فروش {toman(o['sale_price'])} بوده اما قیمت مرجعی کنارش نیست؛ "
+                              "بدون آن نمی‌شود گفت تخفیف از سقف بیشتر است یا نه.",
+                    "priority": 1.2, "evidence": ev, "missing": ["قیمت مرجع معتبر (قیمت قبل از تخفیف)"]}
+        p = tools.read_valid_policy(o["account_id"], o["product_id"], scope, o["location"], o["day"])
         if p is None:
-            return {"decision": HUMAN, "action": "سیاست معتبری برای این عرضه و روز یافت نشد؛ تعیین سقف با مدیر",
-                    "reason": "بدون سیاست، عبور از سقف قابل قضاوت نیست", "priority": 1.5, "evidence": ev,
-                    "missing": ["سیاست تخفیف معتبر"]}
+            return {"decision": HUMAN,
+                    "action": f"برای {where} در روز {fa(o['day'])} هیچ سقف تخفیف مصوبی پیدا نشد. مدیر سقف تخفیف این کالا را تعیین کند.",
+                    "reason": f"مشکل: تخفیف دیده‌شده {pct(o['observed_discount'])} است ({_seen(o)})، اما بدون سقف مصوب "
+                              "نمی‌شود گفت مجاز است یا نه.",
+                    "priority": 1.5, "evidence": ev, "missing": ["سیاست تخفیف معتبر (سقف مصوب) برای این کالا و روز"]}
         ev.append({"ref": p["policy_id"], "hour": None, "source": f"سیاست معتبر روز {o['day']}"})
         if o["observed_discount"] <= p["max_discount"] + 1e-9:
-            return {"decision": CHECK, "action": "تخفیف فعلی در سقف سیاست است؛ ثبت مشاهده به‌عنوان شاهد و ادامه پایش",
-                    "reason": f"تخفیف {pct(o['observed_discount'])} ≤ سقف {pct(p['max_discount'])} ({p['policy_id']})",
+            return {"decision": CHECK,
+                    "action": f"تخفیف {where} ({pct(o['observed_discount'])}) در حد مجاز است. اقدامی لازم نیست؛ "
+                              "این مشاهده به‌عنوان شاهد ثبت شود و پایش ادامه پیدا کند.",
+                    "reason": f"شاهد: در {_seen(o)} تخفیف {pct(o['observed_discount'])} بود؛ سقف مصوب طبق {p['policy_id']} "
+                              f"{pct(p['max_discount'])} است.",
                     "priority": 0.6, "evidence": ev, "missing": []}
         excess = o["observed_discount"] - p["max_discount"]
-        exc = (f"؛ استثنای {p['expired_exception']} روز قبل منقضی شده و به امروز سرایت نمی‌کند"
+        floor = None if o["reference_price"] is None else o["reference_price"] * (1 - p["max_discount"])
+        exc = (f"استثنای {p['expired_exception']} که تخفیف بیشتری اجازه می‌داد تا دیروز معتبر بود و امروز دیگر معتبر نیست. "
                if p["expired_exception"] else "")
         return {"decision": ACTION,
-                "action": f"ارجاع داخلی به {owner}: بررسی قیمت عرضه {case['scope_id']} در {o['location']} "
-                          f"(تخفیف {pct(o['observed_discount'])} بالاتر از سقف {pct(p['max_discount'])})؛ هیچ تغییر قیمتی اعمال نمی‌شود",
-                "reason": f"مشاهده تازه {o['observation_id']} (ساعت {o['observed_hour']:g}، سن {o['age_h']:g} ساعت): "
-                          f"قیمت مرجع {o['reference_price']:,.0f} و فروش {o['sale_price']:,.0f} تومان؛ "
-                          f"سیاست {p['policy_id']} سقف {pct(p['max_discount'])}{exc}. {perf_txt}.",
+                "action": f"تخفیف {where} از سقف مصوب بیشتر است: {pct(o['observed_discount'])} به جای حداکثر {pct(p['max_discount'])}. "
+                          f"{owner} قیمت این عرضه را بررسی کند"
+                          + (f" (کمترین قیمت مجاز: {toman(floor)})" if floor else "")
+                          + ". سامانه خودش هیچ قیمتی را تغییر نمی‌دهد.",
+                "reason": f"مشکل: قیمت فروش {toman(o['sale_price'])} و قیمت مرجع {toman(o['reference_price'])} است، یعنی تخفیف "
+                          f"{pct(o['observed_discount'])}؛ طبق {p['policy_id']} سقف {pct(p['max_discount'])} است "
+                          f"({fa(round(excess * 100, 1), 0 if round(excess * 100, 1) == int(round(excess * 100, 1)) else 1)} واحد درصد بیشتر از مجاز). {exc}شاهد: {_seen(o)}. اولویت: {perf_txt}.",
                 "priority": round(2.0 + 10 * excess + 2 * gap, 3), "evidence": ev, "missing": []}
 
     # out of stock, fresh and valid
@@ -240,17 +320,23 @@ def _decide_offer(case, tools: Tools, owner) -> dict:
     if stock is not None:
         ev.append({"ref": stock["report_id"], "hour": stock["report_hour"], "source": stock["level"]})
     if stock is not None and stock["available_units"] > 0:
-        action = (f"ارجاع داخلی به {owner}: بررسی وضعیت عرضه همان فروشگاه ({o['location']}، {case['scope_id']}) "
-                  f"و نگاشت موجودی آن؛ موجودی کل اکانت {stock['available_units']:,.0f} واحد است")
-        level = "ناموجودی محلی در برابر موجودی مثبت کل اکانت: اختلاف سطح داده، نه کمبود کالا"
+        units = fa(stock["available_units"])
+        action = (f"«{name}» در {a}، {o['location']} ناموجود نشان داده می‌شود، در حالی که اکانت {a} در کل "
+                  f"{units} واحد از آن موجودی دارد. {owner} بررسی کند چرا همان فروشگاه ناموجود است: آیا از این موجودی "
+                  f"سهمی به این فروشگاه داده شده و عرضه‌ی {scope} به کد کالای درست وصل است؟")
+        reason = (f"مشکل: مشتری در این فروشگاه نمی‌تواند سفارش بدهد، ولی کالا کم نیست؛ پس احتمالاً موجودی به این فروشگاه "
+                  f"نرسیده یا به این عرضه وصل نشده است. شاهد: صفحه‌ی همین عرضه در {_seen(o)} «ناموجود» بود و گزارش "
+                  f"موجودی کل اکانت ({stock['report_id']}) {units} واحد نشان می‌دهد. اولویت: {perf_txt}؛ ناموجودی وقتی "
+                  "فروش از هدف عقب است، فروش بیشتری از دست می‌دهد.")
     else:
-        action = f"ارجاع داخلی به {owner}: پیگیری تأمین موجودی برای {o['product_id']} و بررسی عرضه {o['location']}"
-        level = "گزارش موجودی اکانت هم موجودی مثبت نشان نمی‌دهد"
-    return {"decision": ACTION, "action": action,
-            "reason": f"ناموجودی تازه و معتبر ({o['observation_id']}، ساعت {o['observed_hour']:g}، سن {o['age_h']:g} ساعت). "
-                      f"{level}. {perf_txt}؛ ناموجودی تأییدشده در دسته عقب‌مانده از هدف اولویت بالاتری دارد.",
+        none_txt = ("گزارش موجودی کل اکانت هم موجودی نشان نمی‌دهد" if stock is not None
+                    else "گزارش موجودی اکانت برای این کالا در دسترس نیست")
+        action = (f"{where} ناموجود است و {none_txt}. {owner} موجودی این کالا را بررسی و تأمین آن را پیگیری کند.")
+        reason = (f"مشکل: به نظر می‌رسد کالا واقعاً کم است، نه فقط در یک فروشگاه. شاهد: صفحه‌ی همین عرضه در {_seen(o)} "
+                  f"«ناموجود» بود و {none_txt}. اولویت: {perf_txt}.")
+    return {"decision": ACTION, "action": action, "reason": reason,
             "priority": round(3.0 + 4 * gap, 3), "evidence": ev,
-            "missing": [] if stock is not None else ["گزارش موجودی اکانت"]}
+            "missing": [] if stock is not None else ["گزارش موجودی اکانت برای این کالا"]}
 
 
 def _decide_title(case, tools: Tools) -> dict:
@@ -261,18 +347,28 @@ def _decide_title(case, tools: Tools) -> dict:
     prod = tools.wb["products"].set_index("شناسه داخلی محصول").loc[case["product_id"]]
     m = matching.match_offer(offers.at[case["scope_id"], "نام خام پلتفرم"], prod["فرم"], prod["وزن (گرم)"],
                              prod["تعداد بسته تمرینی"], offers.at[case["scope_id"], "بارکد صفحه"])
-    issues = "؛ ".join(m["issues"]) or "مغایرت قطعی دیده نشد"
+    if m["issues"]:
+        found = "مغایرت‌های پیداشده: " + "؛ ".join(m["issues"])
+    else:
+        found = ("نام و وزن صفحه با کالا می‌خواند، اما " + ("؛ ".join(m["missing"]) or "تطبیق خودکار به‌تنهایی کافی نیست")
+                 + "؛ پس تطبیق قطعی نیست")
     return {"decision": HUMAN,
-            "action": f"تأیید نگاشت {case['scope_id']} به {case['product_id']} توسط مسئول محصول؛ تا تأیید، این عرضه در پایش قیمت استفاده نشود",
-            "reason": f"نگاشت فقط نامزد است ({m['status']}). {issues}.",
+            "action": f"معلوم نیست صفحه‌ی {case['scope_id']} واقعاً همان «{tools.product_name(case['product_id'])}» "
+                      f"({case['product_id']}) باشد. مسئول محصول این تطبیق را تأیید یا رد کند؛ تا آن موقع قیمت این صفحه "
+                      "در پایش حساب نشود.",
+            "reason": f"مشکل: اگر صفحه کالای دیگری باشد، تخفیف و موجودی‌اش به اشتباه به این کالا نسبت داده می‌شود. "
+                      f"شاهد: {found} (نتیجه‌ی تطبیق خودکار: {m['status']}).",
             "priority": 1.0 if m["issues"] else 0.7, "evidence": ev, "missing": m["missing"]}
 
 
 def _decide_media(case, tools: Tools) -> dict:
-    r = tools.read_media_report(case["scope_id"])
+    scope = case["scope_id"]
+    r = tools.read_media_report(scope)
     if r is None:
-        return {"decision": HUMAN, "action": "گزارش اجرای این تعهد در دسترس نیست", "reason": "", "priority": 1.0,
-                "evidence": [], "missing": ["گزارش اجرای رسانه"]}
+        return {"decision": HUMAN,
+                "action": f"گزارش اجرای تبلیغ {scope} در دسترس نیست. مسئول رسانه گزارش را از اکانت بگیرد.",
+                "reason": "مشکل: بدون گزارش اجرا نمی‌شود سنجید تبلیغ طبق برنامه اجرا شده یا نه.",
+                "priority": 1.0, "evidence": [], "missing": ["گزارش اجرای این تبلیغ"]}
     ev = [{"ref": r["report_id"], "hour": r["report_hour"], "source": "گزارش اجرای رسانه"}]
     if r["independent_check"] == rules.FETCH_ERROR or r["evidence_status"].startswith("شاهد ناکافی"):
         nxt = r.get("شاهد مستقل یا نمونه پیام") or r.get("شاهد گزارش اکانت")
@@ -280,17 +376,20 @@ def _decide_media(case, tools: Tools) -> dict:
         if e is not None:
             ev.append({"ref": nxt, "hour": e["access_hour"], "source": e["content_type"]})
         return {"decision": CHECK,
-                "action": f"دریافت دوباره شاهد مستقل برای {case['scope_id']}؛ عدم اجرا اعلام نشود تا شاهد معتبر برسد",
-                "reason": f"شاهد مستقل گزارش {r['report_id']} با خطای دریافت ثبت شده؛ گزارش کمیِ اکانت به‌تنهایی کافی نیست",
-                "priority": 1.3, "evidence": ev, "missing": ["شاهد مستقل معتبر از اجرای تبلیغ"]}
-    what = "خلاقه" if case["issue_type"] == ISSUE_CREATIVE else "مقصد"
+                "action": f"شاهد مستقلی از اجرای تبلیغ {scope} در دست نیست. شاهد دوباره دریافت شود؛ "
+                          "تا رسیدن شاهد معتبر، عدم اجرا اعلام نشود.",
+                "reason": f"مشکل: گزارش اکانت ({r['report_id']}، {when(r['report_hour'])}) اجرای تبلیغ را اعلام کرده، اما بررسی "
+                          f"مستقل ما نتیجه‌ی معتبری نداد (وضعیت: «{r['evidence_status']}»). فقط به گزارش خود اکانت نمی‌شود "
+                          "تکیه کرد، و نبودن شاهد هم به این معنا نیست که تبلیغ اجرا نشده.",
+                "priority": 1.3, "evidence": ev, "missing": ["شاهد مستقل معتبر از اجرای تبلیغ (مثلاً تصویر صفحه)"]}
+    what = "طرح (خلاقه)" if case["issue_type"] == ISSUE_CREATIVE else "لینک مقصد"
     key = "creative_check" if case["issue_type"] == ISSUE_CREATIVE else "destination_check"
-    extra = "؛ جایگاه با برنامه هم‌خوان است" if r["placement_check"] == rules.TEXT_EQUAL else ""
+    extra = "؛ جایگاه تبلیغ با برنامه یکی است" if r["placement_check"] == rules.TEXT_EQUAL else ""
     return {"decision": HUMAN,
-            "action": f"بازبینی انسانی {what} اجراشده برای {case['scope_id']} در برابر مدیاپلن",
-            "reason": f"مقایسه متنی {what}: «{r[key]}»{extra}. "
-                      "برابری یا تفاوت متن پذیرش یا رد نهایی نیست؛ نسبت تحویل "
-                      f"{pct(r['delivery_ratio'])} به‌تنهایی کافی نیست",
+            "action": f"{what} اجراشده برای تبلیغ {scope} باید با مدیاپلن مقایسه شود. مسئول رسانه آن را ببیند و تأیید یا رد کند.",
+            "reason": f"شاهد: مقایسه‌ی متنی خودکار {what} می‌گوید «{r[key]}»{extra} (گزارش {r['report_id']}، {when(r['report_hour'])}). "
+                      f"مشکل: مقایسه‌ی متن فقط نشانه است، نه حکم نهایی؛ نسبت تحویل ({pct(r['delivery_ratio'])}) هم به‌تنهایی "
+                      "نشان نمی‌دهد تبلیغ درست اجرا شده.",
             "priority": 1.4, "evidence": ev, "missing": []}
 
 
@@ -309,8 +408,11 @@ def run_agent(store: CaseStore, wb, as_of: float, case_ids: list[str] | None = N
         try:
             d = decide(c, tools)
         except ToolUnavailable as e:
-            d = {"decision": CHECK, "action": f"ابزار {e} در دسترس نیست؛ پس از بازگشت ابزار دوباره بررسی شود و پرونده باز بماند",
-                 "reason": f"ابزار {e} پاسخ نداد", "priority": 1.0, "evidence": [], "missing": [f"خروجی ابزار {e}"]}
+            d = {"decision": CHECK,
+                 "action": f"ابزار «{TOOL_FA.get(str(e), str(e))}» جواب نداد، پس این پرونده بررسی نشد. "
+                           "پرونده باز بماند و بعد از برگشتن ابزار دوباره بررسی شود.",
+                 "reason": f"مشکل: ابزار {e} در دسترس نبود و بدون داده‌ی آن هر پیشنهادی حدس است، پس عامل پیشنهادی نمی‌دهد.",
+                 "priority": 1.0, "evidence": [], "missing": [f"خروجی ابزار {e}"]}
         last = c["last_draft"]
         same = (last and last["approval_status"] == "در انتظار تأیید" and last["decision"] == d["decision"]
                 and last["action"] == d["action"] and [x["ref"] for x in last["evidence"]] == [x["ref"] for x in d["evidence"]])

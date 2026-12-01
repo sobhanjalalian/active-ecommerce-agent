@@ -14,6 +14,13 @@ V2 pages in the panel (Persian/English, RTL):
   `GET /api/v2/market/snapshots[/{date}]`; promotion history returns its observations.
 * `tests/test_v2_sample_and_pages.py` (4 tests). Total 200 passed.
 
+### Changed
+* The agent's drafts (approval queue, cases, agent page) are written for a reader who sees them cold: the action
+  names the product, platform and store, says what is wrong and who should do what (e.g. the lowest allowed
+  price); the reason is split into «مشکل» / «شاهد» / «اولویت». Scenario hours are shown as «روز ۱۳۵، ساعت ۱۷:۰۰»
+  and ages as «۱ ساعت پیش»; numbers use Persian digits. The panel shows each part on its own line and keeps
+  codes such as OBS-069 left-to-right. «نگاشت موجودی» is now explained in plain words.
+
 ### Fixed
 * `.env` was read only by the web server (api/auth.py), so `HTTP_CONTACT` and the other settings had no effect on
   `python -m app.connectors.market_check` / `market_snapshot`. `app/config.py` now loads it too (environment wins).

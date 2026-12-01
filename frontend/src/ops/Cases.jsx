@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ACCOUNTS, APPROVAL_TONE, DECISION_TONE, L, STATUS_TONE, accName, api, hourLabel, num, post, tv } from "../lib.jsx";
-import { Btn, Card, Chip, Empty, Loading, VChip } from "../ui.jsx";
+import { Btn, Card, Chip, Empty, Loading, VChip, Reason, Txt } from "../ui.jsx";
 
 export function Trace({ trace }) {
   if (!trace || !trace.length) return null;
@@ -71,11 +71,11 @@ function Draft({ d, onDone, notify }) {
         <span className="row" style={{ gap: 6 }}><VChip value={d.approval_status} tones={APPROVAL_TONE} />
           <span className="faint" style={{ fontSize: 12 }}>{hourLabel(d.hour)}</span></span>
       </div>
-      <div className="act">{d.final_action || d.action}</div>
+      <div className="act"><Txt>{d.final_action || d.action}</Txt></div>
       <div className="kvs">
-        <span className="k">{L("دلیل", "Reason")}</span><span>{d.reason}</span>
+        <span className="k">{L("دلیل", "Reason")}</span><Reason text={d.reason} />
         {d.evidence?.length > 0 && <><span className="k">{L("شاهد", "Evidence")}</span>
-          <span>{d.evidence.map((e) => <code key={e.ref} style={{ marginInlineEnd: 6 }}>{e.ref}{e.hour != null ? ` @${e.hour}` : ""}</code>)}</span></>}
+          <span>{d.evidence.map((e) => <code key={e.ref} style={{ marginInlineEnd: 6 }}>{e.ref}{e.hour != null ? ` (${hourLabel(e.hour)})` : ""}</code>)}</span></>}
         {d.missing?.length > 0 && <><span className="k">{L("داده ناقص", "Missing data")}</span><span>{d.missing.join(L("؛ ", "; "))}</span></>}
         {d.decided_by && <><span className="k">{L("تصمیم‌گیرنده", "Decided by")}</span><span>{tv(d.decided_by)}</span></>}
       </div>
