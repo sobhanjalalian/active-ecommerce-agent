@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { L, accName, api, num } from "../lib.jsx";
-import { Card, Kpi, Loading } from "../ui.jsx";
+import { Card, Gauge, Loading, PillRows } from "../ui.jsx";
 
 const VARIANT = {
   main: ["حالت عادی", "Normal day"],
@@ -44,12 +44,23 @@ export default function Compare({ notify }) {
         </table></div>
       </Card>
 
-      <div className="grid g4" style={{ margin: "16px 0" }}>
-        <Kpi label={L("پیشنهاد درست: عامل", "Correct suggestions: agent")} value={L(`${num(c.agent_correct)} از ${num(c.n)}`, `${num(c.agent_correct)} of ${num(c.n)}`)} testid="agent-correct" icon="agent" />
-        <Kpi label={L("پیشنهاد درست: صف ساده", "Correct suggestions: simple queue")} value={L(`${num(c.fixed_correct)} از ${num(c.n)}`, `${num(c.fixed_correct)} of ${num(c.n)}`)} testid="fixed-correct" icon="reports" />
-        <Kpi label={L("ترتیب درست (عامل / صف ساده)", "Correct order (agent / queue)")} value={`${num(c.agent_rank_correct)} / ${num(c.fixed_rank_correct)}`} note={L(`از ${num(c.n_ranked)} پرونده`, `of ${num(c.n_ranked)} cases`)} />
-        <Kpi label={L("کار عامل", "Agent's work")} value={L(`${num(c.cost.agent_tool_calls)} بار خواندن اطلاعات`, `${num(c.cost.agent_tool_calls)} data reads`)}
-          note={L(`${num(c.cost.agent_ms, 0)} میلی‌ثانیه برای ${num(c.cost.open_cases)} پرونده · ${num(c.cost.llm_tokens)} توکن مدل زبانی`, `${num(c.cost.agent_ms, 0)} ms for ${num(c.cost.open_cases)} cases · ${num(c.cost.llm_tokens)} LLM tokens`)} />
+      <div className="grid g2" style={{ margin: "16px 0", alignItems: "start" }}>
+        <Card title={L("پیشنهاد درست", "Correct suggestions")} sub={L("از همه‌ی موردهای زیر، هر روش چندتا را درست گفت؟", "Out of all the cases below, how many did each method get right?")}>
+          <div className="grid g2">
+            <div><Gauge value={c.n ? c.agent_correct / c.n : 0} text={L(`${num(c.agent_correct)} از ${num(c.n)}`, `${num(c.agent_correct)} / ${num(c.n)}`)} label={L("عامل هوشمند", "Smart agent")} testid="agent-correct" size={210} /></div>
+            <div><Gauge value={c.n ? c.fixed_correct / c.n : 0} text={L(`${num(c.fixed_correct)} از ${num(c.n)}`, `${num(c.fixed_correct)} / ${num(c.n)}`)} label={L("صف ساده", "Simple queue")} color="var(--amber)" testid="fixed-correct" size={210} /></div>
+          </div>
+        </Card>
+        <Card title={L("ترتیب درست و کار عامل", "Correct order and the agent's work")}>
+          <PillRows rows={[
+            { label: L("ترتیب: عامل", "Order: agent"), value: c.agent_rank_correct, max: c.n_ranked || 1, color: "var(--brand-2)", text: L(`${num(c.agent_rank_correct)} از ${num(c.n_ranked)}`, `${num(c.agent_rank_correct)} / ${num(c.n_ranked)}`) },
+            { label: L("ترتیب: صف ساده", "Order: queue"), value: c.fixed_rank_correct, max: c.n_ranked || 1, color: "var(--amber)", text: L(`${num(c.fixed_rank_correct)} از ${num(c.n_ranked)}`, `${num(c.fixed_rank_correct)} / ${num(c.n_ranked)}`) },
+          ]} />
+          <div className="metric"><span>{L("خواندن اطلاعات توسط عامل", "Data reads by the agent")}</span><span className="v">{num(c.cost.agent_tool_calls)}</span></div>
+          <div className="metric"><span>{L("زمان اجرا", "Run time")}</span><span className="v">{num(c.cost.agent_ms, 0)} {L("میلی‌ثانیه", "ms")}</span></div>
+          <div className="metric"><span>{L("تعداد پرونده", "Cases")}</span><span className="v">{num(c.cost.open_cases)}</span></div>
+          <div className="metric"><span>{L("توکن مدل زبانی", "LLM tokens")}</span><span className="v">{num(c.cost.llm_tokens)}</span></div>
+        </Card>
       </div>
 
       <Card pad={false} title={L("هر مورد جدا", "Case by case")} sub={L("✓ یعنی درست و ✗ یعنی نادرست. علامت اول پیشنهاد را می‌سنجد و علامت دوم ترتیب را (ترتیب فقط در حالت عادی سنجیده می‌شود).", "✓ is correct and ✗ is wrong. The first mark scores the suggestion, the second the order (order is scored in the normal case only).")}>

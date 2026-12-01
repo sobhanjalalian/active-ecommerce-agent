@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { L, accName, api, num, tv } from "../lib.jsx";
-import { Card, Chip, Kpi, Loading } from "../ui.jsx";
+import { Card, Chip, Donut, Loading } from "../ui.jsx";
 
 const tone = (s) => (s.startsWith("مطابق") ? "green" : s.startsWith("اطلاعات ناقص") ? "amber" : "red");
+const COLOR = (s) => (s.startsWith("مطابق") ? "var(--green)" : s.startsWith("اطلاعات ناقص") ? "var(--amber)" : "var(--red)");
 const SHORT = (s) => (s.startsWith("مطابق") ? L("مطابق (بدون بارکد)", "Matches (no barcode)") : s.startsWith("اطلاعات ناقص") ? L("اطلاعات ناقص", "Incomplete") : L("مغایرت دارد", "Mismatch"));
 
 export default function Matching({ notify }) {
@@ -20,6 +21,10 @@ export default function Matching({ notify }) {
           <p className="desc">{L("هر عنوان خام (مثل «مایع دستشویی شفاف ۴۵۰ گرمی») با کالای مرجع مقایسه می‌شود: مدل، وزن، واحد و تعداد در بسته. ترتیب کلمات و فارسی یا انگلیسی بودن ارقام مهم نیست.",
             "Each raw title (e.g. «clear hand wash 450 g») is compared with the reference product: model, weight, unit and pack size. Word order and Persian or Latin digits do not matter.")}</p></div>
       </div>
+      <div className="grid g2" style={{ marginBottom: 16, alignItems: "start" }}>
+        <Card title={L("نتیجه‌ی تطبیق همه‌ی عرضه‌ها", "Matching result of all offers")} sub={L(`${num(total)} عرضه · روی هر بخش بروید`, `${num(total)} offers · hover a segment`)} testid="donut-matching">
+          <Donut parts={Object.entries(m.summary).map(([k, v]) => ({ label: SHORT(k), value: v, color: COLOR(k) }))} centerLabel={L("عرضه", "offers")} />
+        </Card>
       <Card pad={false} title={L("هر نتیجه یعنی چه؟", "What does each result mean?")}>
         <div style={{ height: 10 }} />
         <div className="tbl-wrap"><table className="tbl">
@@ -37,10 +42,6 @@ export default function Matching({ notify }) {
           </tbody>
         </table></div>
       </Card>
-      <div style={{ height: 16 }} />
-      <div className="grid g4" style={{ marginBottom: 16 }}>
-        <Kpi label={L("همه عرضه‌ها", "All offers")} value={num(total)} icon="matching" />
-        {Object.entries(m.summary).map(([k, v]) => <Kpi key={k} label={SHORT(k)} value={num(v)} />)}
       </div>
       <Card pad={false} title={L("نتیجه تطبیق", "Matching result")} actions={
         <select className="sel" value={status} onChange={(e) => setStatus(e.target.value)}>

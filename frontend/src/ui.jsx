@@ -89,13 +89,107 @@ export function Card({ title, sub, actions, children, className = "", testid, pa
   );
 }
 
-export function Kpi({ label, value, note, icon, testid, delta }) {
+export function Kpi({ label, value, note, icon, testid, delta, spark, tone = "brand" }) {
   return (
     <div className="kpi">
-      <div className="kpi-top"><span>{label}</span>{icon && <Icon name={icon} size={16} />}</div>
-      <div className="kpi-v" data-testid={testid}>{value}{delta && <span className={"delta " + delta.tone}>{delta.text}</span>}</div>
-      {note && <div className="kpi-n">{note}</div>}
+      {icon && <div className={"kpi-ic " + tone}><Icon name={icon} size={18} /></div>}
+      <div className="kpi-body">
+        <div className="kpi-top"><span>{label}</span></div>
+        <div className="kpi-v" data-testid={testid}>{value}{delta && <span className={"delta " + delta.tone}>{delta.text}</span>}</div>
+        {note && <div className="kpi-n">{note}</div>}
+      </div>
+      {spark && <Spark values={spark} stretch height={30} color={`var(--${tone === "brand" ? "brand-2" : tone})`} />}
     </div>
+  );
+}
+
+// tiny bar chart inside a KPI card; the last bar is the strongest
+export function Spark({ values, color = "var(--brand-2)", height = 34, stretch }) {
+  const v = (values || []).map((x) => Number(x) || 0);
+  if (!v.length) return null;
+  const mx = Math.max(...v, 1), w = 5, g = 3, W = v.length * (w + g) - g;
+  return (
+    <svg className={"spark" + (stretch ? " stretch" : "")} width={W} height={height} viewBox={`0 0 ${W} ${height}`} preserveAspectRatio={stretch ? "none" : undefined} aria-hidden="true">
+      {v.map((x, i) => {
+        const h = Math.max(3, (x / mx) * (height - 2));
+        return <rect key={i} x={i * (w + g)} y={height - h} width={w} height={h} rx={2} fill={color} opacity={i === v.length - 1 ? 1 : 0.32} />;
+      })}
+    </svg>
+  );
+}
+
+// half-circle gauge made of ticks (value 0..1 fills the ticks; the number in the middle may be larger)
+export function Gauge({ value, text, label, color = "var(--brand-2)", testid, size = 230, fs }) {
+  const n = 44, cx = 110, cy = 108, r1 = 74, r2 = 94;
+  const f = Math.max(0, Math.min(1, value || 0));
+  const ticks = [...Array(n)].map((_, i) => {
+    const a = Math.PI * (1 - i / (n - 1));
+    const on = i / (n - 1) <= f + 1e-9 && f > 0;
+    return <line key={i} x1={cx + r1 * Math.cos(a)} y1={cy - r1 * Math.sin(a)} x2={cx + r2 * Math.cos(a)} y2={cy - r2 * Math.sin(a)}
+      stroke={on ? color : "var(--grid)"} strokeWidth={4} strokeLinecap="round" opacity={on ? 1 : 0.7} />;
+  });
+  return (
+    <div className="gauge" style={{ width: size, maxWidth: "100%" }}>
+      <svg viewBox="0 0 220 124" role="img" aria-label={`${label || ""} ${text}`}>
+        {ticks}
+        <text x={cx} y={cy - 14} textAnchor="middle" className="g-v" data-testid={testid} style={fs ? { fontSize: fs } : undefined}>{text}</text>
+        {label && <text x={cx} y={cy + 6} textAnchor="middle" className="g-l">{label}</text>}
+      </svg>
+    </div>
+  );
+}
+
+// small circular progress with a number inside
+export function Ring({ value, text, color = "var(--brand-2)", size = 56, stroke = 6 }) {
+  const r = (size - stroke) / 2, C = 2 * Math.PI * r, f = Math.max(0, Math.min(1, value || 0));
+  return (
+    <svg className="ring-svg" width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--ghost)" strokeWidth={stroke} />
+      <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round"
+        strokeDasharray={`${f * C} ${C}`} transform={`rotate(-90 ${size / 2} ${size / 2})`} />
+      <text x="50%" y="50%" textAnchor="middle" dominantBaseline="central" className="ring-t">{text}</text>
+    </svg>
+  );
+}
+
+// horizontal rounded bars: one row per item (label, bar, value)
+export function PillRows({ rows, testid }) {
+  return (
+    <div className="pills" data-testid={testid}>
+      {rows.map((r, i) => (
+        <div className="pill-row" key={i}>
+          <div className="pl">{r.label}{r.sub && <span className="ps">{r.sub}</span>}</div>
+          <div className="pt"><div className="pf" style={{ width: Math.max(2, Math.min(1, (r.value || 0) / (r.max || 1)) * 100) + "%", background: r.color || "var(--brand-2)", boxShadow: `0 0 12px -2px ${r.color || "var(--brand-2)"}` }} /></div>
+          <div className="pv">{r.text}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// stacked bar with its legend underneath (counts per part)
+export function Segments({ parts, format = (v) => num(v) }) {
+  return (
+    <div className="segs">
+      <StackBar parts={parts} />
+      <div className="segs-l">{parts.map((p, i) => (
+        <span key={i}><i style={{ background: p.color }} />{p.label}<b>{format(p.value)}</b></span>))}</div>
+    </div>
+  );
+}
+
+// list of runs / steps: round status icon, title, small line, right-hand text
+export function RunList({ items, testid }) {
+  const IC = { green: "check", amber: "alert", red: "x", blue: "clock", gray: "clock" };
+  return (
+    <ul className="runs" data-testid={testid}>
+      {items.map((it, i) => (
+        <li key={i}>
+          <span className={"ri " + (it.tone || "gray")}><Icon name={IC[it.tone] || "clock"} size={14} /></span>
+          <span className="rt"><b>{it.title}</b>{it.sub && <span className="rs">{it.sub}</span>}</span>
+          {it.right && <span className="rr">{it.right}</span>}
+        </li>))}
+    </ul>
   );
 }
 

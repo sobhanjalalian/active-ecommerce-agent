@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ACCOUNTS, ACCOUNT_COLOR, L, accName, api, hourLabel, num, pct, toman, tv } from "../lib.jsx";
-import { Card, Loading, Meter } from "../ui.jsx";
+import { Card, Gauge, Loading, Meter } from "../ui.jsx";
 
 const SRC = {
   "فروش روزانه اکانت": ["Daily account sales", "account × product × day", "units (net sales)"],
@@ -44,8 +44,7 @@ export default function Accounts({ notify }) {
             <Card key={a.account_id} testid={`acc-${a.account_id}`}
               title={<span className="row" style={{ gap: 8 }}><span style={{ width: 10, height: 10, borderRadius: 3, background: ACCOUNT_COLOR[a.account_id] }} />{accName(a.account_id)}</span>}
               sub={`${tv(a.brand)} · ${tv(a.category)} · ${tv(a.month)} · ${L(`${num(a.days_elapsed)} از ${num(a.days_in_month)} روز`, `day ${num(a.days_elapsed)} of ${num(a.days_in_month)}`)}`}>
-              <div className="big" data-testid={`real-${a.account_id}`}>{pct(a.realization, 1)}</div>
-              <div className="big-l">{L("تحقق تا مقطع", "Realisation to date")} · {tv(a.realization_status)}</div>
+              <Gauge value={a.realization} text={pct(a.realization, 1)} label={`${L("تحقق تا مقطع", "Realisation to date")} · ${tv(a.realization_status)}`} color={ACCOUNT_COLOR[a.account_id]} testid={`real-${a.account_id}`} size={220} fs={26} />
               <Meter value={a.sales_to_date / a.month_target} pace={pace} color={ACCOUNT_COLOR[a.account_id]} />
               <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
                 {L(`فروش ${num(a.sales_to_date)} از هدف تا مقطع ${num(a.target_to_date, 0)} عدد؛ هدف ماه ${num(a.month_target)}؛ نرخ لازم ${num(a.required_daily_rate, 1)} در روز`,
