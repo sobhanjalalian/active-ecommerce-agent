@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ACCOUNT_COLOR, DECISION_TONE, L, accName, api, hourLabel, num, pct, timeAgo, tv } from "../lib.jsx";
-import { BarChart, Btn, Card, Chip, Icon, Loading, StackBar, VChip } from "../ui.jsx";
+import { BarChart, Btn, Card, Chip, Donut, Icon, Loading, StackBar, VChip } from "../ui.jsx";
 
 const STATUS_COLORS = { "باز": "var(--red)", "در حال پیگیری": "var(--amber)", "در انتظار بازبینی": "var(--blue)", "بسته": "#9aa3af" };
 const STAGE_TONE = { ok: "green", warning: "amber", failed: "red", waiting: "blue", skipped: "gray" };
@@ -49,6 +49,15 @@ export default function Dashboard({ notify, tick, openCase, go }) {
             </div>
             <StackBar parts={statuses.map((s) => ({ label: tv(s), value: d.case_status[s] || 0, color: STATUS_COLORS[s] }))} />
           </Card>
+
+          <div className="grid g2">
+            <Card title={L("پرونده‌ها به تفکیک وضعیت", "Cases by status")} sub={L(`${num(statuses.length)} وضعیت · روی هر بخش بروید`, `${statuses.length} statuses · hover a segment`)} testid="donut-status">
+              <Donut parts={statuses.map((s) => ({ label: tv(s), value: d.case_status[s] || 0, color: STATUS_COLORS[s] }))} centerLabel={L("کل پرونده‌ها", "total cases")} />
+            </Card>
+            <Card title={L("سهم هر اکانت از فروش", "Sales share by account")} sub={L("فروش خالص تا مقطع (عدد)", "Net sales to date (units)")} testid="donut-sales">
+              <Donut parts={accs.map((a) => ({ label: accName(a.account_id), value: a.sales_to_date, color: ACCOUNT_COLOR[a.account_id] }))} centerLabel={L("فروش کل (عدد)", "total units")} />
+            </Card>
+          </div>
 
           <div className="grid g2">
             <Card title={L("تحقق هدف به تفکیک اکانت", "Target realisation by account")}

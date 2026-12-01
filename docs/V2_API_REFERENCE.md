@@ -12,6 +12,10 @@ Base: `/api/v2`. Every route needs a manager session cookie (401 otherwise). Int
 | GET | /digikala/search | `q` (search text) **or** `category` (slug, e.g. category-shampoo), `page`, `pages` (1–5). Any brand. Returns normalised items (toman), nothing stored; audited |
 | GET | /digikala/products/{id} | one product page (`123456` or `dkp-123456`); nothing stored; audited |
 | POST | /digikala/collect | `{capability: products/prices/availability/promotions, q? \| category? \| product_ids?, page?, pages?}` — stores observations with origin LIVE through validation/quarantine/promotion detection |
+| GET | /media/rate-card | sample rate card (SIMULATED), placement types, scenario assumptions |
+| POST | /media/evaluate | `{gross_margin?, scenario?, items?}` — per banner/keyword: impressions, clicks, orders, revenue, contribution, ROAS, CPM, CPC, break-even CTR |
+| POST | /media/keywords | same body — keywords ranked, verdict buy / skip / unavailable |
+| POST | /media/plan | `{budget, scenario?, gross_margin?, platforms?, must_include?, exclude?, min_roas?, items?}` — best mix within budget for 3 scenarios; stored (`MPL-…`) + PENDING recommendation of the media agent |
 | POST | /ingestion/import | multipart: `file` (.csv/.xlsx/.json, ≤ UPLOAD_MAX_MB), `dataset`, `origin` (IMPORTED or SIMULATED), `platform?` |
 | GET | /ingestion/datasets | accepted datasets, file types, origins |
 | GET | /ingestion/runs | run history; filters `platform`, `status` |

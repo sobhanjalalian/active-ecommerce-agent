@@ -12,6 +12,7 @@ const P = {
   accounts: "M4 9l1.5-4h13L20 9M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1zM4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M10 20v-5h4v5",
   budget: "M19 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v3M20 12h-4a2 2 0 0 0 0 4h4v-4zM3 6v12a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-3",
   matching: "M4 5h7l9 9-6 6-9-9zM8 8.5h.01",
+  media: "M4 10v4a1 1 0 0 0 1 1h3l6 4V5L8 9H5a1 1 0 0 0-1 1zM18 8.5a5 5 0 0 1 0 7M7 15l1.5 5h2.5l-1-5",
   reports: "M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM9 17v-3M12 17v-6M15 17v-4",
   transfer: "M4 7h13l-3-3M20 17H7l3 3",
   bell: "M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0",
@@ -102,6 +103,23 @@ export function Btn({ kind = "ghost", icon, children, ...p }) {
     <button className={"btn " + kind} {...p}>
       {icon && <Icon name={icon} size={16} />}{children}
     </button>
+  );
+}
+
+// Number field with − / + buttons (replaces the browser's tiny spinner). Accepts Persian digits.
+const toLatin = (t) => String(t).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٫,]/g, ".");
+export function Stepper({ value, onChange, step = 1, min = 0, max = Infinity, suffix, testid, decimals = 0 }) {
+  const fix = (v) => Number(Math.min(max, Math.max(min, v)).toFixed(decimals));
+  const bump = (d) => onChange(fix(Math.round(((Number(value) || 0) + d) / step) * step));
+  return (
+    <div className="stepper">
+      <button type="button" onClick={() => bump(-step)} disabled={value <= min} aria-label="−">−</button>
+      <input inputMode="decimal" value={value} data-testid={testid}
+        onChange={(e) => { const t = toLatin(e.target.value); if (t === "") onChange(0); else if (!Number.isNaN(Number(t))) onChange(Number(t)); }}
+        onBlur={() => onChange(fix(Number(value) || 0))} />
+      {suffix && <span className="suffix">{suffix}</span>}
+      <button type="button" onClick={() => bump(step)} disabled={value >= max} aria-label="+">+</button>
+    </div>
   );
 }
 
@@ -234,5 +252,59 @@ export function ToastProvider({ children }) {
         </div>
       )}
     </ToastCtx.Provider>
+  );
+}
+
+// Segmented ring chart (rounded segments with gaps, dotted outer ring, legend tiles).
+// parts: [{label, value, color}]; hovering a segment or a legend tile shows it in the centre.
+export function Donut({ parts, size = 210, thick = 16, centerLabel, format = (v) => num(v), testid }) {
+  const [hov, setHov] = useState(null);
+  const items = parts.filter((p) => p.value > 0);
+  const total = items.reduce((a, p) => a + p.value, 0);
+  const cx = size / 2, r = size / 2 - thick / 2 - 14, C = 2 * Math.PI * r;
+  const gap = items.length > 1 ? thick + 6 : 0;
+  const pctOf = (v) => (total ? Math.round((v / total) * 100) : 0);
+  let acc = 0;
+  const segs = items.map((p, i) => {
+    const len = (p.value / total) * C, start = acc; acc += len;
+    return { ...p, i, dash: Math.max(0.01, len - gap), off: -(start + gap / 2) };
+  });
+  const h = hov != null ? items[hov] : null;
+  const ticks = 64, tr = r + thick / 2 + 9;
+  const cv = String(format(h ? h.value : total));
+  return (
+    <div className={"donut" + (h ? " hov" : "")} data-testid={testid}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img"
+        aria-label={items.map((p) => `${p.label}: ${format(p.value)}`).join("، ")}>
+        {[...Array(ticks)].map((_, i) => {
+          const a = (i / ticks) * 2 * Math.PI;
+          return <circle key={i} className="tick" cx={cx + tr * Math.sin(a)} cy={cx - tr * Math.cos(a)} r={i % 8 === 0 ? 1.6 : 1} />;
+        })}
+        <circle cx={cx} cy={cx} r={r} fill="none" stroke="var(--ghost)" strokeWidth={thick} opacity={total ? 0 : 1} />
+        <g transform={`rotate(-90 ${cx} ${cx})`}>
+          {segs.map((s) => (
+            <circle key={s.i} className={"seg" + (hov === s.i ? " on" : "")} cx={cx} cy={cx} r={r} fill="none"
+              stroke={s.color} strokeWidth={hov === s.i ? thick + 3 : thick} strokeLinecap={items.length > 1 ? "round" : "butt"}
+              strokeDasharray={`${s.dash} ${C}`} strokeDashoffset={s.off}
+              onMouseEnter={() => setHov(s.i)} onMouseLeave={() => setHov(null)}>
+              <title>{`${s.label}: ${format(s.value)} (${num(pctOf(s.value))}٪)`}</title>
+            </circle>
+          ))}
+        </g>
+        <text x={cx} y={cx + 4} textAnchor="middle" className="c-v" style={{ fontSize: cv.length > 7 ? Math.max(15, Math.floor((2 * r - thick - 10) / (cv.length * 0.62))) : null }}>{cv}</text>
+        <text x={cx} y={cx + 24} textAnchor="middle" className="c-l">{h ? `${h.label} · ${num(pctOf(h.value))}${L("٪", "%")}` : centerLabel}</text>
+      </svg>
+      <div className="donut-legend">
+        {parts.map((p, i) => {
+          const k = items.indexOf(p);
+          return (
+            <div key={i} className={"lg" + (k >= 0 && hov === k ? " on" : "")} onMouseEnter={() => k >= 0 && setHov(k)} onMouseLeave={() => setHov(null)}>
+              <i style={{ background: p.color }} /><span className="t" title={p.label}>{p.label}</span>
+              <span className="v">{format(p.value)}</span><span className="p">{num(pctOf(p.value))}{L("٪", "%")}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }

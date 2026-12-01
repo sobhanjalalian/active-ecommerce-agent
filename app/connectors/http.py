@@ -44,6 +44,7 @@ class PoliteHttpClient:
         self.sleep, self.clock = sleep, clock
         self._robots: dict[str, urllib.robotparser.RobotFileParser | None] = {}
         self._last: dict[str, float] = {}
+        self._robots_note: dict[str, str] = {}
 
     @property
     def headers(self) -> dict:
@@ -57,14 +58,16 @@ class PoliteHttpClient:
             rp = urllib.robotparser.RobotFileParser()
             try:
                 r = self.client.get(origin + "/robots.txt", headers=self.headers)
-            except httpx.HTTPError:
+            except httpx.HTTPError as e:
                 self._robots[origin] = None        # unknown policy: do not collect
+                self._robots_note[origin] = f"robots.txt of {origin} could not be read ({type(e).__name__}); not collecting"
             else:
                 if r.status_code == 200:
                     rp.parse(r.text.splitlines())
                     self._robots[origin] = rp
                 elif r.status_code in (401, 403):
                     self._robots[origin] = None    # access restricted: treat as disallowed
+                    self._robots_note[origin] = f"robots.txt of {origin} answered HTTP {r.status_code}; treated as disallowed"
                 else:                              # 404 etc.: no robots.txt, standard meaning is "allowed"
                     rp.parse([])
                     self._robots[origin] = rp
@@ -82,7 +85,11 @@ class PoliteHttpClient:
 
     def get(self, url: str) -> HttpResponse:
         if not self.allowed(url):
-            raise CollectionError("UNSUPPORTED", f"robots.txt does not allow automated access to {url}")
+            parts = urlsplit(url)
+            note = self._robots_note.get(f"{parts.scheme}://{parts.netloc}")
+            if note and "could not be read" in note:
+                raise CollectionError("TEMPORARILY_UNAVAILABLE", note)
+            raise CollectionError("UNSUPPORTED", note or f"robots.txt does not allow automated access to {url}")
         host = urlsplit(url).netloc
         last_error = ""
         for attempt in range(1, self.s.http_max_retries + 1):

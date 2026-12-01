@@ -111,7 +111,7 @@ frontend/ (React, 21 .jsx files, prebuilt into frontend/dist; Node is NOT instal
 | 1 Core | `app/config.py`, connector interface, data-origin labels | done |
 | 2 Data infra | SQLAlchemy schema, Alembic, raw/quarantine/runs, validation, normalization, snapshots/change detection for promotions | done (SQLite + PostgreSQL-ready) |
 | 3 Connectors | 3 connectors with honest status; polite public HTTP client (robots.txt, rate limit, retry); file import | done; Digikala public catalogue parser (search/category/product JSON, off by default, not verified live); Snapp/Okala parsers **not implemented** |
-| 4 Intelligence | promotions + history + cap check | promotions done; media placements/banners/keywords/cross-sell **next** |
+| 4 Intelligence | promotions + history + cap check; media placements and keywords | promotions done; banners (slider A/B/C, carousel, store) + keywords planned from a rate card (SIMULATED sample) — done; cross-sell **next** |
 | 5 Analytics | media KPI engine with attribution | done |
 | 6 Agents | recommendation schema, promotion + budget agents, approval | done (2 agents); others next |
 | 7 Budget | optimizer, constraints, 3 scenarios, approval | done |
