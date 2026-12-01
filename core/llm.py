@@ -164,9 +164,11 @@ class Client:
 
 
 def _http_post(url: str, headers: dict, body: dict, timeout: float) -> dict:
-    """POST JSON; one retry on rate limit / server error. System proxy settings are honoured."""
+    """POST JSON; up to 4 tries (waits 3, 6, 12 s) on rate limit / overloaded / network errors.
+    System proxy settings are honoured."""
     data = json.dumps(body, ensure_ascii=False).encode("utf-8")
-    for attempt in range(2):
+    tries = 4
+    for attempt in range(tries):
         req = urllib.request.Request(url, data=data, method="POST",
                                      headers={"content-type": "application/json", **headers})
         try:
@@ -176,13 +178,13 @@ def _http_post(url: str, headers: dict, body: dict, timeout: float) -> dict:
             detail = e.read().decode("utf-8", "replace")[:300]
             if e.code in (401, 403):
                 raise LLMError(f"کلید API پذیرفته نشد ({e.code}). {detail}") from None
-            if e.code in (429, 500, 502, 503, 529) and attempt == 0:
-                time.sleep(3)
+            if e.code in (429, 500, 502, 503, 504, 529) and attempt < tries - 1:
+                time.sleep(3 * 2 ** attempt)
                 continue
             raise LLMError(f"سرویس مدل خطای {e.code} داد. {detail}") from None
         except (urllib.error.URLError, TimeoutError, OSError) as e:
-            if attempt == 0:
-                time.sleep(2)
+            if attempt < tries - 1:
+                time.sleep(2 * (attempt + 1))
                 continue
             raise LLMError(f"اتصال به سرویس مدل برقرار نشد: {e}") from None
     raise LLMError("سرویس مدل جواب نداد.")
