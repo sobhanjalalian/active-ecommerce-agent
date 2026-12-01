@@ -15,6 +15,8 @@ V2 pages in the panel (Persian/English, RTL):
 * `tests/test_v2_sample_and_pages.py` (4 tests). Total 200 passed.
 
 ### Fixed
+* `.env` was read only by the web server (api/auth.py), so `HTTP_CONTACT` and the other settings had no effect on
+  `python -m app.connectors.market_check` / `market_snapshot`. `app/config.py` now loads it too (environment wins).
 * The optimizer ignored `include_platforms` when it built lines from the KPI history; unchecked platforms
   now stay out.
 

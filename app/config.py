@@ -1,4 +1,5 @@
-"""V2 settings, read from environment variables (and `.env`, loaded by api/auth.py at import).
+"""V2 settings, read from environment variables and the project's `.env` (loaded here, so command-line
+tools such as market_check read it too; a variable already set in the environment wins).
 
 Nothing here has a secret default. Missing platform credentials are a normal state
 (the connector reports NOT_CONFIGURED); they never stop the application.
@@ -15,6 +16,19 @@ ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = ROOT / "data" / "runtime"
 
 PLATFORMS = ("digikala", "snappmarket", "okala")
+
+
+def _load_dotenv(path: Path = ROOT / ".env") -> None:
+    if not path.exists():
+        return
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if line and not line.startswith("#") and "=" in line:
+            k, v = line.split("=", 1)
+            os.environ.setdefault(k.strip(), v.strip().strip('"').strip("'"))
+
+
+_load_dotenv()
 
 
 class DataOrigin(str, Enum):
