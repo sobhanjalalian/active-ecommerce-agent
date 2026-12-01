@@ -1,5 +1,22 @@
 # V2 Changelog and Capability Status
 
+## 2.0.0-alpha.8 — 2026-12-01
+### Added
+* **Language model in the agent (optional, off by default).** `core/llm.py` talks to the Anthropic Messages API or
+  any OpenAI-compatible API (OpenAI, OpenRouter, a local Ollama server) with the standard library only. The rules
+  still decide every case; then the model reviews the costliest `LLM_MAX_CASES` cases with the same read-only tools
+  (choosing which to call) and ends with `submit_draft`. A guard (`core/llm_agent.py`) keeps the model's draft only
+  if its decision equals the rule decision, every number in it appears in a tool result or the rule draft, every
+  cited reference was seen, and the safety phrases of the situation are kept; otherwise the rule draft stays and the
+  reason is stored in `drafts.llm`. Any API failure keeps the rule drafts.
+* **Ask the agent** (`POST /api/ops/agent/ask`, Agent page): a manager's question answered with read-only tools;
+  numbers that appear in no tool result are flagged. `GET /api/ops/llm` shows the settings (never the key).
+* Panel: model status card, «نوشته‌ی مدل» / «مدل رد شد» badges with the guard's reasons (Agent, approval queue,
+  case detail); pipeline metrics `model_reviewed / model_drafts / model_overruled / model_errors`.
+* Saved answers (`results/llm_cache/`): `LLM_MODE=live` reuses an identical request's answer, `replay` runs a demo
+  with no network. `scripts/llm_check.py` is a live check with the user's key.
+* Tests use a scripted fake model (`tests/test_llm_agent.py`); `tests/conftest.py` forces `LLM_PROVIDER=off`.
+
 ## 2.0.0-alpha.7 — 2026-12-01
 ### Added
 * **Priority in toman.** For a stock-out or a discount over its cap the agent estimates what it costs per day:

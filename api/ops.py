@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from core import acceptance, agent, brief, budget, cases, ingest, matching, monitor, pipeline, rules, scenarios
+from core.llm import LLMError
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "active_sample.xlsx"
@@ -189,6 +190,30 @@ def run_agent(case_ids: list[str] | None = None, broken_tools: list[str] | None 
     with _lock:
         res = agent.run_agent(store(), wb(), cutoff(), case_ids=case_ids, broken_tools=set(broken_tools or []))
         return clean(res)
+
+
+def llm_status() -> dict:
+    """Language-model settings as the panel may show them (never the key) and the latest run's numbers."""
+    from core import llm
+    s = llm.settings()
+    last = None
+    with _lock:
+        row = store().db.execute("SELECT llm FROM drafts WHERE llm IS NOT NULL ORDER BY draft_id DESC LIMIT 1").fetchone()
+        if row:
+            last = json.loads(row["llm"])
+    return {**s.public(), "last_case": clean(last)}
+
+
+def ask(question: str, history: list | None = None) -> dict:
+    """'Ask the agent': a manager's question answered with the read-only tools. Read-only; changes nothing."""
+    from core import llm, llm_agent
+    s = llm.settings()
+    if not s.enabled:
+        raise LLMError("مدل زبانی تنظیم نشده است. در فایل .env مقدارهای LLM_PROVIDER و LLM_API_KEY را بگذارید.")
+    hist = [{"role": h["role"], "content": str(h["content"])[:4000]} for h in (history or [])[-8:]
+            if isinstance(h, dict) and h.get("role") in ("user", "assistant") and h.get("content")]
+    with _lock:
+        return clean(llm_agent.ask(question, store(), wb(), cutoff(), llm.Client(s), hist))
 
 
 def approve(draft_id: str, actor: str, edited_action: str | None = None) -> dict:

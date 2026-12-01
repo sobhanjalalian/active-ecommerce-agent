@@ -81,7 +81,7 @@ export default function Schematic() {
           {/* row 2: stages 5–6 + draft */}
           <Box m={m} x={20} y={210} w={290} h={170} tone="store" title={T("۵. پایگاه پرونده (SQLite)", "5. Case store (SQLite)")}
             lines={[T("• یک پرونده باز برای هر کلید", "• One open case per key"), T("• شاهد تکراری پیوست نمی‌شود", "• Duplicate evidence not attached"), T("• باز ← در حال پیگیری ←", "• Open → in progress →"), T("   در انتظار بازبینی ← بسته", "   awaiting review → closed"), T("• سابقه اکسل بازپخش شد", "• Workbook history replayed")]} />
-          <Box m={m} x={360} y={210} w={460} h={170} tone="agent" title={T("۶. عامل اولویت‌بندی (قاعده‌مند، بدون LLM)", "6. Prioritisation agent (rule-based, no LLM)")}
+          <Box m={m} x={360} y={210} w={460} h={170} tone="agent" title={T("۶. عامل اولویت‌بندی (قاعده‌مند؛ مدل زبانی اختیاری)", "6. Prioritisation agent (rules; optional language model)")}
             lines={["read_latest_observation · read_valid_policy", "read_category_performance · read_account_stock", "read_evidence · read_media_report",
               T("تنها نوشتن: write_draft_action", "Only write: write_draft_action"), T("اولویت = شدت × عقب‌ماندگی دسته از هدف", "Priority = severity × category gap to target")]} />
           <Box m={m} x={870} y={210} w={230} h={170} title={T("پیش‌نویس اقدام", "Draft action")}

@@ -172,6 +172,11 @@ class AgentIn(BaseModel):
     broken_tools: list[str] | None = None
 
 
+class AskIn(BaseModel):
+    question: str
+    history: list[dict] | None = None
+
+
 class ApproveIn(BaseModel):
     edited_action: str | None = None
 
@@ -230,6 +235,22 @@ def ops_agent_last():
 @app.post("/api/ops/agent")
 def ops_agent(body: AgentIn):
     return ops.run_agent(body.case_ids, body.broken_tools)
+
+
+@app.get("/api/ops/llm")
+def ops_llm():
+    return ops.llm_status()
+
+
+@app.post("/api/ops/agent/ask")
+def ops_agent_ask(body: AskIn):
+    q = body.question.strip()
+    if not q or len(q) > 1000:
+        raise HTTPException(status_code=422, detail="سؤال باید بین ۱ تا ۱۰۰۰ نویسه باشد.")
+    try:
+        return ops.ask(q, body.history)
+    except ops.LLMError as e:
+        raise HTTPException(status_code=503, detail=str(e))
 
 
 @app.get("/api/ops/counts")

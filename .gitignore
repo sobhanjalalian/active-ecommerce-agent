@@ -5,3 +5,4 @@ frontend/node_modules/
 data/runtime/
 .env
 .vscode/
+results/llm_cache/
