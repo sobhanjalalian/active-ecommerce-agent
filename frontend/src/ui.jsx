@@ -318,7 +318,7 @@ export function Txt({ children }) {
 }
 
 // The agent writes its reason as «مشکل: …» «شاهد: …» «اولویت: …»; show each part on its own line.
-const REASON_PARTS = /(مشکل|شاهد|اولویت):\s*/g;
+const REASON_PARTS = /(مشکل|شاهد|اولویت|ارتباط):\s*/g;
 export function Reason({ text, style }) {
   if (!text) return null;
   const parts = []; let m, last = 0, label = null;

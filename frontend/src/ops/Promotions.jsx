@@ -190,7 +190,7 @@ export default function Promotions({ notify }) {
               <td className="n">{r.policy_cap == null ? "—" : pct(r.policy_cap, 0)}</td>
               <td><Chip tone={c[0]}>{L(c[1], c[2])}</Chip>{r.status === "ENDED" && <> <Chip>{L("تمام‌شده", "Ended")}</Chip></>}</td>
               <td>{day(r.first_seen_at)}</td>
-              <td>{day(r.last_seen_at)}{r.freshness === "STALE" && r.origin !== "SIMULATED" && <div className="sub">{L("قدیمی", "stale")}</div>}</td>
+              <td>{day(r.last_seen_at)}{r.freshness === "STALE" && <div className="sub">{L("قدیمی", "stale")}</div>}</td>
             </tr>); })}
             {shown.length === 0 && <tr><td colSpan={8}><Empty>{L("با این فیلتر موردی نیست", "Nothing with this filter")}</Empty></td></tr>}
           </tbody></table></div>

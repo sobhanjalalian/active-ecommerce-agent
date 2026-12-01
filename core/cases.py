@@ -71,6 +71,9 @@ class CaseStore:
         self.db = sqlite3.connect(str(path), check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(drafts)")}
+        if "impact" not in cols:          # added after the first release; old databases get the column here
+            self.db.execute("ALTER TABLE drafts ADD COLUMN impact TEXT")
 
     # ------------------------------------------------------------ ids & low level
     def _next(self, table: str, col: str, prefix: str, width: int = 3) -> str:
@@ -120,6 +123,7 @@ class CaseStore:
         d = dict(d)
         for k in ("evidence", "missing", "trace"):
             d[k] = json.loads(d[k] or "[]")
+        d["impact"] = json.loads(d["impact"]) if d.get("impact") else None
         return d
 
     def cases(self, status: str | None = None, only_open: bool = False) -> list[dict]:
@@ -287,14 +291,17 @@ class CaseStore:
 
     # ------------------------------------------------------------ drafts & human decisions
     def save_draft(self, case_id: str, hour: float, decision: str, action: str, reason: str, priority: float,
-                   evidence: list, missing: list, trace: list, run_id: str) -> str:
+                   evidence: list, missing: list, trace: list, run_id: str, impact: dict | None = None) -> str:
         did = self._next("drafts", "draft_id", "DRAFT-", 4)
         self._supersede_pending(case_id)
-        self.db.execute("INSERT INTO drafts VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+        self.db.execute("INSERT INTO drafts (draft_id, case_id, hour, decision, action, reason, priority, evidence, missing, "
+                        "trace, approval_status, decided_by, decided_hour, final_action, run_id, impact) "
+                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                         (did, case_id, float(hour), decision, action, reason, float(priority),
                          json.dumps(evidence, ensure_ascii=False, default=str),
                          json.dumps(missing, ensure_ascii=False), json.dumps(trace, ensure_ascii=False, default=str),
-                         PENDING, None, None, None, run_id))
+                         PENDING, None, None, None, run_id,
+                         json.dumps(impact, ensure_ascii=False) if impact else None))
         self._event(case_id, hour, EV_DRAFT, self._status(case_id), PENDING, did, "عامل",
                     f"{decision}: {action} (بدون اقدام بیرونی)")
         return did

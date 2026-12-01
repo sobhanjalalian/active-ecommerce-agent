@@ -17,6 +17,7 @@ from sqlalchemy import select
 from sqlalchemy.engine import Connection
 
 from app.agents.recommendations import Recommendation, save
+from app.agents.wording import RISK_FA, SCENARIO_FA, STATUS_FA, day, fa, money, pct, pf, points
 from app.config import Settings
 from app.db import as_utc, budget_optimization_runs
 from app.intelligence import promotions as promo_mod
@@ -61,46 +62,70 @@ class PromotionAgent:
 
     def run(self, conn, settings) -> list[Recommendation]:
         tb = ToolBox(conn, settings, self.TOOLS)
-        out = []
+        out, breaches = [], []
         for p in tb.list_active_promotions():
             fresh = p["freshness"]
             ev = [{"type": "promotion", "promotion_id": p["promotion_id"], "observation_id": p["last_observation_id"],
                    "discount_pct": p["discount_pct"], "last_seen_at": str(p["last_seen_at"])}]
             entity = f"{p['platform']}:{p['platform_product_id']}"
             key = f"{p['last_observation_id']}"
+            what = f"«{p.get('title') or p['platform_product_id']}» در {pf(p['platform'])} (عرضه‌ی {p['platform_product_id']})"
+            seen = f"آخرین مشاهده {day(p['last_seen_at'])} (مشاهده‌ی {p['last_observation_id']})"
             if fresh == "STALE":
                 out.append(Recommendation(
                     self.name, "offer", entity,
-                    f"Last observation of this promotion is older than {settings.stale_after_hours:g} h",
+                    f"مشکل: آخرین اطلاعات تخفیف {what} قدیمی‌تر از {fa(settings.stale_after_hours)} ساعت است؛ "
+                    f"ممکن است قیمت عوض شده باشد. شاهد: {seen}.",
                     "medium", 1.5, ev, "promotions", 0.9, "STALE",
-                    "Collect or import a fresh observation of this offer before any decision",
-                    "Avoids acting on outdated prices", "Low", p["origin"], key + ":stale", list(tb.trace)))
+                    "قبل از هر تصمیم، مشاهده‌ی تازه‌ای از همین عرضه جمع‌آوری یا وارد شود.",
+                    "جلوگیری از تصمیم‌گیری روی قیمت قدیمی", "کم", p["origin"], key + ":stale", list(tb.trace)))
                 continue
             cap = tb.read_policy_cap(p["platform"], p["product_id"], p["last_seen_at"].date())
             if p["product_id"] is None:
                 out.append(Recommendation(
-                    self.name, "offer", entity, "Offer is not matched to an internal product, so its cap is unknown",
+                    self.name, "offer", entity,
+                    f"مشکل: {what} به هیچ کالای اکتیو وصل نشده، پس سقف تخفیفش معلوم نیست. شاهد: {seen}، "
+                    f"تخفیف {pct(p['discount_pct'])}.",
                     "low", 0.8, ev, "promotions", 0.9, fresh,
-                    "Match this offer to the Active catalogue (product_id) so the discount can be checked",
-                    None, "Low", p["origin"], key + ":unmatched", list(tb.trace)))
+                    "این عرضه به کد کالای اکتیو (product_id) وصل شود تا تخفیفش با سقف مصوب سنجیده شود.",
+                    None, "کم", p["origin"], key + ":unmatched", list(tb.trace)))
             elif cap is None:
                 out.append(Recommendation(
-                    self.name, "offer", entity, "No approved discount policy covers this product and date",
+                    self.name, "offer", entity,
+                    f"مشکل: برای {what} در این تاریخ هیچ سقف تخفیف مصوبی ثبت نشده، پس نمی‌شود گفت تخفیف "
+                    f"{pct(p['discount_pct'])} مجاز است یا نه. شاهد: {seen}.",
                     "medium", 1.0, ev, "promotions + discount_policies", 0.9, fresh,
-                    "Ask the e-commerce manager to set or import the applicable discount cap",
-                    None, "Low", p["origin"], key + ":nopolicy", list(tb.trace)))
+                    "مدیر ایکامرس سقف تخفیف این کالا را تعیین یا وارد کند.",
+                    None, "کم", p["origin"], key + ":nopolicy", list(tb.trace)))
             elif p["discount_pct"] > cap["max_discount"] + 1e-9:
                 excess = p["discount_pct"] - cap["max_discount"]
                 ev.append({"type": "policy", "policy_id": cap["policy_id"], "max_discount": cap["max_discount"]})
-                out.append(Recommendation(
+                floor = p["original_price"] * (1 - cap["max_discount"]) if p.get("original_price") else None
+                r = Recommendation(
                     self.name, "offer", entity,
-                    f"Displayed discount {p['discount_pct']:.1%} exceeds approved cap {cap['max_discount']:.1%} "
-                    f"({cap['policy_id']})",
+                    f"مشکل: تخفیف {what} {pct(p['discount_pct'])} است، در حالی که سقف مصوب ({cap['policy_id']}) "
+                    f"{pct(cap['max_discount'])} است ({points(excess)} بیشتر از مجاز). شاهد: {seen}"
+                    + (f"، قیمت {money(p['displayed_price'])} به جای {money(p['original_price'])}" if p.get("original_price") else "")
+                    + ".",
                     "high", round(2.0 + 10 * excess, 3), ev, "promotions + discount_policies", 0.95, fresh,
-                    f"Internal review with the {p['platform']} account owner of this offer's price; "
-                    "no price is changed by the system",
-                    f"Removes a {excess:.1%} over-cap discount", "Medium: price change affects sales",
-                    p["origin"], key + f":breach:{cap['policy_id']}", list(tb.trace)))
+                    f"کارشناس {pf(p['platform'])} قیمت این عرضه را بررسی کند"
+                    + (f" (کمترین قیمت مجاز: {money(floor)})" if floor else "") + ". سامانه خودش هیچ قیمتی را تغییر نمی‌دهد.",
+                    f"حذف {points(excess)} تخفیف بیش از سقف", "متوسط: تغییر قیمت روی فروش اثر دارد",
+                    p["origin"], key + f":breach:{cap['policy_id']}", list(tb.trace))
+                out.append(r)
+                breaches.append((p, r))
+        # the same product over its cap on several platforms: one coordinated decision, not several separate ones
+        by_product: dict = {}
+        for p, r in breaches:
+            if p["product_id"]:
+                by_product.setdefault(p["product_id"], []).append((p, r))
+        for group in by_product.values():
+            if len({p["platform"] for p, _ in group}) < 2:
+                continue
+            for p, r in group:
+                others = "، ".join(f"{pf(q['platform'])} ({pct(q['discount_pct'])})" for q, _ in group if q is not p)
+                r.finding += (f" ارتباط: همین کالا در {others} هم بیش از سقف تخفیف دارد؛ احتمالاً یک کمپین مشترک است، "
+                              "پس بهتر است یک‌جا با مسئول قیمت برند هماهنگ شود.")
         return out
 
 
@@ -118,22 +143,26 @@ class BudgetAgent:
         status = chosen["status"]
         if status != "OPTIMAL":
             return [Recommendation(
-                self.name, "budget_run", opt_id, f"Optimisation returned {status}: {'; '.join(chosen.get('reasons', []))}",
+                self.name, "budget_run", opt_id,
+                f"مشکل: بهینه‌ساز بودجه به نتیجه نرسید ({STATUS_FA.get(status, status)}). "
+                f"دلیل‌ها: {'؛ '.join(chosen.get('reasons', [])) or 'نامشخص'}.",
                 "medium", 1.0, [{"type": "optimization_run", "opt_id": opt_id}], "budget_optimizer", 1.0,
-                "N/A", "Provide the missing data (spend, attributed revenue with method, margin) or relax constraints",
+                "N/A", "داده‌ی کم‌وکسر (هزینه، فروش منتسب با روش انتساب، حاشیه‌ی سود) وارد شود یا محدودیت‌ها کمتر شوند.",
                 None, None, run["origin"], "status", list(tb.trace))]
-        alloc = ", ".join(f"{p}: {v:,.0f}" for p, v in chosen["by_platform"].items())
+        alloc = "، ".join(f"{pf(p)} {money(v)}" for p, v in chosen["by_platform"].items())
         t = chosen["totals"]
+        sim = " (فروش منتسب نمونه با بازده فرضی است)" if run["origin"] == "SIMULATED" else ""
         return [Recommendation(
             self.name, "budget_run", opt_id,
-            f"Scenario '{chosen['scenario']}' allocates {t['allocated']:,.0f} of {chosen['total_budget']:,.0f}",
+            f"سناریوی «{SCENARIO_FA.get(chosen['scenario'], chosen['scenario'])}»: {money(t['allocated'])} از "
+            f"{money(chosen['total_budget'])} بودجه خرج می‌شود ({pct(t.get('utilization'))}){sim}. شاهد: اجرای {opt_id}.",
             "medium", 1.2, [{"type": "optimization_run", "opt_id": opt_id, "by_platform": chosen["by_platform"]}],
             "budget_optimizer", chosen["forecast_confidence"],
-            f"data window ending {as_utc(run['created_at']).date()}",
-            f"Adopt draft allocation ({alloc}) — draft only, no budget is changed by the system",
-            (f"Expected attributed revenue {t['expected_attributed_revenue']:,.0f}, contribution "
-             f"{t['expected_attributed_contribution']:,.0f}") if t["expected_attributed_revenue"] is not None else None,
-            chosen["risk_level"], run["origin"], "allocation", list(tb.trace))]
+            f"داده تا {day(as_utc(run['created_at']).date())}",
+            f"تقسیم پیشنهادی پذیرفته شود: {alloc}. فقط پیش‌نویس است؛ سامانه هیچ بودجه‌ای را تغییر نمی‌دهد.",
+            (f"فروش منتسب موردانتظار {money(t['expected_attributed_revenue'])}، سود موردانتظار "
+             f"{money(t['expected_attributed_contribution'])}") if t["expected_attributed_revenue"] is not None else None,
+            RISK_FA.get(chosen["risk_level"], chosen["risk_level"]), run["origin"], "allocation", list(tb.trace))]
 
 
 class MediaPlanAgent:
@@ -149,25 +178,27 @@ class MediaPlanAgent:
         p = run["result"]["chosen"]
         ev = [{"type": "media_plan", "plan_id": plan_id, "scenario": p["scenario"],
                "items": [x["item_id"] for x in p["selected"]]}]
-        sim = " (rate card is SIMULATED: estimates only)" if run["origin"] == "SIMULATED" else ""
+        sim = " (تعرفه نمونه است؛ عددها برآوردند)" if run["origin"] == "SIMULATED" else ""
         if p["status"] != "OPTIMAL":
             return [Recommendation(
-                self.name, "media_plan", plan_id, f"Media plan {p['status']}: {'; '.join(p['reasons'])}",
+                self.name, "media_plan", plan_id,
+                f"مشکل: برنامه‌ی رسانه به نتیجه نرسید ({STATUS_FA.get(p['status'], p['status'])}). "
+                f"دلیل‌ها: {'؛ '.join(p['reasons']) or 'نامشخص'}.",
                 "medium", 1.0, ev, "media_planner", 1.0, "N/A",
-                "Raise the budget, drop a must-include item, or update the rate card", None, None,
+                "بودجه بیشتر شود، یکی از جایگاه‌های اجباری حذف شود یا تعرفه به‌روز شود.", None, None,
                 run["origin"], "status", list(tb.trace))]
         t = p["totals"]
-        names = ", ".join(f"{x['title']} ({x['platform']})" for x in p["selected"][:6])
-        more = f" and {len(p['selected']) - 6} more" if len(p["selected"]) > 6 else ""
+        names = "، ".join(f"{x['title']} ({pf(x['platform'])})" for x in p["selected"][:6])
+        more = f" و {fa(len(p['selected']) - 6)} مورد دیگر" if len(p["selected"]) > 6 else ""
         return [Recommendation(
             self.name, "media_plan", plan_id,
-            f"Scenario '{p['scenario']}': {len(p['selected'])} placements for {t['spend']:,.0f} of "
-            f"{p['budget']:,.0f} toman{sim}",
+            f"سناریوی «{SCENARIO_FA.get(p['scenario'], p['scenario'])}»: {fa(len(p['selected']))} جایگاه با "
+            f"{money(t['spend'])} از {money(p['budget'])}{sim}. شاهد: برنامه‌ی {plan_id}.",
             "medium", 1.1, ev, "media_planner", 0.5 if run["origin"] == "SIMULATED" else 0.7,
-            f"rate card {run['inputs'].get('rate_card_version', 'custom')}",
-            f"Book draft media plan: {names}{more} — draft only, nothing is booked by the system",
-            f"Expected revenue {t['revenue']:,.0f}, contribution {t['contribution']:,.0f}, ROAS {t['roas']}",
-            "Medium: rates are assumptions until measured", run["origin"], "plan", list(tb.trace))]
+            f"تعرفه {run['inputs'].get('rate_card_version', 'سفارشی')}",
+            f"این جایگاه‌ها رزرو شوند: {names}{more}. فقط پیش‌نویس است؛ سامانه چیزی رزرو نمی‌کند.",
+            f"فروش موردانتظار {money(t['revenue'])}، سود {money(t['contribution'])}، ROAS {fa(t['roas'], 2) if t.get('roas') is not None else 'نامشخص'}",
+            "متوسط: نرخ‌ها تا اندازه‌گیری واقعی فرضی‌اند", run["origin"], "plan", list(tb.trace))]
 
 
 def orchestrate(conn: Connection, settings: Settings, *, agents=("promotion",)) -> dict:

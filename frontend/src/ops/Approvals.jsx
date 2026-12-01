@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { DECISION_TONE, L, accName, api, num, tv } from "../lib.jsx";
+import { DECISION_TONE, L, accName, api, num, tv, impactKind, impactLabel } from "../lib.jsx";
 import { Card, Empty, Kpi, Loading, VChip, Reason, Txt } from "../ui.jsx";
 import { DraftActions } from "./Cases.jsx";
 
@@ -16,8 +16,8 @@ export default function Approvals({ notify, tick, refresh, openCase }) {
     <>
       <div className="page-h">
         <div><h1>{L("صف تأیید", "Approval queue")}</h1>
-          <p className="desc">{L("پیش‌نویس‌هایی که عامل نوشته و منتظر تصمیم شماست، به ترتیب اولویت. تأیید فقط یک ارجاع داخلی شبیه‌سازی‌شده برای کارشناس همان اکانت می‌سازد؛ هیچ قیمت، بودجه یا سفارشی تغییر نمی‌کند. رد کردن ارجاعی نمی‌سازد.",
-            "Drafts written by the agent, waiting for your decision, by priority. Approving only creates a simulated internal referral for that account's specialist; no price, budget or order changes. Rejecting creates no referral.")}</p></div>
+          <p className="desc">{L("پیش‌نویس‌هایی که عامل نوشته و منتظر تصمیم شماست، به ترتیب اولویت: اول مواردی که همین الان پول از دست می‌دهند (به ترتیب زیان تخمینی روزانه)، بعد مواردی که داده یا تصمیم انسانی کم دارند. تأیید فقط یک ارجاع داخلی شبیه‌سازی‌شده برای کارشناس همان اکانت می‌سازد؛ هیچ قیمت، بودجه یا سفارشی تغییر نمی‌کند. رد کردن ارجاعی نمی‌سازد.",
+            "Drafts written by the agent, waiting for your decision: first the problems that lose money now (by estimated cost per day), then those that need data or a human decision. Approving only creates a simulated internal referral for that account's specialist; no price, budget or order changes. Rejecting creates no referral.")}</p></div>
       </div>
       <div className="grid g4" style={{ marginBottom: 16 }}>
         <Kpi label={L("منتظر تصمیم", "Waiting")} value={num(rows.length)} icon="approvals" testid="appr-total" />
@@ -38,7 +38,7 @@ export default function Approvals({ notify, tick, refresh, openCase }) {
               <thead><tr>
                 <th>{L("پرونده", "Case")}</th><th>{L("خروجی عامل", "Agent output")}</th>
                 <th style={{ width: "44%" }}>{L("اقدام پیشنهادی و دلیل", "Proposed action & reason")}</th>
-                <th className="n">{L("اولویت", "Priority")}</th><th>{L("تصمیم شما", "Your decision")}</th>
+                <th className="n">{L("زیان تخمینی", "Estimated cost")}</th><th>{L("تصمیم شما", "Your decision")}</th>
               </tr></thead>
               <tbody>
                 {shown.map((r) => (
@@ -49,7 +49,9 @@ export default function Approvals({ notify, tick, refresh, openCase }) {
                     <td><VChip value={r.decision} tones={DECISION_TONE} /></td>
                     <td><div style={{ fontWeight: 500 }}><Txt>{r.action}</Txt></div><Reason text={r.reason} style={{ marginTop: 6 }} />
                       {r.missing?.length > 0 && <div className="sub" style={{ color: "var(--red)" }}>{L("داده ناقص: ", "Missing: ")}{r.missing.join(L("؛ ", "; "))}</div>}</td>
-                    <td className="n">{num(r.priority, 2)}</td>
+                    <td className="n" style={{ whiteSpace: "nowrap" }}>{impactLabel(r.impact)
+                      ? <><b>{impactLabel(r.impact)}</b><div className="sub">{impactKind(r.impact)}</div></>
+                      : <span className="faint" title={L("این مورد پول از دست نمی‌دهد؛ داده یا تصمیم انسانی کم دارد", "Not sized in toman: needs data or a human decision")}>{L("بدون برآورد", "not sized")}</span>}</td>
                     <td><DraftActions d={r} onDone={done} notify={notify} compact /></td>
                   </tr>
                 ))}

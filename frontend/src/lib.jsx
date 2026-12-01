@@ -46,6 +46,10 @@ export const compact = (x) => {
   if (Math.abs(x) >= 1e3 && LANG === "en") return num(x / 1e3, 1) + "k";
   return num(x);
 };
+// The agent's estimate of what a problem costs per day (toman), or null when it cannot be sized.
+export const impactLabel = (imp) => (imp && imp.toman_per_day != null
+  ? L(`≈ ${compact(imp.toman_per_day)} تومان در روز`, `≈ ${compact(imp.toman_per_day)} IRT/day`) : null);
+export const impactKind = (imp) => (imp ? tv(imp.kind) : null);
 export const toman = (x) => (x == null ? "—" : `${compact(x)} ${L("تومان", "IRT")}`);
 
 // scenario hour = (day - 1) * 24 + hour of day

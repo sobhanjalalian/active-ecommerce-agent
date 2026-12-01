@@ -85,3 +85,17 @@ def test_dotenv_is_read_by_command_line_tools_too(tmp_path, monkeypatch):
         assert s.http_user_agent.endswith("(+me@example.com)") and config.env("APP_ENV") == "dev"
     finally:
         monkeypatch.delenv("HTTP_CONTACT", raising=False)
+
+
+def test_promotion_agent_writes_plain_persian_and_joins_platforms(client):
+    client.post("/api/v2/sample/load")
+    client.post("/api/v2/agents/run", json={"agents": ["promotion"]})
+    recs = client.get("/api/v2/recommendations?agent=promotion&limit=200").json()["items"]
+    breach = [r for r in recs if r["severity"] == "high"]
+    # 5 offers are over their cap; 4 were seen recently, the 5th is stale against the sample's own clock
+    # (its last observation is more than 48 h before the sample's latest one), so the agent asks for fresh data
+    assert len(breach) == 4 and all(r["finding"].startswith("مشکل: تخفیف «") for r in breach)
+    assert sum(r["data_freshness"] == "STALE" for r in recs) == 21
+    assert all("کمترین قیمت مجاز" in r["suggested_action"] for r in breach)
+    joined = [r for r in breach if "ارتباط:" in r["finding"]]
+    assert joined and all("هماهنگ" in r["finding"] for r in joined)      # same product over its cap on 2+ platforms

@@ -1,5 +1,24 @@
 # V2 Changelog and Capability Status
 
+## 2.0.0-alpha.7 — 2026-12-01
+### Added
+* **Priority in toman.** For a stock-out or a discount over its cap the agent estimates what it costs per day:
+  account daily units (last-7-day sales in the stock report) ÷ number of stores selling the product (equal shares
+  assumed) × price; for a discount × the excess percentage points × the brand's share of the discount (60 % in the
+  sample). The estimate and its assumptions are written into the draft («اولویت») and stored in `drafts.impact`.
+  The queue lists problems that lose money now first, by that amount, then the rest. New read-only tool
+  `read_sales_rate`.
+* **Related cases joined.** When the same product has the same problem in several stores or platforms, each draft
+  says so («ارتباط»), names the other cases, sums the estimate and suggests one coordinated decision.
+* **Today's brief** on the dashboard (`core/brief.py`, in `GET /api/ops/dashboard` as `brief`): how many problems
+  lose money now and the total per day, the three costliest, what waits for a decision, and linked cases.
+* V2 agents (promotion, budget, media) write Persian findings and actions in the same «مشکل / شاهد» form;
+  promotions over their cap on several platforms are linked.
+
+### Fixed
+* Simulated promotions were judged fresh/stale against today's date, so the V2 promotion agent called all 54 sample
+  promotions stale and reported no cap breach. Simulated data is now judged against its own latest observation.
+
 ## 2.0.0-alpha.6 — 2026-12-01
 ### Added
 V2 pages in the panel (Persian/English, RTL):

@@ -93,7 +93,7 @@ def test_stale_promotion_asks_for_fresh_data_instead_of_judging(client):
     upload(client, old.encode(), "o.csv", "product_observations")
     client.post("/api/v2/agents/run", json={})
     rec = client.get("/api/v2/recommendations").json()["items"][0]
-    assert rec["data_freshness"] == "STALE" and rec["severity"] == "medium" and "fresh" in rec["suggested_action"]
+    assert rec["data_freshness"] == "STALE" and rec["severity"] == "medium" and "مشاهده‌ی تازه" in rec["suggested_action"]
 
 
 def test_upload_limits(client, monkeypatch):
