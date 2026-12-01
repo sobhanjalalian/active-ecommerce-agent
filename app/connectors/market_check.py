@@ -4,6 +4,7 @@
     python -m app.connectors.market_check snappmarket --category tissues-household-cleaning --sub laundry-detergent --brand اکتیو
     python -m app.connectors.market_check snappmarket --q "مایع لباسشویی" --brand اکتیو
     python -m app.connectors.market_check snappmarket --suggest "مایع لباسشویی"
+    python -m app.connectors.market_check snappmarket --list-categories
 
 Nothing is stored in the database; the raw answers are saved under data/runtime/market_check/
 (git-ignored). Same polite client as the app (robots.txt, minimum interval, backoff, identifiable
@@ -45,6 +46,7 @@ def main(argv=None) -> int:
     ap.add_argument("--q", help="snappmarket: search text")
     ap.add_argument("--suggest", help="snappmarket: show the site's search suggestions for this text and stop")
     ap.add_argument("--top-keywords", action="store_true", help="snappmarket: show the site's top keywords and stop")
+    ap.add_argument("--list-categories", action="store_true", help="snappmarket: list category / sub-category slugs and stop")
     ap.add_argument("--pages", type=int, default=1)
     ap.add_argument("--lat", type=float)
     ap.add_argument("--lon", type=float)
@@ -63,6 +65,11 @@ def main(argv=None) -> int:
     loc = {k: v for k, v in (("lat", a.lat), ("lon", a.lon)) if v is not None}
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     stamp = f"{a.platform}-{datetime.now():%Y%m%d-%H%M%S}"
+
+    if a.list_categories:
+        if a.platform != "snappmarket":
+            ap.error("--list-categories exists only for snappmarket (Okala: the part after okala.com/browse/)")
+        return list_categories(s, base, loc, OUT_DIR / f"{stamp}-categories.json")
 
     if a.suggest or a.top_keywords:
         if a.platform != "snappmarket":
@@ -103,6 +110,11 @@ def main(argv=None) -> int:
     recs = res.records
     print(f"status   : {res.status.value}\nreason   : {res.reason}\nrecords  : {len(recs)}  (prices in toman)")
     if not recs:
+        if res.status.value == "AVAILABLE":
+            hint = ("python -m app.connectors.market_check snappmarket --list-categories"
+                    if a.platform == "snappmarket" else "the part after okala.com/browse/ or okala.com/category/")
+            print("\nthe site answered, but with an empty list. The site does not report unknown names as errors,"
+                  f"\nso check the spelling of the category / sub-category slug ({hint}).")
         print(f"\nraw answers saved to {dump}")
         return 0 if res.status.value == "AVAILABLE" else 1
 
@@ -141,6 +153,24 @@ def main(argv=None) -> int:
         else:
             print(f"  positions: {[r['result_rank'] for r in hit]}")
     print(f"\nraw answers saved to {dump}")
+    return 0
+
+
+def list_categories(s, base: str, loc: dict, dump: Path) -> int:
+    url = sm.categories_url(base, loc)
+    print(f"  GET {url}\n")
+    try:
+        r = PoliteHttpClient(s).get(url)
+        cats = sm.parse_categories(r.text)
+    except CollectionError as e:
+        print(f"status   : {e.status}\nreason   : {e.reason}")
+        return 1
+    dump.write_text(r.text, encoding="utf-8")
+    for c in cats:
+        print(f"{c['slug']:<36} {c['title']}")
+        for x in c["sub"]:
+            print(f"    --sub {x['slug']:<28} {x['title']}")
+    print("\nuse: --category <slug> [--sub <sub-slug>]")
     return 0
 
 

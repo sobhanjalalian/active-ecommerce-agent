@@ -105,6 +105,16 @@ def test_snapp_rank_uses_the_page_size_actually_served():
     assert [r["result_rank"] for r in sm.parse_response(url, body)] == [11, 12, 13, 14, 15]
 
 
+def test_snapp_categories_and_empty_answer_for_unknown_slug():
+    body = ('{"status":true,"categories":[{"id":[731217],"title":"دستمال و شوینده","slug":"tissues-household-cleaning",'
+            '"sub_categories":[{"id":731319,"title":"شستشوی لباس","slug":"laundry-detergent"}]}]}')
+    [c] = sm.parse_categories(body)
+    assert c["slug"] == "tissues-household-cleaning" and c["sub"] == [{"slug": "laundry-detergent", "title": "شستشوی لباس"}]
+    assert sm.categories_url("").startswith(sm.DEFAULT_BASE_URL + sm.CATEGORIES_PATH)
+    empty = '{"items":[],"total":0,"status":true,"code":200,"pagination":{"page":0,"size":50}}'   # real answer to a typo
+    assert sm.parse_response(sm.build_urls("", {"category": "tissues-household-cleanig"})[0], empty) == []
+
+
 def test_snapp_suggestions_and_bad_answers():
     assert sm.parse_suggestions(SUGG)[1] == "مایع لباسشویی اکتیو"
     with pytest.raises(ParseError):

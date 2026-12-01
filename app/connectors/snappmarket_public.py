@@ -7,6 +7,8 @@ the web app requests for itself (these endpoints answer 200 without it):
   search    GET https://svc.snapp.market/mobile/v3/product-vendors/search?product_grouping_enabled=false
                 &page=<n>&query=<text>&superType[]=4&size=<k>&lat=&long=
   suggest   GET https://svc.snapp.market/mobile/v3/search/suggest?query=<text>&source=2&lat=&long=
+  categories GET https://svc.snapp.market/express-search/categories?lat=&long=   (slugs and sub-slugs)
+  An unknown category slug is NOT an error on the site: it answers 200 with an empty list.
   -> {"items": [{"id", "document_id", "title", "price", "discount", "discountRatio", "subcategory_slug",
                  "images", "badges"}], "total", "pagination", ...}; search also has filters.brands_info.
   * category pages honour size (up to 50); text search always serves 10 per page (pagination.size says so),
@@ -39,6 +41,7 @@ CATEGORY_PATH = "/express-search/v1/pb/products"
 SEARCH_PATH = "/mobile/v3/product-vendors/search"
 SUGGEST_PATH = "/mobile/v3/search/suggest"
 TOP_KEYWORDS_PATH = "/mobile/search/top-keywords"
+CATEGORIES_PATH = "/express-search/categories"
 DEFAULT_LAT, DEFAULT_LON = 35.773643, 51.418311          # snapp.market's own default point
 MAX_PAGES, MAX_SIZE = 5, 50
 _SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,99}$")
@@ -112,6 +115,25 @@ def suggest_url(base_url: str, q: str, params: dict | None = None) -> str:
 def top_keywords_url(base_url: str, params: dict | None = None) -> str:
     return f"{(base_url or DEFAULT_BASE_URL).rstrip('/')}{TOP_KEYWORDS_PATH}?" + urlencode(
         {"source": 2, **_point(params or {})})
+
+
+def categories_url(base_url: str, params: dict | None = None) -> str:
+    return f"{(base_url or DEFAULT_BASE_URL).rstrip('/')}{CATEGORIES_PATH}?" + urlencode(_point(params or {}))
+
+
+def parse_categories(body: str) -> list[dict]:
+    """[{'slug', 'title', 'sub': [{'slug', 'title'}]}] from the categories answer (verified 2026-12-01)."""
+    try:
+        doc = json.loads(body)
+    except (TypeError, ValueError):
+        raise ParseError("categories answer is not JSON") from None
+    cats = doc.get("categories") if isinstance(doc, dict) else None
+    if not isinstance(cats, list):
+        raise ParseError("answer without a 'categories' list")
+    return [{"slug": c.get("slug"), "title": c.get("title"),
+             "sub": [{"slug": x.get("slug"), "title": x.get("title")} for x in c.get("sub_categories") or []
+                     if isinstance(x, dict)]}
+            for c in cats if isinstance(c, dict) and c.get("slug")]
 
 
 # ---------------------------------------------------------------- normalisation
