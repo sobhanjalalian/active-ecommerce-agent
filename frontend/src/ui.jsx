@@ -309,3 +309,27 @@ export function Donut({ parts, size = 210, thick = 16, centerLabel, format = (v)
     </div>
   );
 }
+
+// Codes such as OBS-069 or OFFER-S-OK-01 inside Persian text: keep them left-to-right and unbroken.
+const CODE = /([A-Z]{2,}(?:-[A-Z0-9]+)+)/g;
+export function Txt({ children }) {
+  if (typeof children !== "string") return children ?? null;
+  return children.split(CODE).map((t, i) => (i % 2 ? <bdi key={i} className="code-inline">{t}</bdi> : t));
+}
+
+// The agent writes its reason as «مشکل: …» «شاهد: …» «اولویت: …»; show each part on its own line.
+const REASON_PARTS = /(مشکل|شاهد|اولویت):\s*/g;
+export function Reason({ text, style }) {
+  if (!text) return null;
+  const parts = []; let m, last = 0, label = null;
+  while ((m = REASON_PARTS.exec(text)) !== null) {
+    const before = text.slice(last, m.index).trim();
+    if (before) parts.push([label, before]);
+    label = m[1]; last = m.index + m[0].length;
+  }
+  const rest = text.slice(last).trim();
+  if (rest) parts.push([label, rest]);
+  if (parts.length < 2 && !parts[0]?.[0]) return <div className="reason" style={style}><Txt>{text}</Txt></div>;
+  return <div className="reason" style={style}>{parts.map(([k, v], i) =>
+    <div key={i}>{k && <b>{k}: </b>}<Txt>{v}</Txt></div>)}</div>;
+}

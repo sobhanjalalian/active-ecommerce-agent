@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { DECISION_TONE, L, accName, api, num, tv } from "../lib.jsx";
-import { Card, Empty, Kpi, Loading, VChip } from "../ui.jsx";
+import { Card, Empty, Kpi, Loading, VChip, Reason, Txt } from "../ui.jsx";
 import { DraftActions } from "./Cases.jsx";
 
 export default function Approvals({ notify, tick, refresh, openCase }) {
@@ -47,7 +47,7 @@ export default function Approvals({ notify, tick, refresh, openCase }) {
                       <div className="sub">{accName(r.account_id)} · {tv(r.issue_type)}</div>
                       <div className="sub ltr">{r.scope_id}</div></td>
                     <td><VChip value={r.decision} tones={DECISION_TONE} /></td>
-                    <td><div style={{ fontWeight: 500 }}>{r.action}</div><div className="sub" style={{ marginTop: 4 }}>{r.reason}</div>
+                    <td><div style={{ fontWeight: 500 }}><Txt>{r.action}</Txt></div><Reason text={r.reason} style={{ marginTop: 6 }} />
                       {r.missing?.length > 0 && <div className="sub" style={{ color: "var(--red)" }}>{L("داده ناقص: ", "Missing: ")}{r.missing.join(L("؛ ", "; "))}</div>}</td>
                     <td className="n">{num(r.priority, 2)}</td>
                     <td><DraftActions d={r} onDone={done} notify={notify} compact /></td>

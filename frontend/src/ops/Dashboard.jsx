@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ACCOUNT_COLOR, DECISION_TONE, L, accName, api, hourLabel, num, pct, timeAgo, tv } from "../lib.jsx";
-import { BarChart, Btn, Card, Chip, Donut, Icon, Loading, StackBar, VChip } from "../ui.jsx";
+import { BarChart, Btn, Card, Chip, Donut, Icon, Loading, StackBar, Txt, VChip } from "../ui.jsx";
 
 const STATUS_COLORS = { "باز": "var(--red)", "در حال پیگیری": "var(--amber)", "در انتظار بازبینی": "var(--blue)", "بسته": "#9aa3af" };
 const STAGE_TONE = { ok: "green", warning: "amber", failed: "red", waiting: "blue", skipped: "gray" };
@@ -103,7 +103,7 @@ export default function Dashboard({ notify, tick, openCase, go }) {
             <div className="item" key={p.draft_id} onClick={() => openCase(p.case_id)}>
               <div className="t"><span>{accName(p.account_id)}</span><span className="ring" /></div>
               <div className="s">{p.case_id} · {tv(p.issue_type)} · <span className="ltr">{p.scope_id}</span></div>
-              <div className="a">{p.action}</div>
+              <div className="a"><Txt>{p.action}</Txt></div>
               <div className="b">
                 <VChip value={p.decision} tones={DECISION_TONE} />
                 <span className="faint" style={{ fontSize: 12 }}>{L("اولویت", "Priority")} {num(p.priority, 2)}</span>

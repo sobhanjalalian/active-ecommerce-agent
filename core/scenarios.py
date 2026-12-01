@@ -72,6 +72,7 @@ def build_world(base: Workbook, observations: list[dict], as_of: float) -> Workb
     t["stock"] = pd.DataFrame([{"report_id": "STOCK-S-OK", "account_id": "ACC-OKALA", "product_id": SKU,
                                 "available_units": 300.0, "net_units_7d": 190.0, "report_hour": H(8), "revision": 1}])
     t["offers"] = base["offers"][base["offers"]["شناسه عرضه تمرینی"] == "OFFER-001"].copy().iloc[0:0]
+    t["products"] = base["products"].copy()          # catalogue only: product names in the agent's messages
     t["observations"] = pd.DataFrame([o for o in observations if o["access_hour"] <= as_of])
     t["evidence"] = pd.DataFrame([{"uri": o["آدرس شاهد شبیه‌سازی"], "content_type": "مشاهده سناریو",
                                    "created_hour": o["observed_hour"], "access_hour": o["access_hour"],
@@ -138,7 +139,7 @@ def _until_open_cases(base: Workbook) -> tuple[Run, dict]:
     by = {(x["issue_type"], x["account_id"]): x for x in run["results"]}
     ok = by[(ISSUE_OOS, "ACC-OKALA")]
     sn = by[(ISSUE_DISCOUNT, "ACC-SNAPP")]
-    cond = (ok["decision"] == agent.ACTION and "وضعیت عرضه همان فروشگاه" in ok["action"] and ok["rank"] == 1
+    cond = (ok["decision"] == agent.ACTION and "همان فروشگاه" in ok["action"] and ok["rank"] == 1
             and "read_category_performance" in ok["tools"] and "read_valid_policy" in sn["tools"]
             and any(e["ref"] == "OBS-S-OK-1" and e["hour"] == H(9) for e in ok["evidence"]))
     r.step("اجرای عامل", H(9.6),
