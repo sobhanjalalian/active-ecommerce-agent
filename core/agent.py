@@ -92,6 +92,14 @@ class Tools:
         except Exception:
             return str(product_id)
 
+    def product_price(self, product_id) -> float | None:
+        try:
+            p = self.wb["products"]
+            v = p.loc[p["شناسه داخلی محصول"] == product_id, "قیمت مرجع تمرینی (تومان)"]
+            return float(v.iloc[0]) if len(v) and pd.notna(v.iloc[0]) else None
+        except Exception:
+            return None
+
     def _log(self, name, args, result, t0):
         self.trace.append({"tool": name, "args": args, "result": result,
                            "ms": round((time.perf_counter() - t0) * 1000, 2), "as_of": self.as_of})
@@ -162,6 +170,30 @@ class Tools:
                                     "level": "جمع کل اکانت (نه یک فروشگاه)"}
         return self._log("read_account_stock", {"account_id": account_id, "product_id": product_id}, res, t0)
 
+    def read_sales_rate(self, account_id: str, product_id: str) -> dict:
+        """Daily units of one product in one account, the number of stores (offers) selling it there and the
+        brand's share of consumer discounts. Used only to size a problem in toman, never to decide it."""
+        t0 = time.perf_counter()
+        self._check("read_sales_rate")
+        daily, basis = None, None
+        st = self.wb["stock"]
+        s = st[(st["account_id"] == account_id) & (st["product_id"] == product_id)].sort_values("report_hour")
+        if not s.empty and "net_units_7d" in s.columns and pd.notna(s.iloc[-1]["net_units_7d"]):
+            daily, basis = float(s.iloc[-1]["net_units_7d"]) / 7, f"فروش ۷ روز اخیر در گزارش {s.iloc[-1]['report_id']}"
+        sales = self.wb["sales"]
+        sp = sales[(sales["account_id"] == account_id) & (sales["product_id"] == product_id)]
+        if daily is None and not sp.empty:
+            last = sp[sp["day"] > sp["day"].max() - 7]
+            daily, basis = float(last["net_units"].sum()) / max(1, last["day"].nunique()), "میانگین فروش ۷ روز آخر"
+        share = None
+        if not sp.empty and "brand_share" in sp.columns and pd.notna(sp.sort_values("day").iloc[-1]["brand_share"]):
+            share = float(sp.sort_values("day").iloc[-1]["brand_share"])
+        of = self.wb["offers"]
+        n = int(((of["شناسه اکانت"] == account_id) & (of["شناسه داخلی محصول"] == product_id)).sum()) \
+            if {"شناسه اکانت", "شناسه داخلی محصول"} <= set(of.columns) else 0
+        res = {"daily_units": daily, "basis": basis, "stores": max(1, n), "brand_share": share}
+        return self._log("read_sales_rate", {"account_id": account_id, "product_id": product_id}, res, t0)
+
     def read_evidence(self, uri: str) -> dict | None:
         """Latest version of an evidence document accessible at as_of. Never a future version."""
         t0 = time.perf_counter()
@@ -188,11 +220,12 @@ class Tools:
         return self._log("read_media_report", {"commitment_id": commitment_id}, res, t0)
 
     # the only write ----------------------------------------------------
-    def write_draft_action(self, case_id, decision, action, reason, priority, evidence, missing, run_id) -> str:
+    def write_draft_action(self, case_id, decision, action, reason, priority, evidence, missing, run_id,
+                           impact=None) -> str:
         t0 = time.perf_counter()
         assert decision in DECISIONS
         did = self.store.save_draft(case_id, self.as_of, decision, action, reason, priority, evidence, missing,
-                                    list(self.trace), run_id)
+                                    list(self.trace), run_id, impact)
         return self._log("write_draft_action", {"case_id": case_id, "decision": decision}, {"draft_id": did}, t0)
 
 
@@ -200,7 +233,7 @@ class ToolUnavailable(Exception):
     pass
 
 
-TOOL_FA = {"read_latest_observation": "خواندن آخرین مشاهده‌ی عرضه", "read_valid_policy": "خواندن سقف تخفیف مصوب",
+TOOL_FA = {"read_sales_rate": "خواندن سرعت فروش", "read_latest_observation": "خواندن آخرین مشاهده‌ی عرضه", "read_valid_policy": "خواندن سقف تخفیف مصوب",
            "read_category_performance": "خواندن فروش و هدف", "read_account_stock": "خواندن موجودی اکانت",
            "read_evidence": "خواندن شاهد", "read_media_report": "خواندن گزارش اجرای رسانه"}
 
@@ -214,6 +247,37 @@ def _ev(o: dict) -> dict:
 def _seen(o: dict) -> str:
     """'روز ۱۳۵، ساعت ۱۷:۰۰ (۱ ساعت پیش؛ مشاهده‌ی OBS-069)'"""
     return f"{when(o['observed_hour'])} ({ago(o['age_h'])}؛ مشاهده‌ی {o['observation_id']})"
+
+
+def money(x: float) -> str:
+    """Toman, rounded for reading: '۱٫۱ میلیون تومان', '۶۹ هزار تومان'."""
+    if x >= 1e9:
+        return f"{fa(x / 1e9, 1)} میلیارد تومان"
+    if x >= 1e6:
+        return f"{fa(x / 1e6, 1)} میلیون تومان"
+    if x >= 1e3:
+        return f"{fa(round(x / 1e3))} هزار تومان"
+    return f"{fa(x)} تومان"
+
+
+def _impact(kind: str, rate: dict, price: float | None, factor: float = 1.0, factor_txt: str = "") -> dict | None:
+    """Estimated toman per day for one store: (account daily units / stores) x price x factor.
+    Stores are assumed to sell equally; the assumption is written into the message."""
+    if not rate or rate["daily_units"] is None or not price:
+        return None
+    units = rate["daily_units"] / rate["stores"]
+    value = units * price * factor
+    basis = (f"فروش روزانه‌ی اکانت حدود {fa(rate['daily_units'], 1 if rate['daily_units'] < 10 else 0)} عدد "
+             f"({rate['basis']})، تقسیم بر {fa(rate['stores'])} فروشگاه = حدود {fa(units, 1)} عدد در روز برای این فروشگاه "
+             f"(فرض: فروشگاه‌ها سهم برابر دارند) × {toman(price)}{factor_txt}")
+    return {"toman_per_day": round(value), "kind": kind, "basis": basis}
+
+
+def rank_key(d: dict) -> float:
+    """Ordering of the queue. Problems that lose money now come first, by estimated toman per day;
+    then the rest (missing data, human judgement, closing) by their fixed order."""
+    imp = (d.get("impact") or {}).get("toman_per_day")
+    return 100 + imp / 1e6 if imp is not None else d["priority"]
 
 
 def decide(case: dict, tools: Tools) -> dict:
@@ -303,6 +367,15 @@ def _decide_offer(case, tools: Tools, owner) -> dict:
                     "priority": 0.6, "evidence": ev, "missing": []}
         excess = o["observed_discount"] - p["max_discount"]
         floor = None if o["reference_price"] is None else o["reference_price"] * (1 - p["max_discount"])
+        rate = tools.read_sales_rate(o["account_id"], o["product_id"])
+        share = rate["brand_share"] if rate["brand_share"] is not None else 1.0
+        imp = _impact("هزینه‌ی تخفیف اضافه", rate, o["reference_price"], excess * share,
+                      f" × {fa(round(excess * 100, 1), 0 if round(excess * 100, 1) == int(round(excess * 100, 1)) else 1)} واحد درصد تخفیف اضافه"
+                      + (f" × سهم برند از تخفیف {pct(share)}" if rate["brand_share"] is not None else ""))
+        if imp:
+            imp["title"] = f"تخفیف {pct(o['observed_discount'])} «{name}» در {a} ({o['location']})؛ سقف {pct(p['max_discount'])}"
+        imp_txt = (f"برآورد هزینه‌ی تخفیف اضافه برای برند حدود {money(imp['toman_per_day'])} در روز ({imp['basis']}). "
+                   if imp else "")
         exc = (f"استثنای {p['expired_exception']} که تخفیف بیشتری اجازه می‌داد تا دیروز معتبر بود و امروز دیگر معتبر نیست. "
                if p["expired_exception"] else "")
         return {"decision": ACTION,
@@ -312,11 +385,19 @@ def _decide_offer(case, tools: Tools, owner) -> dict:
                           + ". سامانه خودش هیچ قیمتی را تغییر نمی‌دهد.",
                 "reason": f"مشکل: قیمت فروش {toman(o['sale_price'])} و قیمت مرجع {toman(o['reference_price'])} است، یعنی تخفیف "
                           f"{pct(o['observed_discount'])}؛ طبق {p['policy_id']} سقف {pct(p['max_discount'])} است "
-                          f"({fa(round(excess * 100, 1), 0 if round(excess * 100, 1) == int(round(excess * 100, 1)) else 1)} واحد درصد بیشتر از مجاز). {exc}شاهد: {_seen(o)}. اولویت: {perf_txt}.",
-                "priority": round(2.0 + 10 * excess + 2 * gap, 3), "evidence": ev, "missing": []}
+                          f"({fa(round(excess * 100, 1), 0 if round(excess * 100, 1) == int(round(excess * 100, 1)) else 1)} واحد درصد بیشتر از مجاز). {exc}شاهد: {_seen(o)}. "
+                          f"اولویت: {imp_txt}{perf_txt}.",
+                "priority": round(2.0 + 10 * excess + 2 * gap, 3), "impact": imp, "evidence": ev, "missing": [],
+                "where": f"{a} ({o['location']})", "detail": pct(o["observed_discount"])}
 
     # out of stock, fresh and valid
     stock = tools.read_account_stock(o["account_id"], o["product_id"])
+    rate = tools.read_sales_rate(o["account_id"], o["product_id"])
+    imp = _impact("فروش در خطر", rate, o["reference_price"] or tools.product_price(o["product_id"]))
+    if imp:
+        imp["title"] = f"ناموجودی «{name}» در {a} ({o['location']})"
+    imp_txt = (f"برآورد فروشی که در این فروشگاه از دست می‌رود حدود {money(imp['toman_per_day'])} در روز ({imp['basis']}). "
+               if imp else "")
     if stock is not None:
         ev.append({"ref": stock["report_id"], "hour": stock["report_hour"], "source": stock["level"]})
     if stock is not None and stock["available_units"] > 0:
@@ -326,16 +407,16 @@ def _decide_offer(case, tools: Tools, owner) -> dict:
                   f"سهمی به این فروشگاه داده شده و عرضه‌ی {scope} به کد کالای درست وصل است؟")
         reason = (f"مشکل: مشتری در این فروشگاه نمی‌تواند سفارش بدهد، ولی کالا کم نیست؛ پس احتمالاً موجودی به این فروشگاه "
                   f"نرسیده یا به این عرضه وصل نشده است. شاهد: صفحه‌ی همین عرضه در {_seen(o)} «ناموجود» بود و گزارش "
-                  f"موجودی کل اکانت ({stock['report_id']}) {units} واحد نشان می‌دهد. اولویت: {perf_txt}؛ ناموجودی وقتی "
-                  "فروش از هدف عقب است، فروش بیشتری از دست می‌دهد.")
+                  f"موجودی کل اکانت ({stock['report_id']}) {units} واحد نشان می‌دهد. اولویت: {imp_txt}{perf_txt}.")
     else:
         none_txt = ("گزارش موجودی کل اکانت هم موجودی نشان نمی‌دهد" if stock is not None
                     else "گزارش موجودی اکانت برای این کالا در دسترس نیست")
         action = (f"{where} ناموجود است و {none_txt}. {owner} موجودی این کالا را بررسی و تأمین آن را پیگیری کند.")
         reason = (f"مشکل: به نظر می‌رسد کالا واقعاً کم است، نه فقط در یک فروشگاه. شاهد: صفحه‌ی همین عرضه در {_seen(o)} "
-                  f"«ناموجود» بود و {none_txt}. اولویت: {perf_txt}.")
+                  f"«ناموجود» بود و {none_txt}. اولویت: {imp_txt}{perf_txt}.")
     return {"decision": ACTION, "action": action, "reason": reason,
-            "priority": round(3.0 + 4 * gap, 3), "evidence": ev,
+            "priority": round(3.0 + 4 * gap, 3), "impact": imp, "evidence": ev,
+            "where": f"{a} ({o['location']})", "detail": None,
             "missing": [] if stock is not None else ["گزارش موجودی اکانت برای این کالا"]}
 
 
@@ -395,12 +476,44 @@ def _decide_media(case, tools: Tools) -> dict:
 
 # ---------------------------------------------------------------------- run + fixed queue
 
+def _group(items: list[tuple[dict, dict, "Tools"]]) -> None:
+    """Join related problems: the same product with the same problem in several stores or platforms.
+    Adds a «ارتباط» part to each draft of the group (the decision itself does not change)."""
+    groups: dict[tuple, list] = {}
+    for c, d, _ in items:
+        if d["decision"] == ACTION and d.get("where") and c["issue_type"] in (ISSUE_DISCOUNT, ISSUE_OOS):
+            groups.setdefault((c["issue_type"], c.get("product_id")), []).append((c, d))
+    for (issue, _pid), g in groups.items():
+        if len(g) < 2:
+            continue
+        accounts = {c["account_id"] for c, _ in g}
+        total = sum((d.get("impact") or {}).get("toman_per_day") or 0 for _, d in g)
+        for c, d in g:
+            others = [f"{x['where']}{'، ' + x['detail'] if x.get('detail') else ''} — {oc['case_id']}" for oc, x in g if oc is not c]
+            if issue == ISSUE_DISCOUNT:
+                hint = ("احتمالاً یک تصمیم قیمت یا کمپین مشترک پشت آن است؛ بهتر است همه یک‌جا با مسئول قیمت برند هماهنگ شوند"
+                        if len(accounts) > 1 else "احتمالاً قیمت این کالا در کل اکانت یک‌جا تغییر کرده است؛ یک‌جا بررسی شود")
+                same = "بیش از سقف تخفیف دارد"
+            else:
+                hint = ("در چند پلتفرم هم‌زمان ناموجود است؛ ممکن است مشکل از تأمین مرکزی باشد، نه یک فروشگاه"
+                        if len(accounts) > 1 else "در چند فروشگاه همین اکانت ناموجود است؛ ممکن است مشکل در سطح اکانت باشد")
+                same = "ناموجود است"
+            places = [x["where"] for oc, x in g if oc is not c]
+            where_txt = "، ".join(places) if len(places) <= 3 else f"{fa(len(places))} جای دیگر"
+            d["action"] += f" همین کالا در {where_txt} هم {same}؛ {hint}."
+            d["reason"] += (f" ارتباط: همین کالا با همین مشکل در {'؛ '.join(others)}"
+                            + (f"؛ مجموع برآورد این گروه حدود {money(total)} در روز" if total else "") + ".")
+            d["group"] = sorted(oc["case_id"] for oc, _ in g)
+
+
 def run_agent(store: CaseStore, wb, as_of: float, case_ids: list[str] | None = None,
               broken_tools: set[str] | None = None) -> dict:
-    """Review open cases, write one draft per case (skipped if an identical pending draft exists)."""
+    """Review open cases, write one draft per case (skipped if an identical pending draft exists).
+
+    Two passes: decide every case first, then join related ones (same product, same problem), then write."""
     run_id = "RUN-" + uuid.uuid4().hex[:8]
     t_start = time.perf_counter()
-    results = []
+    items = []
     for c in store.cases(only_open=True):
         if case_ids and c["case_id"] not in case_ids:
             continue
@@ -413,11 +526,19 @@ def run_agent(store: CaseStore, wb, as_of: float, case_ids: list[str] | None = N
                            "پرونده باز بماند و بعد از برگشتن ابزار دوباره بررسی شود.",
                  "reason": f"مشکل: ابزار {e} در دسترس نبود و بدون داده‌ی آن هر پیشنهادی حدس است، پس عامل پیشنهادی نمی‌دهد.",
                  "priority": 1.0, "evidence": [], "missing": [f"خروجی ابزار {e}"]}
+        d.setdefault("impact", None)
+        d["priority"] = round(rank_key(d), 4)
+        items.append((c, d, tools))
+    _group(items)
+    results = []
+    for c, d, tools in items:
+        d.pop("where", None), d.pop("detail", None)
         last = c["last_draft"]
         same = (last and last["approval_status"] == "در انتظار تأیید" and last["decision"] == d["decision"]
                 and last["action"] == d["action"] and [x["ref"] for x in last["evidence"]] == [x["ref"] for x in d["evidence"]])
         draft_id = last["draft_id"] if same else tools.write_draft_action(
-            c["case_id"], d["decision"], d["action"], d["reason"], d["priority"], d["evidence"], d["missing"], run_id)["draft_id"]
+            c["case_id"], d["decision"], d["action"], d["reason"], d["priority"], d["evidence"], d["missing"], run_id,
+            d["impact"])["draft_id"]
         results.append({"case_id": c["case_id"], "issue_type": c["issue_type"], "account_id": c["account_id"],
                         "scope_id": c["scope_id"], **d, "draft_id": draft_id, "reused_draft": bool(same),
                         "tools": [x["tool"] for x in tools.trace], "tool_calls": len(tools.trace),

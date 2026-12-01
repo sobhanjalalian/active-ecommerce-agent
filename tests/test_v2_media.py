@@ -137,8 +137,8 @@ def test_media_routes_and_pending_recommendation(client):
     assert set(r["scenarios"]) == {"conservative", "balanced", "optimistic"} and r["origin"] == "SIMULATED"
     assert r["scenarios"]["balanced"]["totals"]["spend"] <= 250_000_000
     recs = client.get("/api/v2/recommendations", params={"agent": "media"}).json()["items"]
-    assert len(recs) == 1 and recs[0]["approval_status"] == "PENDING" and "SIMULATED" in recs[0]["finding"]
-    assert "nothing is booked" in recs[0]["suggested_action"]
+    assert len(recs) == 1 and recs[0]["approval_status"] == "PENDING" and "تعرفه نمونه است" in recs[0]["finding"]
+    assert "سامانه چیزی رزرو نمی‌کند" in recs[0]["suggested_action"]
     ok = client.post(f"/api/v2/recommendations/{recs[0]['recommendation_id']}/approve", json={"note": "test"})
     assert ok.status_code == 200
     assert any(a["action"] == "media.plan" for a in client.get("/api/v2/audit").json())

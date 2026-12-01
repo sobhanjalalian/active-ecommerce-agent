@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from core import acceptance, agent, budget, cases, ingest, matching, monitor, pipeline, rules, scenarios
+from core import acceptance, agent, brief, budget, cases, ingest, matching, monitor, pipeline, rules, scenarios
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "active_sample.xlsx"
@@ -291,9 +291,10 @@ def dashboard(days: int = 14) -> dict:
             "SELECT account_id, COUNT(*) FROM cases WHERE status != ? GROUP BY account_id", (cases.CLOSED,))}
         counts_ = st.counts()
         last_run = (pipeline.runs(st, 1) or [None])[0]
+    pending = pending_drafts()
     return clean({"overview": ov, "daily": series, "daily_by_account": by_acc, "case_status": by_status,
                   "open_by_type": open_by_type, "open_by_account": open_by_acc, "counts": counts_,
-                  "pending": pending_drafts()[:8], "last_run": last_run})
+                  "pending": pending[:8], "brief": brief.build(pending, cutoff()), "last_run": last_run})
 
 
 # ------------------------------------------------------------------ demo, comparison, acceptance

@@ -118,8 +118,17 @@ def applicable_cap(conn: Connection, platform: str, product_id: str | None, on: 
     return dict(best)
 
 
-def freshness(last_seen: datetime, settings: Settings) -> str:
-    return "STALE" if utcnow() - last_seen > timedelta(hours=settings.stale_after_hours) else "FRESH"
+def freshness(last_seen: datetime, settings: Settings, now: datetime | None = None) -> str:
+    return "STALE" if (now or utcnow()) - last_seen > timedelta(hours=settings.stale_after_hours) else "FRESH"
+
+
+def _simulated_now(conn: Connection) -> datetime | None:
+    """Simulated data has its own clock: its 'now' is its latest observation, not today's date
+    (otherwise every sample promotion would look stale and none would be judged)."""
+    from sqlalchemy import func
+    t = conn.execute(select(func.max(product_observations.c.observed_at))
+                     .where(product_observations.c.origin == "SIMULATED")).scalar()
+    return as_utc(t) if t is not None else None
 
 
 def list_promotions(conn: Connection, settings: Settings, *, platform=None, status=None, product_id=None,
@@ -136,6 +145,7 @@ def list_promotions(conn: Connection, settings: Settings, *, platform=None, stat
         col = "last_seen_at"
     q = q.order_by(promotions.c[col].desc() if sort.startswith("-") else promotions.c[col])
     out = []
+    sim_now = _simulated_now(conn)
     titles = dict(conn.execute(select(product_observations.c.observation_id, product_observations.c.title)).all())
     for r in conn.execute(q).mappings():
         d = dict(r)
@@ -147,7 +157,8 @@ def list_promotions(conn: Connection, settings: Settings, *, platform=None, stat
         d["policy_id"] = cap["policy_id"] if cap else None
         d["compliance"] = ("UNKNOWN_NO_POLICY" if cap is None or d["discount_pct"] is None else
                            "BREACH" if d["discount_pct"] > cap["max_discount"] + 1e-9 else "COMPLIANT")
-        d["freshness"] = freshness(d["last_seen_at"], settings) if d["status"] == "ACTIVE" else None
+        d["freshness"] = (freshness(d["last_seen_at"], settings, sim_now if d["origin"] == "SIMULATED" else None)
+                          if d["status"] == "ACTIVE" else None)
         if not breach_only or d["compliance"] == "BREACH":
             out.append(d)
     return {"total": len(out), "items": out[offset:offset + limit]}

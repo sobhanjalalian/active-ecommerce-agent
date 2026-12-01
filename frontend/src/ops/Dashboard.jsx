@@ -1,9 +1,33 @@
 import { useEffect, useState } from "react";
-import { ACCOUNT_COLOR, DECISION_TONE, L, accName, api, hourLabel, num, pct, timeAgo, tv } from "../lib.jsx";
+import { ACCOUNT_COLOR, DECISION_TONE, L, accName, api, hourLabel, num, pct, timeAgo, tv, impactKind, impactLabel } from "../lib.jsx";
 import { BarChart, Btn, Card, Chip, Donut, Icon, Loading, StackBar, Txt, VChip } from "../ui.jsx";
 
 const STATUS_COLORS = { "باز": "var(--red)", "در حال پیگیری": "var(--amber)", "در انتظار بازبینی": "var(--blue)", "بسته": "#9aa3af" };
 const STAGE_TONE = { ok: "green", warning: "amber", failed: "red", waiting: "blue", skipped: "gray" };
+
+// Today's brief: written by the backend from the agent's pending drafts (core/brief.py), so every line traces to a draft.
+function Brief({ b, openCase, go, tick }) {
+  const [v2, setV2] = useState(null);
+  useEffect(() => {
+    api("/api/v2/recommendations?status=PENDING&limit=200")
+      .then((r) => setV2((r.items || []).filter((x) => x.agent === "budget" || x.agent === "media").length))
+      .catch(() => setV2(null));
+  }, [tick]);
+  if (!b) return null;
+  return (
+    <Card title={L("خلاصه‌ی امروز", "Today's brief")} testid="brief"
+      sub={L(`از روی پیش‌نویس‌های عامل · ${b.as_of_label}`, `From the agent's pending drafts · ${b.as_of_label}`)}
+      actions={<Btn icon="check" onClick={() => go("approvals")}>{L("صف تأیید", "Approvals")}</Btn>}>
+      <div className="brief">
+        <p className="h">{b.headline}</p>
+        {b.top.length > 0 && <ol>{b.top.map((t) => (
+          <li key={t.draft_id}><a href="#" onClick={(e) => { e.preventDefault(); openCase(t.case_id); }}>{t.text}</a></li>))}</ol>}
+        <p>{b.waiting}{v2 ? ` ${L(`${num(v2)} پیشنهاد بودجه یا رسانه هم منتظر تأیید است.`, `${num(v2)} budget/media proposals also wait.`)}` : ""}</p>
+        {b.linked_note && <p className="note">{b.linked_note}</p>}
+      </div>
+    </Card>
+  );
+}
 
 export default function Dashboard({ notify, tick, openCase, go }) {
   const [d, setD] = useState(null);
@@ -30,6 +54,8 @@ export default function Dashboard({ notify, tick, openCase, go }) {
           <Btn icon="pipeline" onClick={() => go("pipeline")}>{L("زنجیره پردازش", "Pipeline")}</Btn>
         </div>
       </div>
+
+      <Brief b={d.brief} openCase={openCase} go={go} tick={tick} />
 
       <div className="grid g-dash">
         <div className="stack">
@@ -106,7 +132,7 @@ export default function Dashboard({ notify, tick, openCase, go }) {
               <div className="a"><Txt>{p.action}</Txt></div>
               <div className="b">
                 <VChip value={p.decision} tones={DECISION_TONE} />
-                <span className="faint" style={{ fontSize: 12 }}>{L("اولویت", "Priority")} {num(p.priority, 2)}</span>
+                <span className="faint" style={{ fontSize: 12 }}>{impactLabel(p.impact) || L("بدون برآورد", "not sized")}</span>
               </div>
             </div>
           ))}

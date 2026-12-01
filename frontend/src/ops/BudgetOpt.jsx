@@ -183,7 +183,7 @@ export default function BudgetOpt({ notify }) {
             `سناریوی «${SCEN.find(([k]) => k === res.chosen)[1]}»: ${toman(chosen.totals.allocated)} از ${toman(chosen.total_budget)} تخصیص داده شود — ${Object.entries(chosen.by_platform).map(([p, v]) => `${pf(p)} ${toman(v)}`).join("، ")}.`,
             `Scenario “${SCEN.find(([k]) => k === res.chosen)[2]}”: allocate ${toman(chosen.totals.allocated)} of ${toman(chosen.total_budget)} — ${Object.entries(chosen.by_platform).map(([p, v]) => `${pf(p)} ${toman(v)}`).join(", ")}.`)
             : rec.finding}</p>
-          {getLang() !== "fa" && <div className="sub muted" style={{ fontSize: 12 }}>{rec.suggested_action}</div>}
+          <div className="sub muted" style={{ fontSize: 12 }}>{rec.suggested_action}</div>
           <div className="muted" style={{ fontSize: 13 }}>{L("تأیید فقط وضعیت این پیش‌نویس را عوض می‌کند و در گزارش ممیزی ثبت می‌شود؛ سامانه به حساب هیچ پلتفرمی دست نمی‌زند.",
             "Approval only changes this draft's status and is written to the audit log; the system touches no platform account.")}</div>
         </Card>}

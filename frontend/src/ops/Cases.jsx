@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ACCOUNTS, APPROVAL_TONE, DECISION_TONE, L, STATUS_TONE, accName, api, hourLabel, num, post, tv } from "../lib.jsx";
+import { ACCOUNTS, APPROVAL_TONE, DECISION_TONE, L, STATUS_TONE, accName, api, hourLabel, num, post, tv, impactKind, impactLabel } from "../lib.jsx";
 import { Btn, Card, Chip, Empty, Loading, VChip, Reason, Txt } from "../ui.jsx";
 
 export function Trace({ trace }) {
@@ -67,7 +67,7 @@ function Draft({ d, onDone, notify }) {
     <div className="draft" data-testid={`draft-${d.draft_id}`}>
       <div className="row between">
         <span className="row" style={{ gap: 6 }}><b className="ltr">{d.draft_id}</b><VChip value={d.decision} tones={DECISION_TONE} />
-          <span className="faint" style={{ fontSize: 12 }}>{L("اولویت", "Priority")} {num(d.priority, 2)}</span></span>
+          <span className="faint" style={{ fontSize: 12 }}>{impactLabel(d.impact) ? `${impactKind(d.impact)}: ${impactLabel(d.impact)}` : L("بدون برآورد ریالی", "not sized")}</span></span>
         <span className="row" style={{ gap: 6 }}><VChip value={d.approval_status} tones={APPROVAL_TONE} />
           <span className="faint" style={{ fontSize: 12 }}>{hourLabel(d.hour)}</span></span>
       </div>

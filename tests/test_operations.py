@@ -1,10 +1,11 @@
 """Operational half: matching, case store, agent, scenarios, budget, acceptance."""
 
+import json
 from pathlib import Path
 
 import pytest
 
-from core import agent, budget, cases, ingest, matching, monitor, scenarios
+from core import agent, budget, cases, ingest, matching, monitor, pipeline, scenarios
 
 DATA = Path(__file__).resolve().parents[1] / "data" / "active_sample.xlsx"
 
@@ -209,3 +210,30 @@ def test_ops_http_flow(tmp_path, monkeypatch):
     c.post("/api/auth/logout")
     assert c.get("/api/ops/counts").status_code == 401
     ops._state.pop("store", None)
+
+
+def test_brief_sums_what_loses_money_and_counts_what_waits():
+    from core import brief
+    p = [{"case_id": "C1", "draft_id": "D1", "decision": agent.ACTION, "reason": "مشکل: x",
+          "impact": {"toman_per_day": 1_800_000, "kind": "فروش در خطر", "title": "ناموجودی «الف» در اکالا"}},
+         {"case_id": "C2", "draft_id": "D2", "decision": agent.ACTION, "reason": "مشکل: y ارتباط: C3",
+          "impact": {"toman_per_day": 65_000, "kind": "هزینه‌ی تخفیف اضافه", "title": "تخفیف ۲۵٪ «ب»"}},
+         {"case_id": "C3", "draft_id": "D3", "decision": agent.HUMAN, "reason": "z", "impact": None}]
+    b = brief.build(p, 3234.0)
+    assert b["sized"] == 2 and b["total_toman_per_day"] == 1_865_000 and [t["case_id"] for t in b["top"]] == ["C1", "C2"]
+    assert "۱٫۹ میلیون تومان" in b["headline"] and "۳ پیش‌نویس" in b["waiting"] and b["linked_note"]
+    assert b["as_of_label"] == "روز ۱۳۵، ساعت ۱۸:۰۰"
+    assert brief.build([], 3234.0)["top"] == []
+
+
+def test_queue_puts_money_losing_problems_first_with_a_stated_estimate():
+    st = cases.CaseStore()
+    st.replay_history(ingest.load(DATA))
+    pipeline.run(st, DATA)
+    rows = st.db.execute("SELECT decision, impact, reason FROM drafts WHERE approval_status=? ORDER BY priority DESC",
+                         (cases.PENDING,)).fetchall()
+    sized = [r for r in rows if r["impact"]]
+    assert sized and rows[:len(sized)] == sized                       # every sized problem ranks above the rest
+    vals = [json.loads(r["impact"])["toman_per_day"] for r in sized]
+    assert vals == sorted(vals, reverse=True)
+    assert all("فرض: فروشگاه‌ها سهم برابر دارند" in r["reason"] for r in sized)

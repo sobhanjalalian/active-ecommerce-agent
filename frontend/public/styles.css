@@ -327,3 +327,12 @@ html[lang=en] { --font: "Geist", "Vazirmatn", system-ui, "Segoe UI", sans-serif;
 .reason > div + div { margin-top: 3px; }
 .reason b { color: var(--ink-2); font-weight: 600; }
 .code-inline { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-family: var(--mono); font-size: .92em; }
+
+.brief { font-size: 14px; line-height: 1.9; }
+.brief p { margin: 0 0 6px; }
+.brief .h { font-weight: 600; font-size: 15px; color: var(--ink); }
+.brief ol { margin: 4px 0 8px; padding-inline-start: 22px; }
+.brief li a { color: var(--ink-2); }
+.brief li a:hover { color: var(--brand); }
+.brief .note { color: var(--amber); font-size: 13px; }
+.brief ol { list-style: persian; }

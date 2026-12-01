@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { APPROVAL_TONE, DECISION_TONE, L, accName, api, num, timeAgo, tv } from "../lib.jsx";
+import { APPROVAL_TONE, DECISION_TONE, L, accName, api, num, timeAgo, tv, impactKind, impactLabel } from "../lib.jsx";
 import { Btn, Card, Empty, Kpi, Loading, VChip, Reason, Txt } from "../ui.jsx";
 import { Trace } from "./Cases.jsx";
 
@@ -35,7 +35,7 @@ export default function Agent({ notify, tick, openCase, go }) {
                   <th style={{ width: "46%" }}>{L("اقدام پیشنهادی و دلیل", "Proposed action & reason")}</th><th>{L("ابزارها", "Tools")}</th><th>{L("وضعیت", "Status")}</th></tr></thead>
                 <tbody>{d.results.map((r) => (
                   <tr key={r.draft_id}>
-                    <td>{num(r.rank)}<div className="sub">{num(r.priority, 2)}</div></td>
+                    <td>{num(r.rank)}{impactLabel(r.impact) && <div className="sub" style={{ whiteSpace: "nowrap" }}>{impactLabel(r.impact)}</div>}</td>
                     <td><a href="#" onClick={(e) => { e.preventDefault(); openCase(r.case_id); }}>{r.case_id}</a>
                       <div className="sub">{accName(r.account_id)} · {tv(r.issue_type)}</div></td>
                     <td><VChip value={r.decision} tones={DECISION_TONE} /></td>
