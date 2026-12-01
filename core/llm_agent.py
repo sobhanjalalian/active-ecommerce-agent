@@ -263,6 +263,7 @@ def review(case: dict, wb, as_of: float, store, rule_draft: dict, client: Client
         info["error"] = str(e)
     info["ms"] = round((time.perf_counter() - t0) * 1000, 1)
     info["tokens"] = client.tokens - tok0
+    info["model"] = client.used_model if client.calls else info["model"]     # the model that really answered
     if info["error"]:
         info["guard"] = [f"مدل در دسترس نبود: {info['error']}"]
         return rule_draft, None, info

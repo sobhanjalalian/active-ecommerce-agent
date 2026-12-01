@@ -15,6 +15,9 @@
   case detail); pipeline metrics `model_reviewed / model_drafts / model_overruled / model_errors`.
 * Saved answers (`results/llm_cache/`): `LLM_MODE=live` reuses an identical request's answer, `replay` runs a demo
   with no network. `scripts/llm_check.py` is a live check with the user's key.
+* **Local model (Ollama) as plan B** (`LLM_PROVIDER=ollama`, native `/api/chat`) and as the last resort when every cloud
+  model failed (`LLM_LOCAL_MODEL`); `LLM_FALLBACK_MODELS` for other cloud models; retries with backoff; a 404/503/timeout
+  moves to the next model, a key error does not (`docs/LLM_LOCAL.md`).
 * Tests use a scripted fake model (`tests/test_llm_agent.py`); `tests/conftest.py` forces `LLM_PROVIDER=off`.
 
 ## 2.0.0-alpha.7 — 2026-12-01
