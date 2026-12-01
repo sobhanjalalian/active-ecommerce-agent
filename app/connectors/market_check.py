@@ -105,10 +105,14 @@ def main(argv=None) -> int:
     res = get_connector(a.platform, s).fetch(Capability.SEARCH_RESULTS, **params)
     dump = OUT_DIR / f"{stamp}.json"
     dump.write_text(json.dumps({"status": res.status.value, "reason": res.reason, "params": params,
+                                "duplicates_dropped": res.duplicates_dropped,
                                 "raw": res.raw, "records": res.records}, ensure_ascii=False, indent=1,
                                default=str), encoding="utf-8")
     recs = res.records
     print(f"status   : {res.status.value}\nreason   : {res.reason}\nrecords  : {len(recs)}  (prices in toman)")
+    if res.duplicates_dropped:
+        print(f"repeats  : {res.duplicates_dropped} offer(s) the site served twice were dropped (first position kept,"
+              " so the list of positions can skip numbers)")
     if not recs:
         if res.status.value == "AVAILABLE":
             hint = ("python -m app.connectors.market_check snappmarket --list-categories"
@@ -124,8 +128,11 @@ def main(argv=None) -> int:
         first = recs[0]["store_id"]
         rows = [r for r in recs if r["store_id"] == first]
     else:
-        print(f"results  : {recs[0]['total_items']:,.0f} in total; first {len(recs)} in the order shown:")
+        print(f"results  : {recs[0]['total_items']:,.0f} in total; {len(recs)} distinct offers in the order shown:")
         rows = recs
+        if a.q and len(urls) > 1:
+            print("  note: text-search order shifts a little between requests, so pages fetched 5s apart can\n"
+                  "        repeat or skip items; treat positions past the first page as approximate")
     for r in rows[: a.show]:
         disc = f"-{r['discount_percent_shown']:.0f}%" if r.get("discount_percent_shown") else ""
         print(f"  {r['result_rank']:>3}  {_fmt(r['sale_price']):>10}  {_fmt(r['list_price']):>10} {disc:>5}  "
@@ -151,6 +158,9 @@ def main(argv=None) -> int:
             n_disc = sum(1 for r in hit if r["list_price"])
             print(f"  on discount: {n_disc} of {len(hit)} offers")
         else:
+            names = {r["title"] for r in hit}
+            if len(names) < len(hit):
+                print(f"  {len(names)} different products (the same product from different shops counts once here)")
             print(f"  positions: {[r['result_rank'] for r in hit]}")
     print(f"\nraw answers saved to {dump}")
     return 0
