@@ -89,6 +89,7 @@ class FetchResult:
     reason: str
     records: list[dict] = field(default_factory=list)
     raw: list[dict] = field(default_factory=list)        # {url, status_code, body} before any parsing
+    duplicates_dropped: int = 0                          # offers the site served more than once (first kept)
     request_id: str = field(default_factory=lambda: uuid.uuid4().hex[:12])
     fetched_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -170,11 +171,19 @@ class BaseConnector:
     def _fetch_public(self, cap: Capability, params: dict) -> FetchResult:
         parser = PARSERS[(self.platform, cap)]
         res = FetchResult(self.platform, cap, AccessStatus.AVAILABLE, "public_web", "ok")
+        seen: set = set()
         try:
             for url in parser.urls(self.settings.public_base_url, params):
                 r = self.http.get(url)
                 res.raw.append({"url": r.url, "status_code": r.status_code, "body": r.text, "attempts": r.attempts})
                 for rec in parser.parse(r.url, r.text):
+                    # a site can serve the same offer twice (inside one page, or again on a later page when
+                    # its order shifts between requests); keep the first, at the position it was first shown
+                    key = rec.get("platform_product_id")
+                    if key is not None and key in seen:
+                        res.duplicates_dropped += 1
+                        continue
+                    seen.add(key)
                     rec.setdefault("source_url", r.url)
                     res.records.append(rec)
         except CollectionError as e:

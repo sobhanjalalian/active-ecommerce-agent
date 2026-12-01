@@ -1,5 +1,14 @@
 # V2 Changelog and Capability Status
 
+## 2.0.0-alpha.5 — 2026-12-01
+### Fixed
+* An offer the site serves twice (inside one page, or again on a later page because text-search order shifts
+  between requests) is now kept once, at the position where it was first shown (`FetchResult.duplicates_dropped`).
+  Live example: «اکتیو مشکی», 5 pages → 50 rows but 45 distinct offers. Ingestion is protected the same way.
+* `market_check` reports dropped repeats, says that text-search positions past page 1 are approximate,
+  counts distinct product names for the brand, and lists Snapp Market category slugs (`--list-categories`);
+  an empty answer (e.g. a misspelt slug, which the site answers with 200 and no items) gets a hint.
+
 ## 2.0.0-alpha.4 — 2026-12-01
 ### Added
 Okala and Snapp Market public catalogue collectors, **verified live without login** (2026-12-01):

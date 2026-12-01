@@ -1,6 +1,7 @@
 """Okala and Snapp Market public collectors: URLs, normalisation of REAL answers (trimmed, see
 tests/fixtures/README.md), fail-closed behaviour. No test touches the internet."""
 
+import json
 from dataclasses import replace
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -155,6 +156,23 @@ def test_enabled_collects_prices_and_only_real_promotions(platform, n_prices, n_
     promos = con.fetch(Capability.PROMOTIONS, **PARAMS[platform])
     assert prices.status == AccessStatus.AVAILABLE and len(prices.records) == n_prices
     assert len(promos.records) == n_promos and all(r["list_price"] > r["sale_price"] for r in promos.records)
+
+
+def test_offers_served_twice_are_kept_once_at_their_first_position():
+    doc = json.loads(SM)
+    a, b, c = doc["items"][:3]
+    pages = {"0": [a, b, b], "1": [b, c]}             # a repeat inside page 0, and again on page 1
+
+    def h(r):
+        if r.url.path == "/robots.txt":
+            return httpx.Response(404)
+        page = r.url.params["page"]
+        return httpx.Response(200, text=json.dumps({**doc, "items": pages[page],
+                                                    "pagination": {"page": int(page), "size": 3}}))
+    res = _connector("snappmarket", h).fetch(Capability.SEARCH_RESULTS, **PARAMS["snappmarket"], pages=2)
+    ids = [r["platform_product_id"] for r in res.records]
+    assert res.status == AccessStatus.AVAILABLE and res.duplicates_dropped == 2 and len(ids) == len(set(ids)) == 3
+    assert [r["result_rank"] for r in res.records] == [1, 2, 5]       # site positions, not renumbered
 
 
 @pytest.mark.parametrize("platform", ["okala", "snappmarket"])
