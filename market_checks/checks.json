@@ -1,0 +1,24 @@
+{
+ "about": "The fixed set of public checks; every run asks exactly these questions at each site's default point (Tehran). Add a check by adding an entry; do not change an existing one, or old and new snapshots stop being comparable.",
+ "brand": "اکتیو",
+ "competitors": ["پرسیل", "امو", "سافتلن", "تست", "کامفورت", "تاژ", "آریل", "سپید", "فیروز", "مای بیبی", "پینو بیبی", "بوژنه", "گلرنگ", "بینگو", "هوم پلاس", "سوپر برف", "استونیش", "رافونه", "گلنار", "کالگون"],
+ "checks": [
+  {"id": "okala-textile-detergent", "platform": "okala", "params": {"category": "textile-detergent", "pages": 1},
+   "why": "Active's price in every Okala store near the point, shelf position per store, competitor discounts"},
+  {"id": "snapp-cat-laundry", "platform": "snappmarket",
+   "params": {"category": "tissues-household-cleaning", "sub_category": "laundry-detergent", "pages": 3},
+   "why": "where Active sits on the Snapp Market laundry shelf (first 150 of the category)"},
+  {"id": "snapp-suggest-laundry", "platform": "snappmarket", "kind": "suggest", "params": {"suggest": "مایع لباسشویی"},
+   "why": "the order of the site's search suggestions (not search volumes)"},
+  {"id": "snapp-q-laundry", "platform": "snappmarket", "params": {"q": "مایع لباسشویی", "pages": 1},
+   "why": "position in the generic search"},
+  {"id": "snapp-q-laundry-black", "platform": "snappmarket", "params": {"q": "مایع لباسشویی مشکی", "pages": 1},
+   "why": "suggested keyword; on 2026-12-01 no dark-clothes product came up (Active Gold Black Wash exists on Okala)"},
+  {"id": "snapp-q-active-black", "platform": "snappmarket", "params": {"q": "اکتیو مشکی", "pages": 5},
+   "why": "is Active Gold Black Wash (seen on Okala) findable on Snapp Market? On 2026-12-01: not in the first 50"},
+  {"id": "snapp-q-laundry-baby", "platform": "snappmarket", "params": {"q": "مایع لباسشویی کودک", "pages": 3},
+   "why": "suggested keyword; Active has two baby liquids"},
+  {"id": "snapp-q-machine-baby", "platform": "snappmarket", "params": {"q": "ماشین لباسشویی کودک", "pages": 3},
+   "why": "machine powder results (run by mistake on 2026-12-01, kept as a data point)"}
+ ]
+}
