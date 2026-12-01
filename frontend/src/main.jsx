@@ -7,6 +7,9 @@ import Accounts from "./ops/Accounts.jsx";
 import Agent from "./ops/Agent.jsx";
 import Approvals from "./ops/Approvals.jsx";
 import Budget from "./ops/Budget.jsx";
+import BudgetOpt from "./ops/BudgetOpt.jsx";
+import Market from "./ops/Market.jsx";
+import Promotions from "./ops/Promotions.jsx";
 import Media from "./ops/Media.jsx";
 import Cases from "./ops/Cases.jsx";
 import Compare from "./ops/Compare.jsx";
@@ -30,8 +33,11 @@ const NAV = [
   ["pipeline", "pipeline", "زنجیره پردازش", "Pipeline"],
   ["agent", "agent", "عامل هوشمند", "Agent"],
   ["accounts", "accounts", "اکانت‌ها", "Accounts"],
-  ["budget", "budget", "بودجه", "Budget"],
+  ["promotions", "tag", "پروموشن‌ها", "Promotions"],
+  ["allocation", "budget", "تخصیص بودجه", "Budget allocation"],
   ["media", "media", "برنامه رسانه", "Media plan"],
+  ["market", "globe", "بازار واقعی", "Real market"],
+  ["budget", "results", "فروش و بودجه", "Sales & budget"],
   ["matching", "matching", "تطبیق کالا", "Product matching"],
 ];
 const GROUPS = [
@@ -143,6 +149,9 @@ function Shell({ user, onLogout, lang, setLang, theme, setTheme }) {
           {route === "agent" && <Agent {...ctx} />}
           {route === "accounts" && <Accounts {...ctx} />}
           {route === "budget" && <Budget {...ctx} />}
+          {route === "promotions" && <Promotions {...ctx} />}
+          {route === "allocation" && <BudgetOpt {...ctx} />}
+          {route === "market" && <Market {...ctx} />}
           {route === "media" && <Media {...ctx} />}
           {route === "matching" && <Matching {...ctx} />}
           {route === "demo" && <Demo {...ctx} />}

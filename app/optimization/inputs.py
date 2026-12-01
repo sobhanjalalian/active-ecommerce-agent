@@ -24,6 +24,8 @@ def lines_from_history(conn: Connection, *, level: str = "platform", date_from: 
     lines = []
     seen = set()
     for k in media_kpis(conn, group_by=group, date_from=date_from, date_to=date_to):
+        if platforms is not None and k["platform"] not in platforms:
+            continue                       # a platform the manager left out of the plan
         cid = k.get("campaign_id") if group == "campaign" else None
         lid = f"{k['platform']}:{cid}" if cid else k["platform"]
         ms = margins.get((k["platform"], cid), [])

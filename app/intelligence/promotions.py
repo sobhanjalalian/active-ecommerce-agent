@@ -136,8 +136,10 @@ def list_promotions(conn: Connection, settings: Settings, *, platform=None, stat
         col = "last_seen_at"
     q = q.order_by(promotions.c[col].desc() if sort.startswith("-") else promotions.c[col])
     out = []
+    titles = dict(conn.execute(select(product_observations.c.observation_id, product_observations.c.title)).all())
     for r in conn.execute(q).mappings():
         d = dict(r)
+        d["title"] = titles.get(d["last_observation_id"])
         d["first_seen_at"], d["last_seen_at"], d["ended_at"] = (as_utc(d["first_seen_at"]), as_utc(d["last_seen_at"]),
                                                                 as_utc(d["ended_at"]))
         cap = applicable_cap(conn, d["platform"], d["product_id"], d["last_seen_at"].date())
@@ -157,7 +159,14 @@ def history(conn: Connection, promotion_id: int) -> dict:
         raise KeyError(promotion_id)
     ev = conn.execute(select(promotion_events).where(promotion_events.c.promotion_id == promotion_id)
                       .order_by(promotion_events.c.at, promotion_events.c.event_id)).mappings().all()
-    return {"promotion": dict(p), "events": [{**dict(e), "at": as_utc(e["at"])} for e in ev]}
+    obs = conn.execute(select(product_observations).where(and_(
+        product_observations.c.platform == p["platform"],
+        product_observations.c.platform_product_id == p["platform_product_id"]))
+        .order_by(product_observations.c.observed_at)).mappings().all()
+    return {"promotion": dict(p), "events": [{**dict(e), "at": as_utc(e["at"])} for e in ev],
+            "observations": [{"at": as_utc(o["observed_at"]), "sale_price": o["sale_price"], "list_price": o["list_price"],
+                              "discount_pct": o["discount_pct"], "availability": o["availability"], "title": o["title"]}
+                             for o in obs]}
 
 
 def cross_platform(conn: Connection, product_id: str) -> list[dict]:

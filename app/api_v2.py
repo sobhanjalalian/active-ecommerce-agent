@@ -6,11 +6,13 @@ approval is taken from the server-side session (`request.state.user`), never fro
 
 from __future__ import annotations
 
+import json
 import threading
 from datetime import date
 from typing import Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi import Path as Path_
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.engine import Engine
@@ -30,6 +32,7 @@ from app.ingestion.readers import ALLOWED, UnsupportedFile
 from app.ingestion.runner import collect as collect_one, collect_all, import_file
 from app.intelligence import promotions as promo
 from app.media import model as media
+from app import sample_data
 from app.optimization.budget import SCENARIOS, compare
 from app.optimization.inputs import lines_from_history
 
@@ -218,6 +221,54 @@ def quarantine(run_id: str | None = None, limit: int = Page, offset: int = Offse
     with eng.connect() as c:
         rows = [dict(r) for r in c.execute(q).mappings()]
     return {"total": len(rows), "items": rows[offset:offset + limit]}
+
+
+# ------------------------------------------------------------------ sample data (SIMULATED, from the bootcamp workbook)
+@router.get("/sample/status")
+def sample_status(eng: Engine = Depends(engine)):
+    """Row counts of the V2 tables, so a page can offer to load the sample when they are empty."""
+    return sample_data.status(eng)
+
+
+_sample_lock = threading.Lock()
+
+
+@router.post("/sample/load")
+def sample_load(request: Request, eng: Engine = Depends(engine)):
+    """Load the bootcamp sample workbook (SIMULATED) into the V2 tables. Idempotent."""
+    if not _sample_lock.acquire(blocking=False):
+        raise HTTPException(409, "the sample is already being loaded")
+    try:
+        st = sample_data.status(eng)
+        if st["product_observations"]:
+            return {"loaded": False, "reason": "already loaded", "status": st}
+        out = sample_data.load(eng, actor(request))
+        return {"loaded": True, **out}
+    finally:
+        _sample_lock.release()
+
+
+# ------------------------------------------------------------------ real market snapshots (outside the graded demo)
+@router.get("/market/snapshots")
+def market_snapshots():
+    """Dated public-market snapshots saved by `python -m app.connectors.market_snapshot` (read-only)."""
+    from app.connectors import market_snapshot as ms
+    out = []
+    for d in sorted(ms.SNAP_DIR.glob("????-??-??"), reverse=True):
+        f = d / "summary.json"
+        if f.exists():
+            doc = json.loads(f.read_text(encoding="utf-8"))
+            out.append({"date": d.name, "source": doc.get("source"), "checks": len(doc.get("checks", []))})
+    return out
+
+
+@router.get("/market/snapshots/{day}")
+def market_snapshot(day: str = Path_(..., pattern=r"^\d{4}-\d{2}-\d{2}$")):
+    from app.connectors import market_snapshot as ms
+    f = ms.SNAP_DIR / day / "summary.json"
+    if not f.exists():
+        raise HTTPException(404, "no snapshot for that date")
+    return json.loads(f.read_text(encoding="utf-8"))
 
 
 # ------------------------------------------------------------------ promotions
