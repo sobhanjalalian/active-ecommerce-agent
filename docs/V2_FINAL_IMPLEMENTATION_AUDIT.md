@@ -18,7 +18,7 @@
 **محدودیت‌های صریح این ممیزی**
 
 * «Master Prompt» پیشین در دسترس من نبود. مبنای مقایسه: خلاصه‌ی نیازمندی‌هایی که خود کاربر در پروژه گفته، `docs/V2_GAP_ANALYSIS.md` و فهرست بخش‌های A–R همین پرامپت ممیزی. اگر Master Prompt قبلی نیازمندی دیگری داشته باشد، در ماتریس نیامده است.
-* هیچ درخواست زنده به دیجی‌کالا/اوکالا/اسنپ‌مارکت زده نشد (Blocked by External Access). آنچه «کلکتور» نام دارد با پاسخ‌های واقعیِ ضبط‌شده و `httpx.MockTransport` آزموده شده است ⇒ برچسب **SIMULATED**، نه LIVE.
+* هیچ درخواست زنده به دیجی‌کالا/اوکالا/اسنپ‌مارکت زده نشد (Blocked by External Access). کلکتورها با `httpx.MockTransport` آزموده شده‌اند ⇒ برچسب **SIMULATED**، نه LIVE. فایل‌های تست اوکالا و اسنپ‌مارکت از پاسخ‌های ناشناس واقعیِ ۲۰۲۶-۱۲-۰۱ بریده شده‌اند؛ **فایل‌های دیجی‌کالا ساختگی‌اند** (دیجی‌کالا دسترسی ناشناس را رد کرد و شکل پاسخ فرض شده) و تجزیه‌گر دیجی‌کالا هرگز روی پاسخ واقعی آزموده نشده.
 * PostgreSQL، Docker build و آزمون مرورگر/UI در این ممیزی اجرا نشد (Not Executed). فرانت‌اند فقط build شد (موفق).
 * سه بررسی E2E در اجرای اول FAIL شد؛ بررسی علت نشان داد خطای خودِ چک‌های من بود (نام فیلد `approval_status` را اشتباه خوانده بودم، انتظار «۵ ردشده» اشتباه و آستانه‌ی ROAS دلخواه بود). چک‌ها اصلاح و اجرا تکرار شد؛ هیچ تغییری در کد محصول داده نشد. این موضوع را برای شفافیت ثبت می‌کنم.
 * هیچ راز واقعی در گزارش یا مخزن دیده نشد (اسکن الگوی کلیدها: صفر مورد).
@@ -48,9 +48,9 @@
 | A3 | A | استقرار Docker | 1 | IMPLEMENTED_UNTESTED | Dockerfile و compose وجود دارند؛ در این محیط docker نبود و ساخته نشد | Dockerfile; docker-compose.yml | Not Executed | build و healthcheck واقعی |
 | A4 | A | زمان‌بندی خودکار جمع‌آوری V2 | 1 | PARTIAL | زمان‌بند درون‌فرایندی فقط pipeline نسخه‌ی ۱ (workbook) را اجرا می‌کند؛ جمع‌آوری کانکتورهای V2 زمان‌بندی نشده | api/main.py:_scheduler → ops.run_pipeline | تست ندارد | اتصال collect_all به زمان‌بند |
 | B1 | B | انتزاع کانکتور و وضعیت دسترسی صریح (AVAILABLE/NOT_CONFIGURED/…) | 2 | VERIFIED | هر قابلیت بدون اعتبارنامه وضعیت صریح می‌دهد، داده‌ی ساختگی تولید نمی‌شود؛ سناریوی S6 | app/connectors/base.py, platforms.py | test_v2_connectors 11 + S6 PASS | — |
-| B2 | B | کلکتور عمومی دیجی‌کالا (قیمت/پروموشن/جست‌وجو/محصول) | 2 | SIMULATED | تجزیه‌گرها با پاسخ‌های واقعی ضبط‌شده (fixture) و MockTransport تست شدند؛ هیچ درخواست زنده‌ای اجرا نشد | app/connectors/digikala_public.py | test_v2_digikala 12 passed؛ live: Not Executed | اجرای تست live با دسترسی شبکه |
-| B3 | B | کلکتور عمومی اوکالا | 2 | SIMULATED | همان الگو؛ fixture واقعی + MockTransport | app/connectors/okala_public.py | test_v2_okala_snappmarket passed؛ live Not Executed | تست live |
-| B4 | B | کلکتور عمومی اسنپ‌مارکت | 2 | SIMULATED | همان الگو | app/connectors/snappmarket_public.py | passed؛ live Not Executed | تست live |
+| B2 | B | کلکتور عمومی دیجی‌کالا (قیمت/پروموشن/جست‌وجو/محصول) | 2 | SIMULATED | fixtureهای دیجی‌کالا ساختگی‌اند (README تست‌ها: دیجی‌کالا دسترسی ناشناس را رد کرد و شکل پاسخ فرض شده)؛ تجزیه‌گر هرگز روی پاسخ واقعی این سایت آزموده نشده و هیچ درخواست زنده‌ای اجرا نشد | app/connectors/digikala_public.py | test_v2_digikala 12 passed؛ live: Not Executed | اجرای تست live با دسترسی شبکه |
+| B3 | B | کلکتور عمومی اوکالا | 2 | SIMULATED | fixture بریده‌شده از پاسخ ناشناس واقعی (۲۰۲۶-۱۲-۰۱) + MockTransport؛ زنده اجرا نشد | app/connectors/okala_public.py | test_v2_okala_snappmarket passed؛ live Not Executed | تست live |
+| B4 | B | کلکتور عمومی اسنپ‌مارکت | 2 | SIMULATED | fixture بریده‌شده از پاسخ ناشناس واقعی (۲۰۲۶-۱۲-۰۱) + MockTransport | app/connectors/snappmarket_public.py | passed؛ live Not Executed | تست live |
 | B5 | B | API رسمی پلتفرم‌ها (با اعتبارنامه) | 1 | BLOCKED | قرارداد مستند API در دسترس نیست؛ با اعتبارنامه هم وضعیت UNSUPPORTED برمی‌گردد (حدس نمی‌زند) | test_credentials_without_documented_contract… | passed (رفتار fail-closed) | نیاز به مستند و اعتبارنامه‌ی پلتفرم |
 | B6 | B | جمع‌آوری جایگاه رسانه‌ای (اسلایدر/کاروسل/بنر) مشاهده‌شده | 2 | NOT_IMPLEMENTED | نه parser، نه جدول، نه dataset واردسازی (HTTP 422)؛ S2 | — | S2: NOT_IMPLEMENTED | طراحی جدول + کلکتور/ورود دستی |
 | B7 | B | رتبه‌ی کلیدواژه/نتایج جست‌وجو (ذخیره و پایش) | 2 | PARTIAL | قابلیت SEARCH_RESULTS در کلکتورها هست ولی به dataset نگاشت نشده (پیام «no dataset mapping»)؛ ذخیره/تاریخچه‌ی رتبه ندارد | app/ingestion/runner.py:CAPABILITY_DATASET | S3: NOT_IMPLEMENTED برای رتبه‌ی دوزمانه | جدول رتبه + نگاشت |
@@ -105,8 +105,8 @@
 
 | پلتفرم | قابلیت‌های ثبت‌شده | وضعیت اجرا |
 |---|---|---|
-| دیجی‌کالا | ۵ قابلیت (قیمت، پروموشن، محصول، جست‌وجو، …) | SIMULATED (fixture واقعی + Mock) |
-| اوکالا | ۵ قابلیت | SIMULATED؛ S6: ۶ ردیف معتبر ثبت شد |
+| دیجی‌کالا | ۵ قابلیت (قیمت، پروموشن، محصول، جست‌وجو، …) | SIMULATED (fixture ساختگی؛ هرگز روی پاسخ واقعی آزموده نشده) |
+| اوکالا | ۵ قابلیت | SIMULATED (fixture واقعیِ بریده‌شده)؛ S6: ۶ ردیف معتبر ثبت شد |
 | اسنپ‌مارکت | ۴ قابلیت | SIMULATED؛ S6: با HTTP 503 سه بار تلاش (backoff ۲ و ۴ ثانیه) و سپس `TEMPORARILY_UNAVAILABLE`، بدون ردیف داده |
 | API رسمی | — | BLOCKED: بدون مستند/اعتبارنامه |
 
