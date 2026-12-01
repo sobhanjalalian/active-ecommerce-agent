@@ -210,7 +210,7 @@ def t13_denominator(wb, path):
     future = int((raw["زمان دسترسی (ساعت سناریو)"] > wb.config.cutoff_hours).sum())
     visible_future = int((wb["evidence"]["access_hour"] > wb.config.cutoff_hours).sum())
     sc = scenarios.error_scenario(wb)
-    stale = [s for s in sc["steps"] if "کهنه" in s["title"]][0]
+    stale = sc["steps"][-1]            # the last step of the error scenario is the stale-evidence one
     ok = pd.isna(o["observed_discount"]) and o["discount_status"] == rules.UNKNOWN and visible_future == 0 and stale["pass"]
     return ok, (f"قیمت مرجع صفر ← تخفیف «{o['discount_status']}»؛ {future} شاهد آینده در فایل و {visible_future} قابل‌دیدن؛ "
                 f"شاهد کهنه ← {stale['actual']}")

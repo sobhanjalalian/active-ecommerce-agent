@@ -42,10 +42,9 @@ const NAV = [
 ];
 const GROUPS = [
   ["reports", "reports", "گزارش‌ها", "Reports", [
-    ["demo", "سناریوی نمایشی", "Demo scenario"],
-    ["compare", "عامل در برابر صف ثابت", "Agent vs fixed rules"],
+    ["demo", "یک روز کاری نمونه", "A sample working day"],
+    ["compare", "عامل هوشمند یا صف ساده؟", "Smart agent or simple queue?"],
     ["acceptance", "آزمون‌های پذیرش", "Acceptance tests"],
-    ["architecture", "معماری سامانه", "System architecture"],
   ]],
   ["tl", "transfer", "یادگیری انتقالی", "Transfer learning", [
     ["tl-results", "نتایج", "Results"],
@@ -55,7 +54,9 @@ const GROUPS = [
     ["tl-method", "روش و محدودیت‌ها", "Method & limits"],
   ]],
 ];
-const ALL = [...NAV.map(([id, , fa, en]) => [id, fa, en, null]),
+// The architecture page is not in the manager's menu; it stays reachable by the direct link #architecture.
+const HIDDEN = [["architecture", "معماری سامانه", "System architecture", null]];
+const ALL = [...NAV.map(([id, , fa, en]) => [id, fa, en, null]), ...HIDDEN,
   ...GROUPS.flatMap(([g, , gfa, gen, items]) => items.map(([id, fa, en]) => [id, fa, en, [gfa, gen]]))];
 const routeOf = () => { const h = location.hash.slice(1).split("?")[0].split("/")[0]; return ALL.some(([id]) => id === h) ? h : "dashboard"; };
 const caseOf = () => (location.hash.startsWith("#cases/") ? decodeURIComponent(location.hash.slice(7)) : null);
@@ -63,7 +64,7 @@ const caseOf = () => (location.hash.startsWith("#cases/") ? decodeURIComponent(l
 function Shell({ user, onLogout, lang, setLang, theme, setTheme }) {
   const [route, setRoute] = useState(routeOf);
   const [collapsed, setCollapsed] = useState(false);
-  const [open, setOpen] = useState(() => ({ reports: routeOf().match(/demo|compare|acceptance|architecture/) != null, tl: routeOf().startsWith("tl-") }));
+  const [open, setOpen] = useState(() => ({ reports: routeOf().match(/demo|compare|acceptance/) != null, tl: routeOf().startsWith("tl-") }));
   const [counts, setCounts] = useState(null);
   const [tick, setTick] = useState(0);
   const [focusCase, setFocusCase] = useState(caseOf);

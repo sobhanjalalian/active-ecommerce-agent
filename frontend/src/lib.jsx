@@ -93,8 +93,9 @@ const VALUE_EN = {
   "سابقه اکسل": "Excel history", "پایش": "Monitoring",
   "مهر": "Mehr", "آبان": "Aban", "آذر": "Azar", "دی": "Dey", "بهمن": "Bahman", "اسفند": "Esfand",
   "در انتظار تصویب مدیر": "Awaiting manager", "ردشده": "Rejected", "تصویب‌شده (شبیه‌سازی؛ اجرای بیرونی ندارد)": "Approved (simulated; nothing executed)",
-  "هم‌خوان؛ نامزد بدون بارکد (تأیید انسانی)": "Match; candidate without barcode (human check)",
-  "مغایر؛ ارجاع به انسان": "Mismatch; referred to a person", "مبهم؛ ارجاع به انسان": "Ambiguous; referred to a person",
+  "مطابق است؛ بدون بارکد، تأیید نهایی با کارشناس": "Matches; no barcode, final confirmation by a specialist",
+  "مغایرت وجود دارد؛ برای پیگیری کارشناس ثبت شد": "Mismatch found; logged for a specialist to follow up",
+  "اطلاعات ناقص است؛ برای بررسی کارشناس ثبت شد": "Information incomplete; logged for a specialist to review",
   "مایع دستشویی": "Hand wash", "اکتیو": "Active",
 };
 export const tv = (v) => {

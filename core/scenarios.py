@@ -124,14 +124,14 @@ def _until_open_cases(base: Workbook) -> tuple[Run, dict]:
     ok_real = float(real[real["account_id"] == "ACC-OKALA"]["realization_to_date"].iloc[0])
     chk = rules.discount_checks(w).set_index("observation_id")
     sn_disc = float(chk.at["OBS-S-SN-1", "observed_discount"])
-    r.step("نمای مشترک دو اکانت", H(9.5), "تحقق اکالا ۸۰٪ و تخفیف مشاهده‌شده اسنپ ۲۵٪",
+    r.step("وضعیت صبح هر دو اکانت", H(9.5), "تحقق اکالا ۸۰٪ و تخفیف مشاهده‌شده اسنپ ۲۵٪",
            f"تحقق اکالا {ok_real * 100:.1f}٪؛ تخفیف اسنپ {sn_disc * 100:.1f}٪ (سقف {chk.at['OBS-S-SN-1', 'discount_cap'] * 100:.0f}٪)",
            abs(ok_real - 0.8) < 1e-9 and abs(sn_disc - 0.25) < 1e-9,
            {"okala_realization": ok_real, "snapp_discount": sn_disc})
 
     res = r.store.apply_findings(findings(w), H(9.5))
     types = sorted((c["issue_type"], c["account_id"]) for c in r.store.cases())
-    r.step("ساخت پرونده‌ها", H(9.5), "پرونده ناموجودی برای اکالا و پرونده عبور از سقف تخفیف برای اسنپ",
+    r.step("ساخت پرونده برای هر مشکل", H(9.5), "پرونده ناموجودی برای اکالا و پرونده عبور از سقف تخفیف برای اسنپ",
            "، ".join(f"{a}: {t}" for t, a in types), types == [("تخفیف", "ACC-SNAPP"), ("ناموجودی", "ACC-OKALA")],
            {"created": res["created"]})
 
@@ -142,7 +142,7 @@ def _until_open_cases(base: Workbook) -> tuple[Run, dict]:
     cond = (ok["decision"] == agent.ACTION and "همان فروشگاه" in ok["action"] and ok["rank"] == 1
             and "read_category_performance" in ok["tools"] and "read_valid_policy" in sn["tools"]
             and any(e["ref"] == "OBS-S-OK-1" and e["hour"] == H(9) for e in ok["evidence"]))
-    r.step("اجرای عامل", H(9.6),
+    r.step("عامل مشکل‌ها را بررسی و اولویت‌بندی می‌کند", H(9.6),
            "عامل منبع و زمان مشاهده و سیاست را بخواند، دلیل اولویت را بنویسد و برای اکالا بررسی وضعیت عرضه همان فروشگاه را پیشنهاد دهد",
            f"رتبه ۱: {ok['case_id']} ({ok['decision']}) — {ok['action']} | رتبه ۲: {sn['case_id']} — {sn['action']}",
            cond, {"agent_run": run})
@@ -165,7 +165,7 @@ def main_scenario(base: Workbook) -> dict:
     w2 = r.world(obs2, H(13.5))
     ch = r.store.follow_up(w2, H(13.5))
     st = r.store.case(ok["case_id"])["status"]
-    r.step("مشاهده تازه: قابل سفارش", H(13.5), "مشاهده تازه همان عرضه به پرونده وصل شود و رفع مشکل ثبت شود (در انتظار بازبینی)",
+    r.step("ساعت ۱۳: کالا دوباره موجود دیده می‌شود", H(13.5), "مشاهده تازه همان عرضه به پرونده وصل شود و رفع مشکل ثبت شود (در انتظار بازبینی)",
            f"{'، '.join(c['event_type'] + ' ' + c['observation_id'] for c in ch)} ← وضعیت: {st}", st == REVIEW)
 
     try:
@@ -189,7 +189,7 @@ def error_scenario(base: Workbook) -> dict:
     w2 = r.world(obs2, H(13.5))
     ch = r.store.follow_up(w2, H(13.5))
     st = r.store.case(ok["case_id"])["status"]
-    r.step("مشاهده بعدی اکالا: خطای دریافت", H(13.5), "خطای دریافت به پرونده وصل شود ولی رفع محسوب نشود",
+    r.step("ساعت ۱۳: دریافت اطلاعات اکالا خطا می‌دهد", H(13.5), "خطای دریافت به پرونده وصل شود ولی رفع محسوب نشود",
            f"{'، '.join(c['event_type'] for c in ch)} ← وضعیت: {st}", st == FOLLOWING and ch and ch[0]["event_type"] == "دریافت خطادار")
 
     run = agent.run_agent(r.store, w2, H(13.6), case_ids=[ok["case_id"]])
@@ -211,13 +211,13 @@ def error_scenario(base: Workbook) -> dict:
     r.store.follow_up(w2, H(14.5))
     agent.run_agent(r.store, w2, H(13.6), case_ids=[ok["case_id"]])
     after = r.store.counts()
-    r.step("اجرای دوباره همان داده", H(14.5), "هیچ پرونده، شاهد یا پیش‌نویس تکراری ساخته نشود",
+    r.step("اجرای دوباره با همان داده", H(14.5), "هیچ پرونده، شاهد یا پیش‌نویس تکراری ساخته نشود",
            f"قبل: {_fmt_counts(before)} ← بعد: {_fmt_counts(after)}", before == after)
 
     w3 = r.world(obs2, H(20))
     run3 = agent.run_agent(r.store, w3, H(20), case_ids=[ctx["snapp"]["case_id"]])
     y = run3["results"][0]
-    r.step("شاهد کهنه (ساعت ۲۰)", H(20), "با شاهد ۱۱ساعته، عامل دریافت تازه را پیشنهاد دهد نه اقدام",
+    r.step("اطلاعات قدیمی (ساعت ۲۰)", H(20), "با شاهد ۱۱ساعته، عامل دریافت تازه را پیشنهاد دهد نه اقدام",
            f"{y['decision']} — {y['action']}", y["decision"] == agent.CHECK and "دریافت تازه" in y["action"],
            {"agent_run": run3})
     return {"name": "تکرار با خطای دریافت", "steps": r.steps, "cases": r.store.cases(), "counts": r.store.counts()}
