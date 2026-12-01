@@ -178,6 +178,20 @@ def main():
             page.wait_for_timeout(1200)
             shot(page, name)
 
+        # ---------------- media plan (banners + keywords; simulated rate card)
+        page.goto(URL + "/#media")
+        page.wait_for_selector('[data-testid="media-simulated"]')
+        page.get_by_test_id("media-budget").fill("250")
+        page.get_by_test_id("media-run").click()
+        page.wait_for_selector('[data-testid="media-approve"]', timeout=30000)
+        check(page.get_by_test_id("media-selected").locator("tbody tr").count() > 0, "media plan has placements")
+        check(page.get_by_test_id("media-keywords").locator("tbody tr").count() >= 5, "keyword ranking shown")
+        shot(page, "18_media_fa")
+        page.get_by_test_id("media-approve").click()
+        page.wait_for_timeout(800)
+        recs = call("/api/v2/recommendations?agent=media")["items"]
+        check(any(r["approval_status"] == "APPROVED" for r in recs), "media plan approved by the manager")
+
         # ---------------- transfer learning numbers
         page.goto(URL + "/#tl-results")
         page.wait_for_selector('[data-testid="best-wape"]')

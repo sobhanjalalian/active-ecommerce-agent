@@ -17,7 +17,7 @@ from sqlalchemy.engine import Engine
 
 from api import auth
 from app.agents import recommendations as reco
-from app.agents.agents import BudgetAgent, orchestrate
+from app.agents.agents import BudgetAgent, MediaPlanAgent, orchestrate
 from app.analytics.kpi import media_kpis
 from app.config import PLATFORMS, DataOrigin, load_settings
 from app.connectors.base import Capability
@@ -29,6 +29,7 @@ from app.ingestion.datasets import DATASETS
 from app.ingestion.readers import ALLOWED, UnsupportedFile
 from app.ingestion.runner import collect as collect_one, collect_all, import_file
 from app.intelligence import promotions as promo
+from app.media import model as media
 from app.optimization.budget import SCENARIOS, compare
 from app.optimization.inputs import lines_from_history
 
@@ -305,6 +306,106 @@ def budget_runs(limit: int = Page, offset: int = Offset, eng: Engine = Depends(e
 @router.get("/budgets/scenarios")
 def scenario_defs():
     return SCENARIOS
+
+
+# ------------------------------------------------------------------ media plan: banners + search keywords
+class MediaItemIn(BaseModel):
+    item_id: str = Field(min_length=1, max_length=60)
+    platform: Literal["digikala", "snappmarket", "okala"]
+    placement: Literal["slider_a", "slider_b", "slider_c", "carousel", "store_banner", "keyword"]
+    title: str | None = Field(None, max_length=120)
+    title_en: str | None = Field(None, max_length=120)
+    page: str | None = Field(None, max_length=80)
+    price: float = Field(gt=0)
+    period_days: int = Field(7, ge=1, le=366)
+    ctr: float = Field(ge=0, le=1)
+    cvr: float = Field(ge=0, le=1)
+    average_order_value: float = Field(gt=0)
+    daily_page_views: float | None = Field(None, ge=0)
+    monthly_searches: float | None = Field(None, ge=0)
+    relevance: float = Field(1.0, ge=0, le=1)
+    incrementality: float = Field(1.0, ge=0, le=1)
+    available: bool = True
+    note: str | None = Field(None, max_length=300)
+
+
+class MediaEvalIn(BaseModel):
+    gross_margin: float = Field(0.30, gt=0, le=1)
+    scenario: Literal["conservative", "balanced", "optimistic"] = "balanced"
+    items: list[MediaItemIn] | None = Field(None, max_length=200)     # empty = the sample rate card
+
+
+class MediaPlanIn(MediaEvalIn):
+    budget: float = Field(gt=0, le=1e13)
+    platforms: list[Literal["digikala", "snappmarket", "okala"]] | None = None
+    must_include: list[str] = []
+    exclude: list[str] = []
+    min_roas: float = Field(0.0, ge=0)
+
+
+def _media_items(body: MediaEvalIn):
+    """(items, origin, version): the manager's own rate card if sent, otherwise the simulated sample."""
+    if body.items:
+        try:
+            return media.parse_items([i.model_dump() for i in body.items]), "IMPORTED", "custom"
+        except media.RateCardError as e:
+            raise HTTPException(422, str(e))
+    doc = media.load_sample()
+    return doc["items"], doc["origin"], doc["version"]
+
+
+@router.get("/media/rate-card")
+def media_rate_card():
+    """The sample rate card (SIMULATED), placement types and scenario assumptions."""
+    doc = media.load_sample()
+    return {**doc, "items": [vars(i) | {"show_probability": i.show_probability} for i in doc["items"]],
+            "placement_types": media.PLACEMENT_TYPES, "scenarios": media.SCENARIOS, "grid_toman": media.GRID}
+
+
+@router.post("/media/evaluate")
+def media_evaluate(body: MediaEvalIn):
+    """Expected impressions, clicks, orders, revenue, contribution, ROAS, CPM, CPC and break-even CTR per item."""
+    items, origin, version = _media_items(body)
+    rows = [media.evaluate(i, gross_margin=body.gross_margin, scenario=body.scenario) for i in items]
+    return {"origin": origin, "rate_card_version": version, "scenario": body.scenario,
+            "gross_margin": body.gross_margin, "items": sorted(rows, key=lambda r: -r["contribution"])}
+
+
+@router.post("/media/keywords")
+def media_keywords(body: MediaEvalIn):
+    """Search keywords ranked by expected contribution, with a buy / skip / unavailable verdict."""
+    items, origin, version = _media_items(body)
+    return {"origin": origin, "rate_card_version": version, "scenario": body.scenario,
+            "items": media.rank_keywords(items, gross_margin=body.gross_margin, scenario=body.scenario)}
+
+
+@router.post("/media/plan")
+def media_plan(body: MediaPlanIn, request: Request, eng: Engine = Depends(engine)):
+    """Best set of banners + keywords within the budget, for all three scenarios. The chosen scenario
+    is stored and becomes a PENDING recommendation; nothing is booked on any platform."""
+    import uuid
+    who = actor(request)
+    items, origin, version = _media_items(body)
+    kw = dict(gross_margin=body.gross_margin, platforms=body.platforms, must_include=body.must_include,
+              exclude=body.exclude, min_roas=body.min_roas, origin=origin)
+    try:
+        scenarios = media.compare(items, body.budget, **kw)
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    chosen = scenarios[body.scenario]
+    plan_id = "MPL-" + uuid.uuid4().hex[:10]
+    with eng.begin() as c:
+        c.execute(budget_optimization_runs.insert().values(
+            opt_id=plan_id, created_at=utcnow(), created_by=who, total_budget=body.budget, status=chosen["status"],
+            origin=origin, inputs={"kind": "media_plan", "rate_card_version": version,
+                                   "request": body.model_dump(mode="json", exclude={"items"}),
+                                   "items": [vars(i) for i in items]},
+            result={"kind": "media_plan", "chosen": chosen, "scenarios": scenarios}))
+        audit(c, who, "media.plan", "media_plan", plan_id, {"budget": body.budget, "status": chosen["status"],
+                                                           "origin": origin})
+        created = [reco.save(c, r)[0] for r in MediaPlanAgent().run_for(c, load_settings(), plan_id)]
+    return {"plan_id": plan_id, "origin": origin, "rate_card_version": version, "recommendation_ids": created,
+            "chosen": body.scenario, "scenarios": scenarios}
 
 
 # ------------------------------------------------------------------ agents & approvals

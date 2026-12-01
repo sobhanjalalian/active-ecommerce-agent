@@ -4,8 +4,9 @@ Each agent: one job, an explicit read-only tool set, deterministic rules, a tool
 write permission — creating recommendations. No LLM is used for any number. When data is missing the
 agent says so (a CHECK recommendation) instead of guessing.
 
-Implemented in V2: PromotionAgent, BudgetAgent. Media/Search/Matching/Performance agents need their
-data sources (placements, keyword rankings, catalogue) first — see docs/V2_AGENT_DESIGN.md.
+Implemented in V2: PromotionAgent, BudgetAgent, MediaPlanAgent (banners + search keywords from a rate card).
+Matching/Performance agents need their data sources (catalogue, measured placement results) first —
+see docs/V2_AGENT_DESIGN.md.
 """
 
 from __future__ import annotations
@@ -133,6 +134,40 @@ class BudgetAgent:
             (f"Expected attributed revenue {t['expected_attributed_revenue']:,.0f}, contribution "
              f"{t['expected_attributed_contribution']:,.0f}") if t["expected_attributed_revenue"] is not None else None,
             chosen["risk_level"], run["origin"], "allocation", list(tb.trace))]
+
+
+class MediaPlanAgent:
+    """Turns a stored media plan (banners + keywords) into one PENDING recommendation for the manager."""
+    name = "media"
+    TOOLS = {"read_optimization_run"}
+
+    def run_for(self, conn, settings, plan_id: str) -> list[Recommendation]:
+        tb = ToolBox(conn, settings, self.TOOLS)
+        run = tb.read_optimization_run(plan_id)
+        if run is None:
+            return []
+        p = run["result"]["chosen"]
+        ev = [{"type": "media_plan", "plan_id": plan_id, "scenario": p["scenario"],
+               "items": [x["item_id"] for x in p["selected"]]}]
+        sim = " (rate card is SIMULATED: estimates only)" if run["origin"] == "SIMULATED" else ""
+        if p["status"] != "OPTIMAL":
+            return [Recommendation(
+                self.name, "media_plan", plan_id, f"Media plan {p['status']}: {'; '.join(p['reasons'])}",
+                "medium", 1.0, ev, "media_planner", 1.0, "N/A",
+                "Raise the budget, drop a must-include item, or update the rate card", None, None,
+                run["origin"], "status", list(tb.trace))]
+        t = p["totals"]
+        names = ", ".join(f"{x['title']} ({x['platform']})" for x in p["selected"][:6])
+        more = f" and {len(p['selected']) - 6} more" if len(p["selected"]) > 6 else ""
+        return [Recommendation(
+            self.name, "media_plan", plan_id,
+            f"Scenario '{p['scenario']}': {len(p['selected'])} placements for {t['spend']:,.0f} of "
+            f"{p['budget']:,.0f} toman{sim}",
+            "medium", 1.1, ev, "media_planner", 0.5 if run["origin"] == "SIMULATED" else 0.7,
+            f"rate card {run['inputs'].get('rate_card_version', 'custom')}",
+            f"Book draft media plan: {names}{more} — draft only, nothing is booked by the system",
+            f"Expected revenue {t['revenue']:,.0f}, contribution {t['contribution']:,.0f}, ROAS {t['roas']}",
+            "Medium: rates are assumptions until measured", run["origin"], "plan", list(tb.trace))]
 
 
 def orchestrate(conn: Connection, settings: Settings, *, agents=("promotion",)) -> dict:

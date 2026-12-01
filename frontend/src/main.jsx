@@ -7,6 +7,7 @@ import Accounts from "./ops/Accounts.jsx";
 import Agent from "./ops/Agent.jsx";
 import Approvals from "./ops/Approvals.jsx";
 import Budget from "./ops/Budget.jsx";
+import Media from "./ops/Media.jsx";
 import Cases from "./ops/Cases.jsx";
 import Compare from "./ops/Compare.jsx";
 import Dashboard from "./ops/Dashboard.jsx";
@@ -30,6 +31,7 @@ const NAV = [
   ["agent", "agent", "عامل هوشمند", "Agent"],
   ["accounts", "accounts", "اکانت‌ها", "Accounts"],
   ["budget", "budget", "بودجه", "Budget"],
+  ["media", "media", "برنامه رسانه", "Media plan"],
   ["matching", "matching", "تطبیق کالا", "Product matching"],
 ];
 const GROUPS = [
@@ -141,6 +143,7 @@ function Shell({ user, onLogout, lang, setLang, theme, setTheme }) {
           {route === "agent" && <Agent {...ctx} />}
           {route === "accounts" && <Accounts {...ctx} />}
           {route === "budget" && <Budget {...ctx} />}
+          {route === "media" && <Media {...ctx} />}
           {route === "matching" && <Matching {...ctx} />}
           {route === "demo" && <Demo {...ctx} />}
           {route === "compare" && <Compare {...ctx} />}

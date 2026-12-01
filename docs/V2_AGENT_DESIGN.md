@@ -21,7 +21,7 @@ approval_status (PENDING / APPROVED / EDITED / REJECTED / SUPERSEDED), decided_b
 | Orchestrator | implemented | — | runs requested agents, summary |
 | Promotion | implemented | list_active_promotions, read_policy_cap | breach (high), stale data (medium), no policy (medium), unmatched offer (low) |
 | Budget | implemented | read_optimization_run | draft allocation or the reason it is infeasible / insufficient |
-| Media intelligence | not implemented | needs placement data | — |
+| Media (`MediaPlanAgent`) | implemented | read_optimization_run | one draft media plan (banners + keywords) or the reason it is infeasible; sample rate card is SIMULATED |
 | Search intelligence | not implemented | needs keyword ranking data | — |
 | Product matching | not implemented in V2 (V1 matcher exists) | needs a V2 catalogue | — |
 | Performance analytics | not implemented as agent (KPI engine exists) | — | — |

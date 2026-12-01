@@ -70,7 +70,7 @@ export const timeAgo = (ts) => {
 export const ACCOUNTS = ["ACC-DIGI", "ACC-OKALA", "ACC-SNAPP"];
 const ACC = { "ACC-DIGI": ["دیجی‌کالا", "Digikala"], "ACC-OKALA": ["اکالا", "Okala"], "ACC-SNAPP": ["اسنپ‌مارکت", "Snapp Market"] };
 export const accName = (a) => (ACC[a] ? L(...ACC[a]) : a);
-export const ACCOUNT_COLOR = { "ACC-DIGI": "#ef394e", "ACC-OKALA": "#00138b", "ACC-SNAPP": "#f5b301" };
+export const ACCOUNT_COLOR = { "ACC-DIGI": "#ef394e", "ACC-OKALA": "#3b8ced", "ACC-SNAPP": "#f5b301" };
 
 // Persian values produced by the backend -> English (Persian stays as is)
 const VALUE_EN = {

@@ -1,5 +1,31 @@
 # V2 Changelog and Capability Status
 
+## 2.0.0-alpha.4 — 2026-12-01
+### Added
+Okala and Snapp Market public catalogue collectors, **verified live without login** (2026-12-01):
+* `app/connectors/okala_public.py`: `GET apigateway.okala.com/api/unicorn/v2/products/nearby?slug&lat&lon`
+  → every store serving that point with its shelf; one record per product × store (rial → toman, okPrice =
+  selling price, price = before discount, shelf position, store, stock, `pinned`). The endpoint of the
+  community crawlers (BaseMax, `/api/Search/v1/Product/Search`) now answers 404 and is not used.
+* `app/connectors/snappmarket_public.py`: category listing (`/express-search/v1/pb/products`), text search
+  (`/mobile/v3/product-vendors/search`), suggestions and top keywords. Prices in toman; `price` is before
+  discount, selling price = price − discount; the price is the lowest offer among shops serving the point.
+* No cookies, tokens or app identifiers are sent; robots.txt (404 on all three hosts), interval, backoff;
+  401/403 → AUTH_REQUIRED. Both off by default.
+* `python -m app.connectors.market_check {okala,snappmarket}`: live check with brand positions, price spread
+  across stores and suggestions. `app/connectors/probe.py`: one-URL probe for when an address changes.
+* `PoliteHttpClient`: an unreadable robots.txt is TEMPORARILY_UNAVAILABLE with its reason.
+* Dashboard and media page: segmented donut charts; brand palette changed to light blue (`#3b8ced`).
+* `tests/test_v2_okala_snappmarket.py` (32 tests on trimmed real answers). Total 189 passed.
+
+## 2.0.0-alpha.3 — 2026-11-30
+### Added
+Media planning for banners (sliders A/B/C, carousel, store banner) and search keywords:
+`app/media/model.py`, sample rate card `data/media_rate_card.sample.json` (SIMULATED), routes
+`/api/v2/media/{rate-card,evaluate,keywords,plan}`, `MediaPlanAgent` (PENDING recommendation, approval by the
+manager), page «برنامه رسانه» (`frontend/src/ops/Media.jsx`), `tests/test_v2_media.py` (18 tests, including
+optimality against brute force), `docs/V2_MEDIA_PLANNING.md`. `scripts/check_ui.py`: media plan checks (72/0).
+
 ## 2.0.0-alpha.2 — 2026-11-30
 ### Added
 Digikala public catalogue collector (`app/connectors/digikala_public.py`): search, category listing and
