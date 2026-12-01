@@ -25,7 +25,7 @@ export default function Budget({ notify }) {
       <div className="grid g2">
         <Card title={L("مصرف بودجه در برابر زمان ماه", "Budget use vs. time elapsed")} sub={L("ستون کم‌رنگ = سهم سپری‌شده از ماه", "Light column = share of the month elapsed")}
           actions={<div className="legend"><span><i style={{ background: "var(--brand-2)" }} />{L("تخفیف", "Discount")}</span><span><i style={{ background: "var(--amber)" }} />{L("رسانه", "Media")}</span></div>}>
-          <BarChart labels={accs.map((a) => accName(a.account_id))} height={220} format={(v) => num(v) + L("٪", "%")}
+          <BarChart labels={accs.map((a) => accName(a.account_id))} height={220} format={(v) => num(v) + L("%", "%")}
             series={[{ ghost: true, values: accs.map((a) => a.pace * 100) }, { values: accs.map((a) => a.discount_usage * 100), color: "var(--brand-2)" },
               { values: accs.map((a) => a.media_usage * 100), color: "var(--amber)" }]} />
         </Card>

@@ -26,15 +26,15 @@ export default function Demo({ notify }) {
         </div>
       </div>
 
-      <Card pad={false} title={L("صبح همان روز (ساعت ۹) چه وضعی است؟", "What does the morning (09:00) look like?")}>
+      <Card pad={false} title={L("صبح همان روز (ساعت 9) چه وضعی است؟", "What does the morning (09:00) look like?")}>
         <div style={{ height: 10 }} />
         <div className="tbl-wrap"><table className="tbl">
           <thead><tr><th>{L("اکانت", "Account")}</th><th>{L("فروش تا امروز", "Sales so far")}</th><th>{L("هدف ماه", "Monthly target")}</th><th>{L("مشکل", "Problem")}</th></tr></thead>
           <tbody>
-            <tr><td><b>{L("اکالا", "Okala")}</b></td><td>{L("۸۰۰ عدد", "800 units")}</td><td>{L("۱٬۰۰۰ عدد (۸۰٪ انجام شده)", "1,000 units (80% done)")}</td>
-              <td>{L("یک کالا در فروشگاه ونک تهران ناموجود شده، ولی انبار اکانت ۳۰۰ عدد از آن دارد.", "One product is out of stock in the Vanak store in Tehran, but the account's warehouse holds 300 units.")}</td></tr>
-            <tr><td><b>{L("اسنپ‌مارکت", "Snapp Market")}</b></td><td>{L("۹۵۰ عدد", "950 units")}</td><td>{L("۱٬۰۰۰ عدد (۹۵٪ انجام شده)", "1,000 units (95% done)")}</td>
-              <td>{L("همان کالا ۲۵٪ تخفیف دارد (از ۱۰۰٬۰۰۰ به ۷۵٬۰۰۰ تومان)، ولی سقف مجاز ۲۰٪ است.", "The same product is 25% off (100,000 → 75,000 toman), but the allowed cap is 20%.")}</td></tr>
+            <tr><td><b>{L("اکالا", "Okala")}</b></td><td>{L("800 عدد", "800 units")}</td><td>{L("1,000 عدد (80% انجام شده)", "1,000 units (80% done)")}</td>
+              <td>{L("یک کالا در فروشگاه ونک تهران ناموجود شده، ولی انبار اکانت 300 عدد از آن دارد.", "One product is out of stock in the Vanak store in Tehran, but the account's warehouse holds 300 units.")}</td></tr>
+            <tr><td><b>{L("اسنپ‌مارکت", "Snapp Market")}</b></td><td>{L("950 عدد", "950 units")}</td><td>{L("1,000 عدد (95% انجام شده)", "1,000 units (95% done)")}</td>
+              <td>{L("همان کالا 25% تخفیف دارد (از 100,000 به 75,000 تومان)، ولی سقف مجاز 20% است.", "The same product is 25% off (100,000 → 75,000 toman), but the allowed cap is 20%.")}</td></tr>
           </tbody>
         </table></div>
       </Card>
@@ -47,11 +47,11 @@ export default function Demo({ notify }) {
             <th>{L("چه اتفاقی می‌افتد؟", "What happens?")}</th><th>{L("چه چیزی ثابت می‌شود؟", "What does it prove?")}</th></tr></thead>
           <tbody>
             <tr><td><b>{L("روز عادی", "Normal day")}</b></td>
-              <td>{L("عامل دو مشکل را بررسی و اولویت‌بندی می‌کند. کارشناس یکی را تأیید و دیگری را رد می‌کند. ساعت ۱۳ کالا دوباره موجود دیده می‌شود و مسئول پرونده را می‌بندد.",
+              <td>{L("عامل دو مشکل را بررسی و اولویت‌بندی می‌کند. کارشناس یکی را تأیید و دیگری را رد می‌کند. ساعت 13 کالا دوباره موجود دیده می‌شود و مسئول پرونده را می‌بندد.",
                 "The agent reviews and ranks the two problems. A specialist approves one and rejects the other. At 13:00 the product is back in stock and the owner closes the case.")}</td>
               <td>{L("مسیر کامل از دیدن مشکل تا بسته شدن آن؛ عامل خودش پرونده‌ای نمی‌بندد.", "The full path from spotting a problem to closing it; the agent never closes a case itself.")}</td></tr>
             <tr><td><b>{L("روز با خطا", "Day with an error")}</b></td>
-              <td>{L("ساعت ۱۳ دریافت اطلاعات اکالا خطا می‌دهد. بعد همان داده دوباره اجرا می‌شود و در ساعت ۲۰ اطلاعات قدیمی می‌شود.",
+              <td>{L("ساعت 13 دریافت اطلاعات اکالا خطا می‌دهد. بعد همان داده دوباره اجرا می‌شود و در ساعت 20 اطلاعات قدیمی می‌شود.",
                 "At 13:00 fetching Okala's data fails. Then the same data is run again and by 20:00 it is old.")}</td>
               <td>{L("خطا به‌عنوان «مشکل رفع شد» حساب نمی‌شود، پرونده بسته نمی‌شود، چیزی دوباره ساخته نمی‌شود و با اطلاعات قدیمی تصمیم گرفته نمی‌شود.",
                 "An error is not counted as «fixed», the case cannot be closed, nothing is created twice, and no decision is made on old data.")}</td></tr>

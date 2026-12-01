@@ -87,7 +87,7 @@ export default function BudgetOpt({ notify }) {
     <>
       {head}
       {sim && <div className="banner warn" data-testid="budget-simulated"><Icon name="alert" size={16} />
-        <span>{L("هزینه و کلیک‌ها از «اجرای رسانه»ی فایل نمونه‌اند. فایل نمونه فروشِ منتسب به تبلیغ ندارد؛ برای این‌که روش قابل نمایش باشد، فروش منتسب یک فرض است (کلمه‌ی کلیدی ۷ برابر هزینه، بنر ۴٫۵ و پیامک ۳ برابر) و برچسب «برآوردی» دارد. با گزارش واقعی پلتفرم‌ها جایگزین شود.",
+        <span>{L("هزینه و کلیک‌ها از «اجرای رسانه»ی فایل نمونه‌اند. فایل نمونه فروشِ منتسب به تبلیغ ندارد؛ برای این‌که روش قابل نمایش باشد، فروش منتسب یک فرض است (کلمه‌ی کلیدی 7 برابر هزینه، بنر 4.5 و پیامک 3 برابر) و برچسب «برآوردی» دارد. با گزارش واقعی پلتفرم‌ها جایگزین شود.",
           "Spend and clicks come from the sample's media execution sheet. The sample has no ad-attributed sales; to demonstrate the method, attributed sales are an assumption (keywords 7× spend, banners 4.5×, SMS 3×), flagged as estimated. Replace with the platforms' real reports.")}</span></div>}
 
       <Card pad={false} title={L("سابقه‌ی هر پلتفرم", "History per platform")} sub={L("ورودی عامل بودجه", "What the budget agent starts from")} testid="budget-history">
@@ -108,7 +108,7 @@ export default function BudgetOpt({ notify }) {
             <div className="seg">{[["platform", "پلتفرم", "Platform"], ["campaign", "کمپین", "Campaign"]].map(([k, fa, en]) => <button key={k} type="button" className={form.level === k ? "active" : ""} onClick={() => set("level")(k)}>{L(fa, en)}</button>)}</div>
             <div className="hint">{L("در سطح کمپین، کلمه‌ی کلیدی، بنر و پیامک جدا سنجیده می‌شوند", "Per campaign, keywords, banners and SMS are weighed separately")}</div></div>
           <div className="field"><label>{L("حاشیه سود ناخالص", "Gross margin")}</label>
-            <Stepper value={form.margin} onChange={set("margin")} step={5} min={5} max={90} suffix="٪" />
+            <Stepper value={form.margin} onChange={set("margin")} step={5} min={5} max={90} suffix="%" />
             <div className="hint">{L(`سربه‌سر: ROAS ≥ ${num(100 / form.margin, 2)}`, `Break-even: ROAS ≥ ${num(100 / form.margin, 2)}`)}</div></div>
           <div className="field"><label>{L("سناریوی پیشنهادی", "Scenario to propose")}</label>
             <select className="sel" style={{ width: "100%", height: 40 }} value={form.scenario} onChange={(e) => set("scenario")(e.target.value)}>
@@ -191,7 +191,7 @@ export default function BudgetOpt({ notify }) {
 
       {runs.length > 0 && <Card pad={false} title={L("اجراهای اخیر", "Recent runs")}>
         <table className="tbl"><thead><tr><th>{L("شناسه", "ID")}</th><th>{L("زمان", "When")}</th><th>{L("توسط", "By")}</th><th className="n">{L("بودجه", "Budget")}</th><th>{L("وضعیت", "Status")}</th></tr></thead>
-          <tbody>{runs.map((r) => <tr key={r.opt_id}><td><code>{r.opt_id}</code></td><td>{new Date(r.created_at).toLocaleString(getLang() === "fa" ? "fa-IR" : "en-GB")}</td><td>{r.created_by}</td>
+          <tbody>{runs.map((r) => <tr key={r.opt_id}><td><code>{r.opt_id}</code></td><td>{new Date(r.created_at).toLocaleString(getLang() === "fa" ? "fa-IR-u-nu-latn" : "en-GB")}</td><td>{r.created_by}</td>
             <td className="n">{toman(r.total_budget)}</td><td>{chip(RUN_ST, r.status)}</td></tr>)}</tbody></table>
       </Card>}
       {!res && <Empty>{L("بودجه را وارد کنید و «اجرای عامل بودجه» را بزنید.", "Enter a budget and press “Run the budget agent”.")}</Empty>}

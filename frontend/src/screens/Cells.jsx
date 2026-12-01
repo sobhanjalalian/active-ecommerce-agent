@@ -19,7 +19,7 @@ export default function Cells({ data }) {
     <>
       <div className="page-h">
         <div><h1>{L("جزئیات یک آزمایش", "One experiment in detail")}</h1>
-          <p className="desc">{L("یک اکانت هدف، یک پنجره تست ۷روزه و یک مقدار داده هدف را انتخاب کنید. منبع‌ها همیشه دو اکانت دیگرند.",
+          <p className="desc">{L("یک اکانت هدف، یک پنجره تست 7روزه و یک مقدار داده هدف را انتخاب کنید. منبع‌ها همیشه دو اکانت دیگرند.",
             "Pick a target account, a 7-day test window and an amount of target data. The sources are always the other two accounts.")}</p></div>
       </div>
       <Card pad={false} actions={

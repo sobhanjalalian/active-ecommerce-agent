@@ -15,9 +15,9 @@ export default function Acceptance({ notify }) {
     <>
       <div className="page-h">
         <div><h1 data-testid="acceptance-score">{L(`آزمون‌های پذیرش: ${num(r.passed)} از ${num(r.total)} قبول`, `Acceptance tests: ${num(r.passed)} of ${num(r.total)} pass`)}</h1>
-          <p className="desc">{L("هر ردیف یکی از ۱۸ آزمون شیت «آزمون‌ها» است که برنامه‌ای اجرا شده. ستون «نتیجه واقعی» همان متنی است که در results/acceptance_filled.xlsx در ستون «نتیجه و شاهد اجرای تیم» نوشته شده.",
+          <p className="desc">{L("هر ردیف یکی از 18 آزمون شیت «آزمون‌ها» است که برنامه‌ای اجرا شده. ستون «نتیجه واقعی» همان متنی است که در results/acceptance_filled.xlsx در ستون «نتیجه و شاهد اجرای تیم» نوشته شده.",
             "Each row is one of the 18 tests in the workbook's test sheet, run programmatically. The “actual” column is the text written into results/acceptance_filled.xlsx. Test names, criteria and results come from the workbook in Persian.")}</p></div>
-        <div className="acts"><Btn icon="refresh" disabled={busy} onClick={() => load(true)}>{busy ? L("در حال اجرا (حدود ۱۵ ثانیه)…", "Running (~15 s)…") : L("اجرای دوباره", "Run again")}</Btn></div>
+        <div className="acts"><Btn icon="refresh" disabled={busy} onClick={() => load(true)}>{busy ? L("در حال اجرا (حدود 15 ثانیه)…", "Running (~15 s)…") : L("اجرای دوباره", "Run again")}</Btn></div>
       </div>
       <Card pad={false}>
         <div className="tbl-wrap"><table className="tbl">

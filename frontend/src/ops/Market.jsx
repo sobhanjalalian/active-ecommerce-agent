@@ -9,7 +9,7 @@ const QUERY_NAME = {
   "snapp-q-laundry-baby": ["مایع لباسشویی کودک", "baby laundry liquid"],
   "snapp-q-machine-baby": ["ماشین لباسشویی کودک", "baby machine wash"],
 };
-const fmtDate = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(getLang() === "fa" ? "fa-IR" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
+const fmtDate = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(getLang() === "fa" ? "fa-IR-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 const delta = (a, b, better = "lower") => {
   if (a == null || b == null || a === b) return null;
   const good = better === "lower" ? b < a : b > a;
@@ -90,7 +90,7 @@ export default function Market({ notify }) {
           delta={delta(pb["snapp-q-laundry-baby"]?.brand.first_position, by["snapp-q-laundry-baby"].brand.first_position)} />}
       </div>
 
-        {ok && <Card pad={false} title={L("قیمت اکتیو در فروشگاه‌های اکالا", "Active's price across Okala stores")} sub={L("کمترین، میانه و بیشترین قیمت هر محصول (تومان)، در فروشگاه‌هایی که آن را دارند. نوار: پراکندگی نسبت به میانه‌ی همان محصول (۷۰٪ تا ۱۵۰٪)", "Lowest, median and highest price per product (IRT) across the stores that carry it. Bar: spread relative to the product's own median (70% to 150%)")} testid="market-okala-prices">
+        {ok && <Card pad={false} title={L("قیمت اکتیو در فروشگاه‌های اکالا", "Active's price across Okala stores")} sub={L("کمترین، میانه و بیشترین قیمت هر محصول (تومان)، در فروشگاه‌هایی که آن را دارند. نوار: پراکندگی نسبت به میانه‌ی همان محصول (70% تا 150%)", "Lowest, median and highest price per product (IRT) across the stores that carry it. Bar: spread relative to the product's own median (70% to 150%)")} testid="market-okala-prices">
           <table className="tbl"><thead><tr><th>{L("محصول", "Product")}</th><th>{L("پراکندگی", "Spread")}</th><th className="n">{L("کمترین", "Min")}</th><th className="n">{L("میانه", "Median")}</th><th className="n">{L("بیشترین", "Max")}</th></tr></thead>
             <tbody>{prices.map(([t, p]) => <RangeRow key={t} name={t} p={p} />)}</tbody></table>
         </Card>}
@@ -110,9 +110,9 @@ export default function Market({ notify }) {
         </Card>}
       </div>
       <div className="grid g2">
-        {cat && <Card title={L("رقیب‌ها در ۳۰ کالای اول قفسه", "Competitors in the shelf's top 30")} sub={L("اسنپ‌مارکت، دسته‌ی شستشوی لباس", "Snapp Market, laundry category")} testid="market-competitors">
+        {cat && <Card title={L("رقیب‌ها در 30 کالای اول قفسه", "Competitors in the shelf's top 30")} sub={L("اسنپ‌مارکت، دسته‌ی شستشوی لباس", "Snapp Market, laundry category")} testid="market-competitors">
           <BarChart labels={comp.map(([k]) => k)} series={[{ values: comp.map(([, v]) => v), color: "var(--amber)" }]} height={200} format={(v) => num(v)} barWidth={0.5} />
-          <div className="muted" style={{ fontSize: 12.5 }}>{L(`اکتیو در ۳۰ کالای اول: ${num(cat.brand.positions.filter((x) => x <= 30).length)}`, `Active in the top 30: ${num(cat.brand.positions.filter((x) => x <= 30).length)}`)}</div>
+          <div className="muted" style={{ fontSize: 12.5 }}>{L(`اکتیو در 30 کالای اول: ${num(cat.brand.positions.filter((x) => x <= 30).length)}`, `Active in the top 30: ${num(cat.brand.positions.filter((x) => x <= 30).length)}`)}</div>
         </Card>}
         {ok && <Card title={L("تعداد پیشنهاد هر برند در اکالا", "Offers per brand on Okala")} sub={L("همه‌ی فروشگاه‌ها، دسته‌ی شوینده‌ی لباس", "All stores, laundry category")}>
           <BarChart labels={okBrands.map(([k]) => k)} series={[{ values: okBrands.map(([, v]) => v), color: "var(--brand)" }]} height={200} format={(v) => num(v)} barWidth={0.5} />

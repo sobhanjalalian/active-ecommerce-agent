@@ -335,7 +335,7 @@ html[lang=en] { --font: "Geist", "Vazirmatn", system-ui, "Segoe UI", sans-serif;
 .brief li a { color: var(--ink-2); }
 .brief li a:hover { color: var(--brand); }
 .brief .note { color: var(--amber); font-size: 13px; }
-.brief ol { list-style: persian; }
+.brief ol { list-style: decimal; }
 
 /* language model: status, ask box, author badge */
 .llm-meta { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink-2); line-height: 1.7; }

@@ -26,7 +26,7 @@ export default function Domains() {
           note={L(`${num(d.total_realization.sales)} از ${num(d.total_realization.target, 0)} واحد`, `${num(d.total_realization.sales)} of ${num(d.total_realization.target, 0)} units`)} icon="accounts" />
       </div>
       <div className="grid g2">
-        <Card title={L("شباهت دامنه‌ها", "Domain similarity")} sub={L("همبستگی فروش روزانه هر محصول بین اکانت‌ها. نزدیک ۱ یعنی تقریباً یکسان.", "Correlation of daily product sales between accounts. Close to 1 means nearly identical.")}>
+        <Card title={L("شباهت دامنه‌ها", "Domain similarity")} sub={L("همبستگی فروش روزانه هر محصول بین اکانت‌ها. نزدیک 1 یعنی تقریباً یکسان.", "Correlation of daily product sales between accounts. Close to 1 means nearly identical.")}>
           <table className="tbl heat">
             <thead><tr><th />{accs.map((a) => <th key={a} className="n">{accName(a)}</th>)}</tr></thead>
             <tbody>{accs.map((a, i) => (

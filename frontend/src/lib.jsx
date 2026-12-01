@@ -18,6 +18,17 @@ export class ApiError extends Error {
   constructor(status, detail) { super(detail); this.status = status; }
 }
 
+// The panel shows Latin digits only. The backend writes some sentences with Persian digits; normalise them here.
+const FA_DIG = /[۰-۹٫٬٪]/;
+const FA_MAP = { "٫": ".", "٬": ",", "٪": "%" };
+const latinStr = (t) => (FA_DIG.test(t) ? t.replace(/[۰-۹٫٬٪]/g, (c) => FA_MAP[c] || String("۰۱۲۳۴۵۶۷۸۹".indexOf(c))) : t);
+export function latin(v) {
+  if (typeof v === "string") return latinStr(v);
+  if (Array.isArray(v)) return v.map(latin);
+  if (v && typeof v === "object") { const o = {}; for (const k of Object.keys(v)) o[latinStr(k)] = latin(v[k]); return o; }
+  return v;
+}
+
 export async function api(path, opts) {
   const r = await fetch(path, { credentials: "same-origin", ...opts });
   if (!r.ok) {
@@ -26,17 +37,17 @@ export async function api(path, opts) {
     if (r.status === 401 && !path.startsWith("/api/auth/")) window.dispatchEvent(new Event("unauthenticated"));
     throw new ApiError(r.status, detail);
   }
-  return r.json();
+  return latin(await r.json());
 }
 
 export const post = (path, body) =>
   api(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
 
 // ---- numbers -------------------------------------------------------------------------------
-const loc = () => (LANG === "fa" ? "fa-IR" : "en-US");
-const fmt = (x, d) => x.toLocaleString(loc(), { minimumFractionDigits: d, maximumFractionDigits: d });
+const loc = () => (LANG === "fa" ? "fa-IR-u-nu-latn" : "en-US");           // dates: Jalali calendar, Latin digits
+const fmt = (x, d) => x.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });   // numbers: always Latin digits
 export const num = (x, d = 0) => (x == null || Number.isNaN(x) ? L("نامشخص", "n/a") : fmt(x, d));
-export const pct = (x, d = 2) => (x == null || Number.isNaN(x) ? L("نامشخص", "n/a") : fmt(x * 100, d) + (LANG === "fa" ? "٪" : "%"));
+export const pct = (x, d = 2) => (x == null || Number.isNaN(x) ? L("نامشخص", "n/a") : fmt(x * 100, d) + (LANG === "fa" ? "%" : "%"));
 // LRI ... PDI keeps the sign on the left inside RTL text
 export const signedPct = (x, d = 2) => "⁦" + (x > 0 ? "+" : x < 0 ? "−" : "") + pct(Math.abs(x), d) + "⁩";
 export const compact = (x) => {
@@ -116,7 +127,7 @@ const METHOD = {
   "Independent": ["مستقل: هر دامنه جدا", "Independent: each domain alone"],
   "Pooled": ["تجمیعی: همه داده‌ها بدون تفکیک دامنه", "Pooled: all data, no domain term"],
   "Pooled + domain": ["بازنمایی مشترک + جزء دامنه", "Shared representation + domain term"],
-  "CAT-style v1 (pre-declared)": ["CAT-style نسخه ۱ (از پیش اعلام‌شده)", "CAT-style v1 (pre-declared)"],
+  "CAT-style v1 (pre-declared)": ["CAT-style نسخه 1 (از پیش اعلام‌شده)", "CAT-style v1 (pre-declared)"],
   "CAT-style": ["CAT-style (نسخه نهایی)", "CAT-style (final)"],
 };
 export const methodName = (m) => (METHOD[m] ? L(...METHOD[m]) : m);

@@ -32,7 +32,7 @@ export default function Results({ data }) {
       </div>
 
       <Card title={L(`مقایسه روش‌ها – ${kLabel(k)}`, `Methods compared – ${kLabel(k)}`)}
-        sub={L("طول نوار = میانگین WAPE روی ۹ آزمایش (۳ اکانت هدف × ۳ پنجره زمانی). خط تیره = بازه اطمینان ۹۵٪. کوتاه‌تر بهتر است.",
+        sub={L("طول نوار = میانگین WAPE روی 9 آزمایش (3 اکانت هدف × 3 پنجره زمانی). خط تیره = بازه اطمینان 95%. کوتاه‌تر بهتر است.",
           "Bar = mean WAPE over 9 runs (3 target accounts × 3 time windows). Dark line = 95% confidence interval. Shorter is better.")}>
         <div className="bars">
           {rows.map((r) => <Bar key={r.method} r={r} best={r === best} scale={maxScale} />)}

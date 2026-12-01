@@ -66,22 +66,22 @@ export default function Schematic() {
           </defs>
 
           {/* row 1: pipeline stages 1–4 */}
-          <Box m={m} x={880} y={20} w={220} h={130} title={T("۱. ورود داده", "1. Ingest")}
-            lines={[T("• فایل نمونه اکسل (۲۱ جدول)", "• Sample Excel file (21 tables)"), T("• ورود شبیه‌سازی‌شده JSON", "• Simulated JSON intake"), T("• نشانی شاهد fixture://", "• Evidence URLs fixture://"), T("بدون اتصال بیرونی", "No external connection")]} />
-          <Box m={m} x={620} y={20} w={240} h={130} title={T("۲. کنترل کیفیت", "2. Data quality")}
-            lines={[T("• خالی‌ها ← NaN + ستون وضعیت", "• Blanks → NaN + status column"), T("• upsert با کلید تجاری + نسخه", "• Upsert by business key + version"), T("• تازگی ۵ ساعت، خطای دریافت جدا", "• 5-hour freshness, fetch errors apart"), T("• شیت «ورودی آزمون» قرنطینه", "• Test-input sheet quarantined")]} />
-          <Box m={m} x={330} y={20} w={270} h={130} title={T("۳. محاسبه قواعد", "3. Rules")}
+          <Box m={m} x={880} y={20} w={220} h={130} title={T("1. ورود داده", "1. Ingest")}
+            lines={[T("• فایل نمونه اکسل (21 جدول)", "• Sample Excel file (21 tables)"), T("• ورود شبیه‌سازی‌شده JSON", "• Simulated JSON intake"), T("• نشانی شاهد fixture://", "• Evidence URLs fixture://"), T("بدون اتصال بیرونی", "No external connection")]} />
+          <Box m={m} x={620} y={20} w={240} h={130} title={T("2. کنترل کیفیت", "2. Data quality")}
+            lines={[T("• خالی‌ها ← NaN + ستون وضعیت", "• Blanks → NaN + status column"), T("• upsert با کلید تجاری + نسخه", "• Upsert by business key + version"), T("• تازگی 5 ساعت، خطای دریافت جدا", "• 5-hour freshness, fetch errors apart"), T("• شیت «ورودی آزمون» قرنطینه", "• Test-input sheet quarantined")]} />
+          <Box m={m} x={330} y={20} w={270} h={130} title={T("3. محاسبه قواعد", "3. Rules")}
             lines={[T("• هدف روزانه وزنی، تحقق، نرخ لازم", "• Weighted daily target, realisation"), T("• تخفیف با مخرج معتبر", "• Discount on a valid denominator"), T("• سیاست معتبر همان روز", "• Policy valid on that day"), T("• موجودی دو سطح، تطبیق کالا", "• Two-level stock, product matching")]} />
-          <Box m={m} x={20} y={20} w={290} h={130} title={T("۴. پایش و یافته‌ها", "4. Monitoring & findings")}
+          <Box m={m} x={20} y={20} w={290} h={130} title={T("4. پایش و یافته‌ها", "4. Monitoring & findings")}
             lines={[T("• برش زمانی: آینده دیده نمی‌شود", "• Time cut-off: no look-ahead"), T("• یافته = (نوع، اکانت، دامنه)", "• Finding = (type, account, scope)"), T("• تخفیف، ناموجودی، رسانه، عنوان", "• Discount, stock-out, media, title")]} />
           <Arrow m={m} d="M880 85 L862 85" />
           <Arrow m={m} d="M620 85 L602 85" />
           <Arrow m={m} d="M330 85 L312 85" />
 
           {/* row 2: stages 5–6 + draft */}
-          <Box m={m} x={20} y={210} w={290} h={170} tone="store" title={T("۵. پایگاه پرونده (SQLite)", "5. Case store (SQLite)")}
+          <Box m={m} x={20} y={210} w={290} h={170} tone="store" title={T("5. پایگاه پرونده (SQLite)", "5. Case store (SQLite)")}
             lines={[T("• یک پرونده باز برای هر کلید", "• One open case per key"), T("• شاهد تکراری پیوست نمی‌شود", "• Duplicate evidence not attached"), T("• باز ← در حال پیگیری ←", "• Open → in progress →"), T("   در انتظار بازبینی ← بسته", "   awaiting review → closed"), T("• سابقه اکسل بازپخش شد", "• Workbook history replayed")]} />
-          <Box m={m} x={360} y={210} w={460} h={170} tone="agent" title={T("۶. عامل اولویت‌بندی (قاعده‌مند؛ مدل زبانی اختیاری)", "6. Prioritisation agent (rules; optional language model)")}
+          <Box m={m} x={360} y={210} w={460} h={170} tone="agent" title={T("6. عامل اولویت‌بندی (قاعده‌مند؛ مدل زبانی اختیاری)", "6. Prioritisation agent (rules; optional language model)")}
             lines={["read_latest_observation · read_valid_policy", "read_category_performance · read_account_stock", "read_evidence · read_media_report",
               T("تنها نوشتن: write_draft_action", "Only write: write_draft_action"), T("اولویت = شدت × عقب‌ماندگی دسته از هدف", "Priority = severity × category gap to target")]} />
           <Box m={m} x={870} y={210} w={230} h={170} title={T("پیش‌نویس اقدام", "Draft action")}
@@ -92,7 +92,7 @@ export default function Schematic() {
           <Arrow m={m} d="M820 295 L868 295" />
 
           {/* row 3: manager, decision, follow-up, close */}
-          <Box m={m} x={860} y={450} w={240} h={150} tone="human" title={T("۷. صف تأیید مدیر", "7. Manager approval")}
+          <Box m={m} x={860} y={450} w={240} h={150} tone="human" title={T("7. صف تأیید مدیر", "7. Manager approval")}
             lines={[T("• تأیید", "• Approve"), T("• ویرایش و تأیید", "• Edit & approve"), T("• رد با دلیل", "• Reject with reason"), T("عامل حساب ورود ندارد", "The agent has no sign-in")]} />
           <Box m={m} x={560} y={450} w={270} h={150} title={T("نتیجه تصمیم", "Outcome")}
             lines={[T("• تأیید ← ارجاع داخلی به کارشناس", "• Approve → internal referral"), T("• رد ← بدون ارجاع، پرونده باز", "• Reject → no referral, case open"), T("هیچ قیمت، بودجه یا سفارشی", "No price, budget or order"), T("بیرون اعمال نمی‌شود", "is changed outside")]} />

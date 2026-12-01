@@ -18,7 +18,7 @@ export default function Matching({ notify }) {
     <>
       <div className="page-h">
         <div><h1>{L("تطبیق کالا", "Product matching")}</h1>
-          <p className="desc">{L("هر عنوان خام (مثل «مایع دستشویی شفاف ۴۵۰ گرمی») با کالای مرجع مقایسه می‌شود: مدل، وزن، واحد و تعداد در بسته. ترتیب کلمات و فارسی یا انگلیسی بودن ارقام مهم نیست.",
+          <p className="desc">{L("هر عنوان خام (مثل «مایع دستشویی شفاف 450 گرمی») با کالای مرجع مقایسه می‌شود: مدل، وزن، واحد و تعداد در بسته. ترتیب کلمات و فارسی یا انگلیسی بودن ارقام مهم نیست.",
             "Each raw title (e.g. «clear hand wash 450 g») is compared with the reference product: model, weight, unit and pack size. Word order and Persian or Latin digits do not matter.")}</p></div>
       </div>
       <div className="grid g2" style={{ marginBottom: 16, alignItems: "start" }}>

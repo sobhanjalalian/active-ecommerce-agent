@@ -92,12 +92,12 @@ export default function Media({ notify }) {
             <Stepper value={form.budget} onChange={set("budget")} step={50} min={10} max={100000} suffix={L("میلیون تومان", "M IRT")} testid="media-budget" />
             <div className="presets">{BUDGETS.map((b) => <button key={b} type="button" className={form.budget === b ? "on" : ""} onClick={() => set("budget")(b)}>{b >= 1000 ? L(`${num(b / 1000)} میلیارد`, `${num(b / 1000)}B`) : L(`${num(b)} میلیون`, `${num(b)}M`)}</button>)}</div></div>
           <div className="field"><label>{L("حاشیه سود ناخالص", "Gross margin")}</label>
-            <Stepper value={form.margin} onChange={set("margin")} step={5} min={1} max={100} suffix="٪" />
-            <div className="hint">{L("از هر ۱۰۰ تومان فروش، چند تومان سود (قبل از هزینه تبلیغ) می‌ماند", "Profit left from each 100 of sales, before ad cost")}</div></div>
+            <Stepper value={form.margin} onChange={set("margin")} step={5} min={1} max={100} suffix="%" />
+            <div className="hint">{L("از هر 100 تومان فروش، چند تومان سود (قبل از هزینه تبلیغ) می‌ماند", "Profit left from each 100 of sales, before ad cost")}</div></div>
           <div className="field"><label>{L("سناریو", "Scenario")}</label>
             <select className="sel" style={{ width: "100%", height: 40 }} value={form.scenario} onChange={(e) => set("scenario")(e.target.value)}>
               {Object.entries(SCEN).map(([k, v]) => <option key={k} value={k}>{L(...v)}</option>)}</select>
-            <div className="hint">{L("محتاطانه: کلیک ۷۰٪ و خرید ۸۰٪ مقدار پایه؛ خوش‌بینانه: ۱۲۰٪ و ۱۱۰٪", "Conservative: clicks 70%, purchases 80% of base; optimistic: 120% and 110%")}</div></div>
+            <div className="hint">{L("محتاطانه: کلیک 70% و خرید 80% مقدار پایه؛ خوش‌بینانه: 120% و 110%", "Conservative: clicks 70%, purchases 80% of base; optimistic: 120% and 110%")}</div></div>
           <div className="field"><label>{L("حداقل بازده تبلیغ (ROAS)", "Minimum ROAS")}</label>
             <Stepper value={form.minRoas} onChange={set("minRoas")} step={0.5} min={0} max={50} decimals={1} suffix={L("برابر", "×")} />
             {breakEven && <div className="presets"><button type="button" onClick={() => set("minRoas")(Math.ceil(breakEven * 10) / 10)}>{L(`سربه‌سر: ${num(breakEven, 1)}`, `Break-even: ${num(breakEven, 1)}`)}</button>
@@ -107,12 +107,12 @@ export default function Media({ notify }) {
 
       <Card title={L("بازده تبلیغ (ROAS) یعنی چه؟", "What does ROAS mean?")} actions={<Btn icon="method" onClick={() => setWhy(!why)}>{why ? L("بستن", "Hide") : L("توضیح", "Explain")}</Btn>}>
         <div className="explain">
-          {L(<>ROAS مخفف <b>Return On Ad Spend</b> است؛ به فارسی <b>بازده هزینه‌ی تبلیغ</b>: به ازای هر ۱ تومان که خرج تبلیغ می‌شود، چند تومان <b>فروش</b> برمی‌گردد. <b>ROAS = فروش حاصل از تبلیغ ÷ هزینه تبلیغ</b>.</>,
+          {L(<>ROAS مخفف <b>Return On Ad Spend</b> است؛ به فارسی <b>بازده هزینه‌ی تبلیغ</b>: به ازای هر 1 تومان که خرج تبلیغ می‌شود، چند تومان <b>فروش</b> برمی‌گردد. <b>ROAS = فروش حاصل از تبلیغ ÷ هزینه تبلیغ</b>.</>,
             <>ROAS = <b>Return On Ad Spend</b>: sales generated per 1 unit of ad spend. <b>ROAS = ad-driven sales ÷ ad cost</b>.</>)}
           {why && <>
-            <br />{L(<>اما فروش با سود یکی نیست. با حاشیه سود <b>{num(form.margin)}٪</b>، از هر ۱ تومان فروش فقط <b>{num(margin, 2)}</b> تومان سود می‌ماند؛ پس تبلیغ وقتی خرج خودش را درمی‌آورد که ROAS دست‌کم <b>۱ ÷ {num(margin, 2)} = {num(breakEven, 2)}</b> باشد (<b>ROAS سربه‌سر</b>). بالاتر از آن سود، پایین‌تر از آن ضرر.</>,
+            <br />{L(<>اما فروش با سود یکی نیست. با حاشیه سود <b>{num(form.margin)}%</b>، از هر 1 تومان فروش فقط <b>{num(margin, 2)}</b> تومان سود می‌ماند؛ پس تبلیغ وقتی خرج خودش را درمی‌آورد که ROAS دست‌کم <b>1 ÷ {num(margin, 2)} = {num(breakEven, 2)}</b> باشد (<b>ROAS سربه‌سر</b>). بالاتر از آن سود، پایین‌تر از آن ضرر.</>,
               <>But sales are not profit. With a <b>{num(form.margin)}%</b> margin, each 1 of sales leaves <b>{num(margin, 2)}</b> of profit, so an ad pays for itself only when ROAS ≥ <b>1 ÷ {num(margin, 2)} = {num(breakEven, 2)}</b> (<b>break-even ROAS</b>).</>)}
-            <br />{L(<>مثال: بنری با قیمت ۱۰ میلیون که ۴۰ میلیون فروش بیاورد، ROAS = ۴ دارد. سود آن فروش {num(40 * margin, 1)} میلیون است، منهای ۱۰ میلیون هزینه = <b>{num(40 * margin - 10, 1)} میلیون</b> {40 * margin - 10 >= 0 ? "سود" : "ضرر"}.</>,
+            <br />{L(<>مثال: بنری با قیمت 10 میلیون که 40 میلیون فروش بیاورد، ROAS = 4 دارد. سود آن فروش {num(40 * margin, 1)} میلیون است، منهای 10 میلیون هزینه = <b>{num(40 * margin - 10, 1)} میلیون</b> {40 * margin - 10 >= 0 ? "سود" : "ضرر"}.</>,
               <>Example: a 10M banner bringing 40M of sales has ROAS 4. Its profit is {num(40 * margin, 1)}M minus the 10M cost = <b>{num(40 * margin - 10, 1)}M</b>.</>)}
             <br />{L("برای همین برنامه بر اساس «سود» (ستون سود) انتخاب می‌کند، نه بیشترین ROAS: جایگاهی با ROAS کمتر ولی فروش خیلی بیشتر ممکن است سود بیشتری بدهد.",
               "That is why the plan maximises contribution, not ROAS: a placement with lower ROAS but much larger sales can earn more.")}
@@ -127,7 +127,7 @@ export default function Media({ notify }) {
           <Kpi label={L("سود موردانتظار", "Expected contribution")} value={toman(p.totals.contribution)} note={L("سود فروش منهای هزینه تبلیغ", "profit on sales minus ad cost")} icon="sig" />
           <Kpi label={ROAS()} value={p.totals.roas == null ? "—" : num(p.totals.roas, 2)} icon="scale"
             delta={p.totals.roas == null ? null : { tone: roasOk ? "green" : "red", text: roasOk ? L("بالای سربه‌سر", "above break-even") : L("زیر سربه‌سر", "below break-even") }}
-            note={p.totals.roas == null ? "" : L(`هر ۱ تومان تبلیغ ← ${num(p.totals.roas, 1)} تومان فروش`, `each 1 of ads → ${num(p.totals.roas, 1)} of sales`)} />
+            note={p.totals.roas == null ? "" : L(`هر 1 تومان تبلیغ ← ${num(p.totals.roas, 1)} تومان فروش`, `each 1 of ads → ${num(p.totals.roas, 1)} of sales`)} />
         </div>
         {p.selected.length > 0 && <div className="grid g2">
           <Card title={L("بودجه به تفکیک پلتفرم", "Spend by platform")} sub={L("هزینه‌ی جایگاه‌های انتخاب‌شده (تومان)", "Cost of the selected placements (IRT)")} testid="media-donut-platform">
@@ -185,7 +185,7 @@ function SliderExplainer({ items, plan }) {
   [...rows].sort((a, b) => (a.page === "home" ? 0 : 1) - (b.page === "home" ? 0 : 1)).forEach((x) => { (groups[`${x.platform}|${x.page}`] ||= []).push(x); });
   const chosen = new Set((plan?.selected || []).map((x) => x.item_id));
   const pattern = { slider_a: [1, 1, 1, 1, 1, 1, 1, 1], slider_b: [1, 0, 1, 0, 1, 0, 1, 0], slider_c: [1, 0, 0, 0, 1, 0, 0, 0] };
-  const share = { slider_a: L("۱۰۰٪", "100%"), slider_b: L("۵۰٪", "50%"), slider_c: L("۲۵٪", "25%") };
+  const share = { slider_a: L("100%", "100%"), slider_b: L("50%", "50%"), slider_c: L("25%", "25%") };
   const pageName = (pg) => (pg === "home" ? L("صفحه اصلی", "home page") : pg?.startsWith("category:") ? L("صفحه دسته", "category page") : pg);
   return (
     <Card title={L("اسلایدر A، B و C چه فرقی دارند؟", "How do sliders A, B and C differ?")}
@@ -200,7 +200,7 @@ function SliderExplainer({ items, plan }) {
           {Object.keys(pattern).map((k) => (
             <div className="loads" key={k}><span className="lbl">{placeName(k)}</span>
               {pattern[k].map((u, i) => <span key={i} className={"cell " + (u ? "us" : "other")}>{u ? L("بنر شما", "yours") : L("دیگری", "other")}</span>)}</div>))}
-          <div className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>{L("در ۸ بار باز شدن صفحه، بنر شما با A هشت بار، با B چهار بار و با C دو بار دیده می‌شود.", "In 8 page loads your banner is seen 8 times with A, 4 with B, 2 with C.")}</div>
+          <div className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>{L("در 8 بار باز شدن صفحه، بنر شما با A هشت بار، با B چهار بار و با C دو بار دیده می‌شود.", "In 8 page loads your banner is seen 8 times with A, 4 with B, 2 with C.")}</div>
         </div>
       </div>
       <div className="grid g2" style={{ marginBottom: 0, alignItems: "start" }}>
@@ -212,17 +212,17 @@ function SliderExplainer({ items, plan }) {
               <div key={g} style={{ marginBottom: 14 }}>
                 <div style={{ fontWeight: 600, marginBottom: 6 }}><PfDot p={xs[0].platform} /> · {pageName(xs[0].page)}</div>
                 <div className="tbl-wrap"><table className="tbl"><thead><tr><th>{L("نوع", "Type")}</th><th className="n">{L("سهم", "Share")}</th>
-                  <th className="n">{L("دیده شدن", "Views")}</th><th className="n">{L("قیمت", "Price")}</th><th className="n">{L("هر ۱۰۰۰ دیده شدن", "Per 1,000 views")}</th></tr></thead>
+                  <th className="n">{L("دیده شدن", "Views")}</th><th className="n">{L("قیمت", "Price")}</th><th className="n">{L("هر 1000 دیده شدن", "Per 1,000 views")}</th></tr></thead>
                   <tbody>{sorted.map((x) => (
                     <tr key={x.item_id} className={x.item_id === cheapest.item_id ? "best" : ""}><td style={{ whiteSpace: "nowrap" }}>{placeName(x.placement)}{chosen.has(x.item_id) && <div style={{ marginTop: 4 }}><Chip tone="green">{L("در برنامه", "in plan")}</Chip></div>}</td><td className="n">{share[x.placement]}</td>
                       <td className="n">{compact(x.impressions)}</td><td className="n">{compact(x.price)}</td><td className="n">{num(x.cpm)} {L("ت", "")}</td></tr>))}</tbody></table></div>
                 {a && cheapest.item_id !== a.item_id && <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>
-                  {L(`${placeName(cheapest.placement)} هر هزار بار دیده شدن را ${num((1 - cheapest.cpm / a.cpm) * 100)}٪ ارزان‌تر از A می‌خرد، ولی ${num(a.impressions / cheapest.impressions)} برابر کمتر دیده می‌شود.`,
+                  {L(`${placeName(cheapest.placement)} هر هزار بار دیده شدن را ${num((1 - cheapest.cpm / a.cpm) * 100)}% ارزان‌تر از A می‌خرد، ولی ${num(a.impressions / cheapest.impressions)} برابر کمتر دیده می‌شود.`,
                     `${placeName(cheapest.placement)} buys views ${num((1 - cheapest.cpm / a.cpm) * 100)}% cheaper than A, but is seen ${num(a.impressions / cheapest.impressions)}× less.`)}</div>}
               </div>);
           })}
         </div>
-      <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>{L("ردیف رنگی = ارزان‌ترین «هر ۱۰۰۰ دیده شدن» در آن صفحه. برنامه گاهی با این حال A را برمی‌دارد: A گران‌تر است ولی چند برابر بیشتر دیده می‌شود، پس اگر بودجه باشد سود کل بیشتری می‌دهد. روی هر صفحه فقط یکی از A، B یا C خریده می‌شود.",
+      <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>{L("ردیف رنگی = ارزان‌ترین «هر 1000 دیده شدن» در آن صفحه. برنامه گاهی با این حال A را برمی‌دارد: A گران‌تر است ولی چند برابر بیشتر دیده می‌شود، پس اگر بودجه باشد سود کل بیشتری می‌دهد. روی هر صفحه فقط یکی از A، B یا C خریده می‌شود.",
         "Highlighted row = cheapest per 1,000 views on that page. The plan may still pick A: it costs more but is seen several times more, so with enough budget it earns more in total. Only one of A, B or C is bought per page.")}</div>
     </Card>
   );

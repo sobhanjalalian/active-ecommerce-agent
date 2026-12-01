@@ -134,7 +134,7 @@ export default function Dashboard({ notify, tick, openCase, go, user }) {
           </div>
 
           <div className="grid g2">
-            <Card title={L("تحقق هدف به تفکیک اکانت", "Target realisation by account")} sub={L("نوار پر = ۱۰۰٪ هدف تا مقطع", "Full bar = 100% of the target to date")} testid="chart-real">
+            <Card title={L("تحقق هدف به تفکیک اکانت", "Target realisation by account")} sub={L("نوار پر = 100% هدف تا مقطع", "Full bar = 100% of the target to date")} testid="chart-real">
               <PillRows rows={accs.map((a) => ({ label: accName(a.account_id), sub: tv(a.realization_status), value: a.realization, max: 1,
                 color: ACCOUNT_COLOR[a.account_id], text: pct(a.realization, 1) }))} />
             </Card>

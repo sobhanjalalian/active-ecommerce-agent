@@ -7,9 +7,9 @@ const PLATFORMS = ["digikala", "okala", "snappmarket"];
 const pf = (p) => accName(ACC[p] || p);
 const color = (p) => ACCOUNT_COLOR[ACC[p]] || "var(--faint)";
 const PRODUCT = {
-  "PRD-CLEAR-450G": ["مایع دستشویی شفاف ۴۵۰ گرمی", "Clear hand wash 450 g"],
-  "PRD-PEARL-450G": ["مایع دستشویی صدفی ۴۵۰ گرمی", "Pearl hand wash 450 g"],
-  "PRD-CREAM-2000G": ["مایع دستشویی کرمی ۲۰۰۰ گرمی", "Cream hand wash 2000 g"],
+  "PRD-CLEAR-450G": ["مایع دستشویی شفاف 450 گرمی", "Clear hand wash 450 g"],
+  "PRD-PEARL-450G": ["مایع دستشویی صدفی 450 گرمی", "Pearl hand wash 450 g"],
+  "PRD-CREAM-2000G": ["مایع دستشویی کرمی 2000 گرمی", "Cream hand wash 2000 g"],
 };
 const prodName = (id, title) => (PRODUCT[id] ? L(...PRODUCT[id]) : title || id || L("کالای تطبیق‌نشده", "Unmatched product"));
 const COMPLIANCE = {
@@ -20,8 +20,8 @@ const EVENT = {
   STARTED: ["blue", "شروع تخفیف", "Discount started"], DISCOUNT_CHANGED: ["amber", "تغییر تخفیف", "Discount changed"],
   ENDED: ["gray", "پایان تخفیف", "Discount ended"], SUSPICIOUS_PRICE: ["red", "قیمت مشکوک", "Suspicious price"],
 };
-const day = (ts) => (ts ? new Date(ts).toLocaleDateString(getLang() === "fa" ? "fa-IR" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—");
-const stamp = (ts) => (ts ? new Date(ts).toLocaleString(getLang() === "fa" ? "fa-IR" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
+const day = (ts) => (ts ? new Date(ts).toLocaleDateString(getLang() === "fa" ? "fa-IR-u-nu-latn" : "en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—");
+const stamp = (ts) => (ts ? new Date(ts).toLocaleString(getLang() === "fa" ? "fa-IR-u-nu-latn" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—");
 
 export function SampleLoader({ notify, onLoaded, what }) {
   const [busy, setBusy] = useState(false);
@@ -145,7 +145,7 @@ export default function Promotions({ notify }) {
     <>
       {head}
       {simulated && <div className="banner warn" data-testid="promo-simulated"><Icon name="alert" size={16} />
-        <span>{L("این پروموشن‌ها از فایل نمونه‌ی بوت‌کمپ‌اند (شبیه‌سازی)، نه از پلتفرم‌ها. تاریخ‌ها هم تقویم واقعی نیستند: روز ۱ سناریو روی ۱ مهر ۱۴۰۴ گذاشته شده.",
+        <span>{L("این پروموشن‌ها از فایل نمونه‌ی بوت‌کمپ‌اند (شبیه‌سازی)، نه از پلتفرم‌ها. تاریخ‌ها هم تقویم واقعی نیستند: روز 1 سناریو روی 1 مهر 1404 گذاشته شده.",
           "These promotions come from the bootcamp sample workbook (SIMULATED), not from the platforms. Dates are a convention: scenario day 1 is placed on 1 Mehr 1404.")}</span></div>}
 
       <div className="grid g4">

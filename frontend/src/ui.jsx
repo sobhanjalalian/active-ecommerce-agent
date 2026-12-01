@@ -382,12 +382,12 @@ export function Donut({ parts, size = 210, thick = 16, centerLabel, format = (v)
               stroke={s.color} strokeWidth={hov === s.i ? thick + 3 : thick} strokeLinecap={items.length > 1 ? "round" : "butt"}
               strokeDasharray={`${s.dash} ${C}`} strokeDashoffset={s.off}
               onMouseEnter={() => setHov(s.i)} onMouseLeave={() => setHov(null)}>
-              <title>{`${s.label}: ${format(s.value)} (${num(pctOf(s.value))}٪)`}</title>
+              <title>{`${s.label}: ${format(s.value)} (${num(pctOf(s.value))}%)`}</title>
             </circle>
           ))}
         </g>
         <text x={cx} y={cx + 4} textAnchor="middle" className="c-v" style={{ fontSize: cv.length > 7 ? Math.max(15, Math.floor((2 * r - thick - 10) / (cv.length * 0.62))) : null }}>{cv}</text>
-        <text x={cx} y={cx + 24} textAnchor="middle" className="c-l">{h ? `${h.label} · ${num(pctOf(h.value))}${L("٪", "%")}` : centerLabel}</text>
+        <text x={cx} y={cx + 24} textAnchor="middle" className="c-l">{h ? `${h.label} · ${num(pctOf(h.value))}${L("%", "%")}` : centerLabel}</text>
       </svg>
       <div className="donut-legend">
         {parts.map((p, i) => {
@@ -395,7 +395,7 @@ export function Donut({ parts, size = 210, thick = 16, centerLabel, format = (v)
           return (
             <div key={i} className={"lg" + (k >= 0 && hov === k ? " on" : "")} onMouseEnter={() => k >= 0 && setHov(k)} onMouseLeave={() => setHov(null)}>
               <i style={{ background: p.color }} /><span className="t" title={p.label}>{p.label}</span>
-              <span className="v">{format(p.value)}</span><span className="p">{num(pctOf(p.value))}{L("٪", "%")}</span>
+              <span className="v">{format(p.value)}</span><span className="p">{num(pctOf(p.value))}{L("%", "%")}</span>
             </div>
           );
         })}

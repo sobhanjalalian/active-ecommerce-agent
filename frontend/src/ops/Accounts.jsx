@@ -24,7 +24,7 @@ export default function Accounts({ notify }) {
     <>
       <div className="page-h">
         <div><h1>{L("نمای یکپارچه اکانت‌ها", "Unified account view")}</h1>
-          <p className="desc">{L(`مقطع: ${hourLabel(d.as_of_hour)}. تحقق با منحنی هدف روزانه وزنی (روزهای کمپین وزن ۱٫۴) حساب می‌شود، نه خطی. خط تیره روی هر نوار، زمانِ سپری‌شده از ماه است.`,
+          <p className="desc">{L(`مقطع: ${hourLabel(d.as_of_hour)}. تحقق با منحنی هدف روزانه وزنی (روزهای کمپین وزن 1.4) حساب می‌شود، نه خطی. خط تیره روی هر نوار، زمانِ سپری‌شده از ماه است.`,
           `Cut-off: ${hourLabel(d.as_of_hour)}. Realisation uses the weighted daily target curve (campaign days weigh 1.4), not a straight line. The dark tick on each bar is the share of the month elapsed.`)}</p></div>
         <div className="acts">
           <select className="sel" value={account} onChange={(e) => setAccount(e.target.value)} data-testid="filter-account">

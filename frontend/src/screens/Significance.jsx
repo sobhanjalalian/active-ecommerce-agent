@@ -6,14 +6,14 @@ export default function Significance({ data }) {
     <>
       <div className="page-h">
         <div><h1>{L("آیا انتقال واقعاً از آموزش مستقل بهتر است؟", "Is transfer really better than training alone?")}</h1>
-          <p className="desc">{L("برای هر ۹ جفت (اکانت هدف، پنجره زمانی) اختلاف WAPE هر روش با روش مستقل حساب شده است. عدد منفی یعنی خطای کمتر. بازه اطمینان ۹۵٪ با بوت‌استرپ است؛ اگر کل بازه زیر صفر باشد، برتری معنی‌دار است.",
+          <p className="desc">{L("برای هر 9 جفت (اکانت هدف، پنجره زمانی) اختلاف WAPE هر روش با روش مستقل حساب شده است. عدد منفی یعنی خطای کمتر. بازه اطمینان 95% با بوت‌استرپ است؛ اگر کل بازه زیر صفر باشد، برتری معنی‌دار است.",
             "For each of the 9 (target account, time window) pairs, the WAPE difference to the independent method is computed. Negative means lower error. The 95% interval is bootstrapped; if it lies entirely below zero, the improvement is significant.")}</p></div>
       </div>
       <Card pad={false}>
         <div className="tbl-wrap"><table className="tbl">
           <thead><tr>
             <th>{L("داده هدف", "Target data")}</th><th>{L("روش", "Method")}</th><th className="n">{L("اختلاف با مستقل", "Diff. vs independent")}</th>
-            <th className="n">{L("بازه اطمینان ۹۵٪", "95% CI")}</th><th className="n">{L("تعداد برد", "Wins")}</th><th>{L("نتیجه", "Verdict")}</th>
+            <th className="n">{L("بازه اطمینان 95%", "95% CI")}</th><th className="n">{L("تعداد برد", "Wins")}</th><th>{L("نتیجه", "Verdict")}</th>
           </tr></thead>
           <tbody>
             {data.k_values.flatMap((k) => data.methods.filter((m) => m !== "Independent").map((m) => {
