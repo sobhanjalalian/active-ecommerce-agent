@@ -68,6 +68,7 @@ V2 در کنار نسخه اول و زیر مسیر `/api/v2` اضافه شده 
   - `python -m app.connectors.market_check okala --category textile-detergent --brand اکتیو`
   - `python -m app.connectors.market_check snappmarket --q "مایع لباسشویی" --brand اکتیو`
   - `python -m app.connectors.market_check snappmarket --suggest "مایع لباسشویی"`
+- **ثبت دوره‌ای و مقایسه:** بررسی‌های ثابت در `market_checks/checks.json` تعریف شده‌اند. `python -m app.connectors.market_snapshot run` همه را دوباره اجرا می‌کند و در `market_checks/<تاریخ>/` ذخیره می‌کند؛ `compare 2026-12-01 <تاریخ>` تغییرها را نشان می‌دهد. اولین ثبت و یافته‌ها: `market_checks/2026-12-01/README.md`.
 - **روشن کردن:** `OKALA_PUBLIC_COLLECTION_ENABLED=true` با `OKALA_PUBLIC_BASE_URL=https://apigateway.okala.com`، و `SNAPPMARKET_PUBLIC_COLLECTION_ENABLED=true` با `SNAPPMARKET_PUBLIC_BASE_URL=https://svc.snapp.market`
 - **بدون ورود:** کوکی، توکن یا شناسه‌ی اپ فرستاده نمی‌شود. اگر سایتی جواب 401 یا 403 بدهد، کار متوقف می‌شود.
 - **محدودیت:** قیمت تبلیغات، بازدید صفحه، نرخ کلیک و حجم جست‌وجو در این داده‌ها نیست؛ آن‌ها فقط از پنل تبلیغات پلتفرم‌ها می‌آیند.

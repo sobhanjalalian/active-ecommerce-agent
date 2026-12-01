@@ -1,6 +1,14 @@
 # V2 Changelog and Capability Status
 
 ## 2.0.0-alpha.5 — 2026-12-01
+### Added
+* `python -m app.connectors.market_snapshot {run,show,compare,import-dumps}`: the fixed set of public checks in
+  `market_checks/checks.json` is run again on any day and saved as `market_checks/<date>/` (summary.json +
+  gzipped raw answers); `compare` shows changes in positions, brand share, prices and discounts.
+  First snapshot: `market_checks/2026-12-01/` with the findings in README.md. Not used by the graded demo.
+* Brand matching by product name skips titles that also name a competitor ("اکتیو امو" is an Emo product)
+  and lists them separately.
+
 ### Fixed
 * An offer the site serves twice (inside one page, or again on a later page because text-search order shifts
   between requests) is now kept once, at the position where it was first shown (`FetchResult.duplicates_dropped`).
