@@ -206,7 +206,7 @@ def _http_post(url: str, headers: dict, body: dict, timeout: float) -> dict:
                 time.sleep(3 * 2 ** attempt)
                 continue
             raise LLMError(f"سرویس مدل خطای {e.code} داد. {detail}",
-                           retriable=e.code in (429, 500, 502, 503, 504, 529)) from None
+                           retriable=e.code in (404, 429, 500, 502, 503, 504, 529)) from None
         except (urllib.error.URLError, TimeoutError, OSError) as e:
             if attempt < tries - 1:
                 time.sleep(2 * (attempt + 1))
