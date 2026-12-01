@@ -236,8 +236,10 @@ def _openai_request(s: Settings, system, messages, tools, max_tokens):
         if m["role"] == "assistant":
             x = {"role": "assistant", "content": m.get("content") or None}
             if m.get("tool_calls"):
-                x["tool_calls"] = [{"id": c["id"], "type": "function",
-                                    "function": {"name": c["name"], "arguments": json.dumps(c["args"], ensure_ascii=False)}}
+                # the provider's own tool-call object is sent back unchanged when we have it (Gemini 3 needs the
+                # thought signature it carries); otherwise it is rebuilt from the neutral format
+                x["tool_calls"] = [c.get("raw") or {"id": c["id"], "type": "function",
+                                                    "function": {"name": c["name"], "arguments": json.dumps(c["args"], ensure_ascii=False)}}
                                    for c in m["tool_calls"]]
             out.append(x)
         elif m["role"] == "tool":
@@ -262,7 +264,8 @@ def _openai_parse(raw: dict) -> Reply:
             args = json.loads(c["function"].get("arguments") or "{}")
         except json.JSONDecodeError:
             args = {"_unparsed": c["function"].get("arguments")}
-        r.tool_calls.append({"id": c.get("id") or c["function"]["name"], "name": c["function"]["name"], "args": args})
+        r.tool_calls.append({"id": c.get("id") or c["function"]["name"], "name": c["function"]["name"], "args": args,
+                             "raw": c})
     u = raw.get("usage") or {}
     r.input_tokens, r.output_tokens = int(u.get("prompt_tokens", 0)), int(u.get("completion_tokens", 0))
     return r

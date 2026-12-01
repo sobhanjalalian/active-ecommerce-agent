@@ -165,6 +165,12 @@ def test_openai_format_round_trip():
         "usage": {"prompt_tokens": 5, "completion_tokens": 2}})
     assert r.tool_calls[0]["args"]["decision"] == "بررسی تکمیلی" and r.input_tokens == 5
     assert s.enabled                                       # a local server needs no key
+    # extra fields of a tool call (Gemini's thought signature) go back unchanged
+    raw = {"id": "g1", "type": "function", "function": {"name": "read_product", "arguments": "{}"},
+           "extra_content": {"google": {"thought_signature": "sig"}}}
+    rr = llm._openai_parse({"choices": [{"message": {"content": "", "tool_calls": [raw]}}]})
+    _, _, b2 = llm._openai_request(s, "sys", [{"role": "assistant", "content": "", "tool_calls": rr.tool_calls}], [], 10)
+    assert b2["messages"][1]["tool_calls"][0]["extra_content"]["google"]["thought_signature"] == "sig"
 
 
 def test_ask_answers_with_tools_and_flags_unsourced_numbers(wb):
