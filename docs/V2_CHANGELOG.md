@@ -16,7 +16,7 @@
 * Saved answers (`results/llm_cache/`): `LLM_MODE=live` reuses an identical request's answer, `replay` runs a demo
   with no network. `scripts/llm_check.py` is a live check with the user's key.
 * `LLM_FALLBACK_MODELS` (other models of the same service), retries with backoff; a 404/503/timeout moves to the next
-  model, a key error does not. Cloud API only: a local model was tried and dropped.
+  model, a key error does not. Cloud API only.
 * Tests use a scripted fake model (`tests/test_llm_agent.py`); `tests/conftest.py` forces `LLM_PROVIDER=off`.
 
 ## 2.0.0-alpha.7 — 2026-12-01
