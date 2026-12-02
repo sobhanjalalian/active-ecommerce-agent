@@ -13,3 +13,11 @@ softener, body / hair / baby shampoo, tissue) on Okala, Snapp Market and Digikal
 Prices are in toman. Collected from a normal browser tab with `scripts/market_runner.js` (the PC-side script
 `python -m app.connectors.daily_collect run` gives the same shape). Repeat every day to build the history.
 Snapp Market has no brand field, so its brand comes from the product name: read its rows as approximate.
+
+## Correction on 2 Dec 2026 (after the first save)
+
+Active makes no tissue paper (not in the official catalogue, confirmed by the owner). One Okala listing and one Snapp
+Market listing that only carry the word «اکتیو» in a tissue title were counted as Active. They were moved to
+«سایر/نامشخص» in the saved files (counts, discount and stock counts and the product list); medians and the shop count
+of the "all" row were left as saved (one offer in about 290 and 116). From the next collection the rule
+`NOT_ACTIVE_KINDS` (Python and `scripts/market_lib.js`) does this itself.

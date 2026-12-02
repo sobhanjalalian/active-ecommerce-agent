@@ -17,13 +17,13 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from app.intelligence.brand_market import FIELDS, GROUP, KFIELDS, KIND_FA, OTHER, OWN, PFIELDS, kind_of
+from app.intelligence.brand_market import FIELDS, KFIELDS, KIND_FA, OTHER, OWN, PFIELDS, kind_of
 
 ROOT = Path(__file__).resolve().parents[2]
 SNAP_DIR = ROOT / "market_checks"
 PLATFORM_FA = {"okala": "اکالا", "snappmarket": "اسنپ‌مارکت", "digikala": "دیجی‌کالا"}
 ORDER = ["okala", "snappmarket", "digikala"]
-from app.intelligence.brand_market import GROUP, KINDS  # noqa: E402
+from app.intelligence.brand_market import KINDS  # noqa: E402
 
 KIND_ORDER = ["all", *KINDS]
 CORE = ("liquid", "powder")        # kinds that get a sentence about Active's rank even when nothing is wrong
@@ -72,7 +72,7 @@ def league(block: dict) -> dict:
         if own and own["unit_med"] and v["unit_med"] and own["unit_n"] >= MIN_UNITS and v["unit_n"] >= MIN_UNITS:
             idx = round(100 * v["unit_med"] / own["unit_med"])
         rows.append({
-            "brand": name, "own": name == OWN, "group": name in GROUP, "offers": v["n"], "products": v["products"], "stores": v["stores"],
+            "brand": name, "own": name == OWN, "offers": v["n"], "products": v["products"], "stores": v["stores"],
             "share": _pct(v["n"], total), "disc_share": _pct(v["disc"], v["n"]), "disc_pct": v["disc_pct"],
             "unit": v["unit_med"], "unit_n": v["unit_n"], "price_index": idx,
             "price_doubt": idx is not None and not PLAUSIBLE[0] <= idx <= PLAUSIBLE[1],
@@ -141,14 +141,13 @@ def overview(lg: dict[str, dict]) -> list[dict]:
             rows = sorted(L["rows"], key=lambda r: r["place"])
             own = next((r for r in rows if r["own"]), None)
             lead = next((r for r in rows if r["brand"] != OTHER), None)
-            rivals = [r for r in rows if not r["own"] and not r["group"] and r["brand"] != OTHER and r["offers"] >= 5
+            rivals = [r for r in rows if not r["own"] and r["brand"] != OTHER and r["offers"] >= 5
                       and r["price_index"] and not r["price_doubt"]]
             main = max(rivals, key=lambda r: r["offers"], default=None)
             per[p] = {"offers": L["offers"], "brands_total": L["brands_total"],
                       "place": own["place"] if own else None, "share": own["share"] if own else None,
                       "own_offers": own["offers"] if own else 0,
                       "leader": lead["brand"] if lead else None, "leader_share": lead["share"] if lead else None,
-                      "leader_group": bool(lead and lead["group"]),
                       "rival": main["brand"] if main else None, "rival_index": main["price_index"] if main else None}
         if per and any(v["own_offers"] for v in per.values()):
             out.append({"kind": kind, "label": KIND_FA[kind], "platforms": per})
@@ -213,7 +212,7 @@ def insights(docs: dict[str, dict], lg: dict[str, dict], kw: list[dict]) -> list
                 out.append({"tone": "info", "platform": p, "kind": kind,
                             "text": f"{name}، {KIND_FA[kind]}: اکتیو {_fa(own['share'], 1)}% از پیشنهادها را دارد و بین برندها "
                                     f"رتبه‌ی {own['place']} است."})
-            real = [r for r in L["rows"] if not r["own"] and not r["group"] and r["brand"] != OTHER and r["offers"] >= 5]
+            real = [r for r in L["rows"] if not r["own"] and r["brand"] != OTHER and r["offers"] >= 5]
             rivals = [r for r in real if r["price_index"] and not r["price_doubt"]]
             if own["unit_n"] >= MIN_UNITS and rivals:
                 top = max(rivals, key=lambda r: r["offers"])
@@ -306,6 +305,6 @@ def report(day: str, base: Path | None = None) -> dict:
                                    for x in docs[p]["scopes"]["category"].get("sources") or []]}
                       for p in ORDER if p in docs],
         "kinds": [{"key": k, "label": "همه" if k == "all" else KIND_FA[k]} for k in KIND_ORDER],
-        "league": lg, "overview": overview(lg), "group": list(GROUP), "catalog": coverage(lg, catalog(base)), "keywords": kw, "products": products(docs), "insights": insights(docs, lg, kw),
+        "league": lg, "overview": overview(lg), "catalog": coverage(lg, catalog(base)), "keywords": kw, "products": products(docs), "insights": insights(docs, lg, kw),
         "changes": changes(docs, load_day(prev_day, base)) if prev_day else [],
     }

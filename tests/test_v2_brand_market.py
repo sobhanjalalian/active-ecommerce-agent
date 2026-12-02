@@ -165,6 +165,7 @@ const sets = {
 };
 const out = {};
 for (const [k, o] of Object.entries(sets)) out[k] = { agg: MK.aggregateAll(o), act: MK.productsOf(o, MK.OWN), top: MK.topOf(o, 10), kinds: o.map(x => x.kind), brands: o.map(x => x.brand) };
+out.tissue = [MK.offer("اکتیو", "دستمال کاغذی رولی سه لایه اکتیو (8 عدد)", 100000, null, "?", 1, null).brand, MK.offer("اکتیو", "مایع لباسشویی اکتیو", 100000, null, "?", 1, null).brand];
 out.titles = ["مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر", "مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی", "قرص ماشین لباسشویی", "پاد ماشین لباسشویی", "پودر ۵۰۰ گرمی", "مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم", "قرص ماشین ظرفشویی فینیش", "شامپو بدن کرمی اکتیو", "شامپو مو اکتیو", "شامپو بچه اکتیو", "شامپو فرش و موکت", "نرم کننده مو اکتیو", "مایع دستشویی اکتیو صدفی", "فوم دستشویی آبی", "دستمال کاغذی رولی", "مایع جرم گیر اکتیو", "مایع سفید کننده اکتیو", "اسپری چند منظوره سطوح", "شیشه پاک کن اکتیو", "نرم کننده مناسب موهای خشک و وز 300ml اکتیو", "نرم‌کننده مخصوص موهای معمولی ۴۰۰ گرمی اکتیو", "مایع تیره‌شوی ۱۵۰۰ گرمی اکتیو", "شیشه‌شوی ضدبخار ۵۰۰ میلی لیتری اکتیو"].map(t => [MK.parseSize(t), MK.kindOf(t)]);
 console.log(JSON.stringify(out));
 """
@@ -178,6 +179,7 @@ console.log(JSON.stringify(out));
         assert [r for r in bm.products_of(o)] == sorted(got[k]["act"], key=lambda r: (-r["n"], r["title"])), k
         assert sorted(bm.top_of(o), key=lambda r: r[0]) == got[k]["top"], k
         assert [x["kind"] for x in o] == got[k]["kinds"] and [x["brand"] for x in o] == got[k]["brands"], k
+    assert got["tissue"] == [bm.offer("اکتیو", "دستمال کاغذی رولی سه لایه اکتیو (8 عدد)", 100000, None, "?", 1)["brand"], bm.OWN]
     for t, (size, kind) in zip(["مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر", "مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی",
                                 "قرص ماشین لباسشویی", "پاد ماشین لباسشویی", "پودر ۵۰۰ گرمی"] + EXTRA_TITLES, got["titles"]):
         s = bm.parse_size(t)
@@ -227,7 +229,7 @@ def test_report_changes_need_two_days_and_missing_day_is_an_error():
 def test_overview_covers_every_active_category_on_every_platform_it_was_seen():
     rep = _report()
     ov = {o["kind"]: o for o in rep["overview"]}
-    assert set(ov) <= set(br.KINDS) and {"liquid", "powder", "dish", "hand_wash", "toilet", "surface", "body_shampoo", "tissue"} <= set(ov)
+    assert set(ov) <= set(br.KINDS) and {"liquid", "powder", "dish", "hand_wash", "toilet", "surface", "body_shampoo"} <= set(ov) and "tissue" not in ov
     for o in ov.values():
         assert o["label"] and o["platforms"]
         for p, x in o["platforms"].items():
@@ -278,19 +280,37 @@ def test_saved_active_catalogue_is_the_official_list_with_company_facts():
     assert cat["company"]["group"]["verified_on_active_site"] is False       # a claim from other sources, said so
 
 
-def test_group_brands_are_marked_and_never_the_main_rival():
+def test_every_brand_is_a_plain_rival_even_those_of_the_same_parent_group():
     rep = _report()
-    from app.intelligence.brand_market import GROUP
-    assert set(rep["group"]) == set(GROUP) == {"سافتلن", "هوم پلاس", "گلرنگ"}
-    for p, lgs in rep["league"].items():
+    assert "group" not in rep
+    seen = set()
+    for lgs in rep["league"].values():
         for lg in lgs.values():
             for r in lg["rows"]:
-                assert r["group"] == (r["brand"] in GROUP)
+                assert "group" not in r
+                seen.add(r["brand"])
+    assert {"سافتلن", "گلرنگ"} <= seen                          # compared like any other brand
     for o in rep["overview"]:
         for x in o["platforms"].values():
-            assert x["rival"] not in GROUP
-    assert not any(any(g in i["text"].split("(پرتعدادترین رقیب)")[0] for g in GROUP)
-                   for i in rep["insights"] if "(پرتعدادترین رقیب)" in i["text"])
+            assert "leader_group" not in x
+    # a Golrang-group brand can be the main rival when it is the biggest one with a readable price
+    rows = [dict(own=False, brand="گلرنگ", offers=50, price_index=110, price_doubt=False, place=2, share=20),
+            dict(own=True, brand="اکتیو", offers=40, price_index=100, price_doubt=False, place=3, share=16)]
+    lg = {"okala": {"liquid": {"offers": 100, "brands_total": 9, "rows": rows}}}
+    assert br.overview(lg)[0]["platforms"]["okala"]["rival"] == "گلرنگ"
+
+
+def test_tissue_called_active_is_not_counted_as_active():
+    from app.intelligence.brand_market import NOT_ACTIVE_KINDS
+    assert NOT_ACTIVE_KINDS == ("tissue",)
+    o = bm.offer("اکتیو", "دستمال کاغذی رولی سه لایه اکتیو (8 عدد)", 100000, None, "?", 1)
+    assert o["kind"] == "tissue" and o["brand"] == bm.OTHER
+    assert bm.offer("اکتیو", "مایع لباسشویی اکتیو", 100000, None, "?", 1)["brand"] == bm.OWN
+    rep = _report()
+    for p, lgs in rep["league"].items():
+        t = next((r for r in lgs["tissue"]["rows"] if r["own"]), None)
+        assert t is None, p
+        assert not any("دستمال" in x["title"] for x in rep["products"][p])
 
 
 def test_coverage_compares_official_products_with_what_each_site_shows():
@@ -301,7 +321,7 @@ def test_coverage_compares_official_products_with_what_each_site_shows():
     assert sum(r["official"] for r in cov["rows"]) == 88
     assert rows["liquid"]["official"] == 11 and rows["hair_shampoo"]["official"] == 13
     assert rows["other"]["official"] == 6                        # hair conditioner x4, sanitiser gel, soap: no league yet
-    assert rows["tissue"]["not_official"] is True and rows["tissue"]["official"] == 0   # Active makes no tissue
+    assert "tissue" not in rows                                  # Active makes no tissue and none is counted as Active's
     for r in cov["rows"]:
         for v in r["platforms"].values():
             assert v["seen"] >= 0 and v["offers"] >= v["seen"]

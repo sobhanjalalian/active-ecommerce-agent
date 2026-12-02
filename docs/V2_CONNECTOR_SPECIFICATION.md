@@ -126,5 +126,4 @@ Off by default, outside the graded demo; never used by other pages.
 `market_checks/active_site/<date>.json` (88 products on 2 Dec 2026, company facts carried forward). The brand report
 uses it in two ways: (1) the card «اکتیو از زبان سایت خودش» compares the official products per category with how many
 distinct Active products each shop shows, and flags an "Active" category that is not in the official list (tissue);
-(2) brands of the same group (`brand_market.GROUP`: گلرنگ، سافتلن، هوم پلاس, a claim from Wikipedia and Financial Tribune,
-not from active.ir) are marked "same group" and are never chosen as the main rival. See `docs/ACTIVE_PROFILE.md`.
+(2) every brand, including those of Active's parent group (Golrang, Softlan, Home Plus), is compared like any other rival; (3) a listing named «اکتیو» in a kind Active does not make (tissue paper, `brand_market.NOT_ACTIVE_KINDS`) is counted as unknown brand, not as Active. See `docs/ACTIVE_PROFILE.md`.
