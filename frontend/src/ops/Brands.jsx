@@ -94,7 +94,7 @@ export default function Brands({ notify }) {
                 if (x.place == null) return <td key={p}><span className="muted">{L("اکتیو دیده نشد", "Active not seen")}</span><div className="sub">{L(`برند اول: ${brandName(x.leader)} · ${num(x.leader_share, 1)}%`, `leader: ${brandName(x.leader)} · ${num(x.leader_share, 1)}%`)}</div></td>;
                 return <td key={p}>
                   <b>{L(`رتبه‌ی ${num(x.place)} از ${num(x.brands_total)}`, `#${num(x.place)} of ${num(x.brands_total)}`)}</b> <span className="muted">· {num(x.share, 1)}%</span>
-                  <div className="sub">{x.place === 1 ? L("اکتیو اول است", "Active leads") : L(`اول: ${brandName(x.leader)} · ${num(x.leader_share, 1)}%`, `leader: ${brandName(x.leader)} · ${num(x.leader_share, 1)}%`)}</div>
+                  <div className="sub">{x.place === 1 ? L("اکتیو اول است", "Active leads") : L(`اول: ${brandName(x.leader)}${x.leader_group ? " (هم‌گروه)" : ""} · ${num(x.leader_share, 1)}%`, `leader: ${brandName(x.leader)}${x.leader_group ? " (same group)" : ""} · ${num(x.leader_share, 1)}%`)}</div>
                   {x.rival && x.rival_index != null && <div className="sub">{L(`${brandName(x.rival)}: `, `${brandName(x.rival)}: `)}<span className={x.rival_index > 100 ? "pos" : "neg"}><bdi dir="ltr">{x.rival_index >= 100 ? "+" : "−"}{num(Math.abs(x.rival_index - 100))}%</bdi></span>{L(" قیمت", " price")}</div>}
                 </td>; })}
             </tr>))}</tbody></table></div>
@@ -103,6 +103,33 @@ export default function Brands({ notify }) {
           <div>{L("اگر در یک دسته فقط چند برند دیده شده، رتبه فقط بین همان‌ها حساب می‌شود.", "When a category shows only a few brands, rank is among those only.")}</div>
         </div>
       </Card>
+
+      {rep.catalog && <Card pad={false} testid="brands-catalog" title={L("اکتیو از زبان سایت خودش", "Active in its own words (active.ir)")}
+        sub={L(`کاتالوگ رسمی ${fmtDate(rep.catalog.day)}: ${num(rep.catalog.products)} محصول. جدول زیر نشان می‌دهد هر دسته‌ی اکتیو در هر فروشگاه آنلاین با چند محصول دیده شد.`,
+          `Official catalogue ${fmtDate(rep.catalog.day)}: ${num(rep.catalog.products)} products. The table shows how many Active products each shop shows per category.`)}>
+        <div className="tbl-wrap"><table className="tbl"><tbody>
+          {[[L("تولیدکننده", "Producer"), rep.catalog.company.producer], [L("کارخانه", "Factory"), `${rep.catalog.company.factory}؛ ${rep.catalog.company.second_factory || ""}`],
+            [L("برندها", "Brands"), (rep.catalog.company.brands || []).join(L("، ", ", "))],
+            [L("خط‌های محصول", "Product lines"), Object.entries(rep.catalog.company.lines || {}).map(([k, v]) => `${k}: ${v}`).join(" — ")],
+            [L("پخش", "Distribution"), rep.catalog.company.distributor],
+            [L("فروش در", "Sold at"), (rep.catalog.company.sold_at || []).join(L("، ", ", "))],
+            [L("گروه مادر", "Parent group"), `${rep.catalog.company.group?.claim || ""} (${L("از منابع بیرونی؛ در سایت اکتیو نوشته نشده", "from outside sources; not on active.ir")})`],
+          ].map(([k, v]) => <tr key={k}><td style={{ width: 140 }}><b>{k}</b></td><td>{v}</td></tr>)}
+        </tbody></table></div>
+        <div className="tbl-wrap"><table className="tbl">
+          <thead><tr><th>{L("دسته", "Category")}</th><th className="n">{L("محصول رسمی", "Official")}</th>{platforms.map((p) => <th key={p} className="n">{pl(p)}</th>)}</tr></thead>
+          <tbody>{rep.catalog.rows.map((r) => (
+            <tr key={r.kind}><td><b>{L(...KIND[r.kind])}</b>{r.not_official && <div className="sub neg">{L("در کاتالوگ رسمی نیست؛ این «اکتیو» را بررسی کنید", "Not in the official catalogue; check this “Active”")}</div>}
+              {r.kind === "other" && <div className="sub">{L("نرم‌کننده مو، ضدعفونی‌کننده و صابون: هنوز بخش مقایسه ندارند", "Hair conditioner, sanitiser and soap: no comparison league yet")}</div>}</td>
+              <td className="n">{num(r.official)}</td>
+              {platforms.map((p) => { const v = r.platforms[p];
+                if (!v) return <td key={p} className="n muted">—</td>;
+                return <td key={p} className="n">{v.seen ? num(v.seen) : <span className="neg">{L("دیده نشد", "not seen")}</span>}</td>; })}</tr>))}</tbody></table></div>
+        <div className="notes">
+          <div>{L("عدد هر خانه: چند محصول متفاوت اکتیو در آن سایت دیده شد. اندازه و بسته‌ی متفاوت جدا شمرده می‌شود، پس عدد می‌تواند از «محصول رسمی» بیشتر باشد.", "Each cell: distinct Active products seen on that site. Sizes and packs count separately, so it can exceed the official number.")}</div>
+          <div>{L("«دیده نشد» یعنی در صفحه‌های خوانده‌شده نبود؛ لزوماً یعنی ناموجود نیست.", "“not seen” means absent from the pages read; not necessarily out of stock.")}</div>
+        </div>
+      </Card>}
 
       <Card title={L("خلاصه برای مدیر", "Summary for the manager")} sub={L("جمله‌ها از روی عددهای همین روز و با قاعده‌های ثابت ساخته می‌شوند. اول موردهایی که نیاز به توجه دارند.", "Sentences are built from the day's numbers by fixed rules. Items that need attention come first.")} testid="brands-insights">
         <RunList items={ins.map((i) => ({ tone: TONE[i.tone], title: i.text, right: <Chip tone="gray">{pl(i.platform)}</Chip> }))} />
@@ -127,7 +154,7 @@ export default function Brands({ notify }) {
           </tr></thead>
           <tbody>{lg.rows.map((r) => (
             <tr key={r.brand} className={r.own ? "own" : ""}>
-              <td><b>{brandName(r.brand)}</b>{r.own && <> <Chip tone="brand">{L("ما", "us")}</Chip></>}<div className="sub">{L(`${num(r.products)} محصول`, `${num(r.products)} products`)}</div></td>
+              <td><b>{brandName(r.brand)}</b>{r.own && <> <Chip tone="brand">{L("ما", "us")}</Chip></>}{r.group && <> <Chip tone="gray">{L("هم‌گروه", "same group")}</Chip></>}<div className="sub">{L(`${num(r.products)} محصول`, `${num(r.products)} products`)}</div></td>
               <td className="n">{num(r.offers)}</td>
               <td style={{ minWidth: 110 }}><Mini value={r.share} max={Math.max(...lg.rows.map((x) => x.share), 1)} /> <span className="muted">{num(r.share, 1)}%</span></td>
               {curPlat === "okala" && <td className="n">{num(r.stores)}</td>}

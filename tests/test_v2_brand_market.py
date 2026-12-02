@@ -77,7 +77,10 @@ def test_unit_price_is_per_kilo_or_litre():
     ("مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم", "dish"), ("قرص ماشین ظرفشویی فینیش", "dish"),
     ("شامپو بدن کرمی اکتیو مدل Aloe Vera", "body_shampoo"), ("شامپو مو اکتیو مدل مغذی", "hair_shampoo"),
     ("شامپو بچه آبی اکتیو 250 گرمی", "baby_shampoo"), ("شامپو فرش و موکت", "surface"),
-    ("نرم کننده مو اکتیو", "other"), ("مایع دستشویی اکتیو مدل صدفی", "hand_wash"), ("فوم دستشویی آبی اکتیو", "hand_wash"),
+    ("نرم کننده مو اکتیو", "other"), ("نرم کننده مناسب موهای خشک و وز 300ml اکتیو", "other"),
+    ("نرم‌کننده مخصوص موهای معمولی ۴۰۰ گرمی اکتیو", "other"), ("مایع نرم کننده حوله و لباس 2500 میلی لیتری سری Soft & Fresh", "softener"),
+    ("مایع تیره‌شوی ۱۵۰۰ گرمی اکتیو", "liquid"), ("شیشه‌شوی ضدبخار ۵۰۰ میلی لیتری اکتیو", "surface"),
+    ("مایع دستشویی اکتیو مدل صدفی", "hand_wash"), ("فوم دستشویی آبی اکتیو", "hand_wash"),
     ("دستمال کاغذی رولی سه لایه", "tissue"), ("مایع جرم گیر اکتیو", "toilet"), ("مایع سفید کننده اکتیو 1 لیتر", "toilet"),
     ("اسپری چند منظوره سطوح اکتیو", "surface"), ("شیشه پاک کن اکتیو", "surface"),
 ])
@@ -145,7 +148,7 @@ def test_compact_keeps_the_own_brand_even_when_it_is_small():
 
 # ---------------------------------------------------------------- the console version gives the same numbers
 NODE = shutil.which("node")
-EXTRA_TITLES = ["مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم", "قرص ماشین ظرفشویی فینیش", "شامپو بدن کرمی اکتیو", "شامپو مو اکتیو", "شامپو بچه اکتیو", "شامپو فرش و موکت", "نرم کننده مو اکتیو", "مایع دستشویی اکتیو صدفی", "فوم دستشویی آبی", "دستمال کاغذی رولی", "مایع جرم گیر اکتیو", "مایع سفید کننده اکتیو", "اسپری چند منظوره سطوح", "شیشه پاک کن اکتیو"]
+EXTRA_TITLES = ["مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم", "قرص ماشین ظرفشویی فینیش", "شامپو بدن کرمی اکتیو", "شامپو مو اکتیو", "شامپو بچه اکتیو", "شامپو فرش و موکت", "نرم کننده مو اکتیو", "مایع دستشویی اکتیو صدفی", "فوم دستشویی آبی", "دستمال کاغذی رولی", "مایع جرم گیر اکتیو", "مایع سفید کننده اکتیو", "اسپری چند منظوره سطوح", "شیشه پاک کن اکتیو", "نرم کننده مناسب موهای خشک و وز 300ml اکتیو", "نرم‌کننده مخصوص موهای معمولی ۴۰۰ گرمی اکتیو", "مایع تیره‌شوی ۱۵۰۰ گرمی اکتیو", "شیشه‌شوی ضدبخار ۵۰۰ میلی لیتری اکتیو"]
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -162,7 +165,7 @@ const sets = {
 };
 const out = {};
 for (const [k, o] of Object.entries(sets)) out[k] = { agg: MK.aggregateAll(o), act: MK.productsOf(o, MK.OWN), top: MK.topOf(o, 10), kinds: o.map(x => x.kind), brands: o.map(x => x.brand) };
-out.titles = ["مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر", "مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی", "قرص ماشین لباسشویی", "پاد ماشین لباسشویی", "پودر ۵۰۰ گرمی", "مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم", "قرص ماشین ظرفشویی فینیش", "شامپو بدن کرمی اکتیو", "شامپو مو اکتیو", "شامپو بچه اکتیو", "شامپو فرش و موکت", "نرم کننده مو اکتیو", "مایع دستشویی اکتیو صدفی", "فوم دستشویی آبی", "دستمال کاغذی رولی", "مایع جرم گیر اکتیو", "مایع سفید کننده اکتیو", "اسپری چند منظوره سطوح", "شیشه پاک کن اکتیو"].map(t => [MK.parseSize(t), MK.kindOf(t)]);
+out.titles = ["مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر", "مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی", "قرص ماشین لباسشویی", "پاد ماشین لباسشویی", "پودر ۵۰۰ گرمی", "مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم", "قرص ماشین ظرفشویی فینیش", "شامپو بدن کرمی اکتیو", "شامپو مو اکتیو", "شامپو بچه اکتیو", "شامپو فرش و موکت", "نرم کننده مو اکتیو", "مایع دستشویی اکتیو صدفی", "فوم دستشویی آبی", "دستمال کاغذی رولی", "مایع جرم گیر اکتیو", "مایع سفید کننده اکتیو", "اسپری چند منظوره سطوح", "شیشه پاک کن اکتیو", "نرم کننده مناسب موهای خشک و وز 300ml اکتیو", "نرم‌کننده مخصوص موهای معمولی ۴۰۰ گرمی اکتیو", "مایع تیره‌شوی ۱۵۰۰ گرمی اکتیو", "شیشه‌شوی ضدبخار ۵۰۰ میلی لیتری اکتیو"].map(t => [MK.parseSize(t), MK.kindOf(t)]);
 console.log(JSON.stringify(out));
 """
     res = subprocess.run([NODE, "-e", js, str(ROOT / "scripts" / "market_lib.js"), str(FIX)], capture_output=True, text=True, check=True)
@@ -253,3 +256,71 @@ def test_every_platform_lists_its_sources_and_each_kind_has_a_league():
     assert [k["key"] for k in rep["kinds"]][0] == "all"
     for k in rep["kinds"][1:]:
         assert k["label"]
+
+
+# ---------------------------------------------------------------- Active's own site (active.ir) against the market
+from app.connectors import active_site  # noqa: E402
+
+
+def _catalog():
+    cat = br.catalog(BASE)
+    if not cat:
+        pytest.skip("no saved copy of active.ir")
+    return cat
+
+
+def test_saved_active_catalogue_is_the_official_list_with_company_facts():
+    cat = _catalog()
+    assert len(cat["products"]) == 88 and len({p[0] for p in cat["products"]}) == 88
+    assert all(p[1].strip() and "&#" not in p[1] for p in cat["products"])
+    assert dict(cat["categories"])["مایع لباسشویی"] == 14 and sum(n for _c, n in cat["categories"]) >= 88
+    assert cat["company"]["producer"] == "شرکت پدیده شیمی قرن" and "دستمال کاغذی" in cat["company"]["not_sold_categories"]
+    assert cat["company"]["group"]["verified_on_active_site"] is False       # a claim from other sources, said so
+
+
+def test_group_brands_are_marked_and_never_the_main_rival():
+    rep = _report()
+    from app.intelligence.brand_market import GROUP
+    assert set(rep["group"]) == set(GROUP) == {"سافتلن", "هوم پلاس", "گلرنگ"}
+    for p, lgs in rep["league"].items():
+        for lg in lgs.values():
+            for r in lg["rows"]:
+                assert r["group"] == (r["brand"] in GROUP)
+    for o in rep["overview"]:
+        for x in o["platforms"].values():
+            assert x["rival"] not in GROUP
+    assert not any(any(g in i["text"].split("(پرتعدادترین رقیب)")[0] for g in GROUP)
+                   for i in rep["insights"] if "(پرتعدادترین رقیب)" in i["text"])
+
+
+def test_coverage_compares_official_products_with_what_each_site_shows():
+    rep = _report()
+    cov = rep["catalog"]
+    assert cov and cov["products"] == 88
+    rows = {r["kind"]: r for r in cov["rows"]}
+    assert sum(r["official"] for r in cov["rows"]) == 88
+    assert rows["liquid"]["official"] == 11 and rows["hair_shampoo"]["official"] == 13
+    assert rows["other"]["official"] == 6                        # hair conditioner x4, sanitiser gel, soap: no league yet
+    assert rows["tissue"]["not_official"] is True and rows["tissue"]["official"] == 0   # Active makes no tissue
+    for r in cov["rows"]:
+        for v in r["platforms"].values():
+            assert v["seen"] >= 0 and v["offers"] >= v["seen"]
+
+
+def test_active_site_collector_parses_the_store_api_and_carries_company_facts():
+    page = [{"id": 2, "name": "شامپو &#038; نرم‌کننده اكتيو", "categories": [{"name": "بهداشت مو"}, {"name": "شامپو موی سر"}]},
+            {"id": 1, "name": "مايع ظرفشويی اکتیو", "categories": [{"name": "مایع ظرفشویی"}]}]
+
+    class Fake:
+        urls: list = []
+
+        def get(self, url):
+            Fake.urls.append(url)
+            return type("R", (), {"text": json.dumps(page)})()
+
+    doc = active_site.collect(Fake(), {"company": {"producer": "x"}, "menu_categories": ["m"]})
+    assert [p[0] for p in doc["products"]] == [1, 2]
+    assert doc["products"][0][1] == "مایع ظرفشویی اکتیو" and doc["products"][1][1] == "شامپو & نرم‌کننده اکتیو"
+    assert doc["products"][1][2] == "شامپو موی سر"              # the parent group «بهداشت ...» is dropped
+    assert doc["company"] == {"producer": "x"} and doc["menu_categories"] == ["m"] and len(Fake.urls) == 1
+    assert Fake.urls[0].startswith("https://www.active.ir/wp-json/wc/store/v1/products")

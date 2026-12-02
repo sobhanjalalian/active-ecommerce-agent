@@ -107,14 +107,14 @@
     }
     if (/دستمال/.test(t)) return "tissue";
     if (/دست ?شویی|صابون مایع|فوم دست/.test(t)) return "hand_wash";
-    if (/نرم ?کننده (?:مو|موی)(?: |$)/.test(t)) return "other";
+    if (/نرم ?کننده/.test(t) && /(?:^| )(?:مو|موی|موها|موهای)(?: |$)/.test(t)) return "other";
     if (/نرم ?کننده|(?:خوشبو ?کننده|گرانول خوشبو).*(?:لباس|حوله|پارچه|رخت)/.test(t)) return "softener";
     if (/لکه ?بر/.test(t)) return "stain";
     if (/کپسول|قرص|(?:^| )پاد(?: |$)|ژل کپسول/.test(t)) return "pods";
     if (/پودر/.test(t)) return "powder";
-    if (/مایع/.test(t) && /لباس ?شویی|ماشینی/.test(t)) return /کودک|نوزاد|بیبی|baby/i.test(t) ? "liquid_baby" : "liquid";
+    if (/مایع/.test(t) && /لباس ?شویی|ماشینی|(?:تیره|رنگین|مشکی|مشکین) ?شوی/.test(t)) return /کودک|نوزاد|بیبی|baby/i.test(t) ? "liquid_baby" : "liquid";
     if (/جرم ?گیر|سفید ?کننده|لوله ?باز ?کن|توالت|سرویس بهداشتی|وایتکس|ژاول|رسوب/.test(t)) return "toilet";
-    if (/اسپری|شیشه ?پاک|پاک ?کننده|چند ?منظوره|سطوح|تمیز ?کننده|چربی ?بر|فرش/.test(t)) return "surface";
+    if (/اسپری|شیشه ?پاک|شیشه ?شوی|پاک ?کننده|چند ?منظوره|سطوح|تمیز ?کننده|چربی ?بر|فرش/.test(t)) return "surface";
     return "other";
   }
 

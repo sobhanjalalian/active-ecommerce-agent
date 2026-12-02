@@ -53,6 +53,9 @@ BRANDS: list[tuple[str, list[str]]] = [
     ("کوپاکلین", ["کوپاکلین"]), ("بی تا", ["بی تا"]), ("دنیم", ["دنیم"]), ("مانا", ["مانا"]), ("مالوچسکا", ["مالوچسکا"]),
     ("لروکس", ["لروکس"]), ("لطیفه", ["لطیفه"]), ("رخشا", ["رخشا"]), ("سانلایت", ["سانلایت"]),
 ]
+# Brands of the same group as Active (Golrang Industrial Group), per Wikipedia and Financial Tribune; NOT stated on active.ir.
+# They are shown as "same group" and are never picked as Active's main rival. Edit here if the group list changes.
+GROUP = ("سافتلن", "هوم پلاس", "گلرنگ")
 MISC = {"متفرقه", "سایر", "نامشخص", "بدون برند", "other", ""}
 KINDS = ["liquid", "liquid_baby", "powder", "softener", "pods", "dish", "hand_wash", "surface", "toilet",
          "body_shampoo", "hair_shampoo", "baby_shampoo", "tissue"]
@@ -144,7 +147,7 @@ def kind_of(title) -> str:
         return "tissue"
     if re.search(r"دست ?شویی|صابون مایع|فوم دست", t):
         return "hand_wash"
-    if re.search(r"نرم ?کننده (?:مو|موی)(?: |$)", t):
+    if re.search(r"نرم ?کننده", t) and re.search(r"(?:^| )(?:مو|موی|موها|موهای)(?: |$)", t):
         return "other"
     if re.search(r"نرم ?کننده|(?:خوشبو ?کننده|گرانول خوشبو).*(?:لباس|حوله|پارچه|رخت)", t):
         return "softener"
@@ -154,11 +157,11 @@ def kind_of(title) -> str:
         return "pods"
     if "پودر" in t:
         return "powder"
-    if "مایع" in t and re.search(r"لباس ?شویی|ماشینی", t):
+    if "مایع" in t and re.search(r"لباس ?شویی|ماشینی|(?:تیره|رنگین|مشکی|مشکین) ?شوی", t):
         return "liquid_baby" if re.search(r"کودک|نوزاد|بیبی|baby", t, re.I) else "liquid"
     if re.search(r"جرم ?گیر|سفید ?کننده|لوله ?باز ?کن|توالت|سرویس بهداشتی|وایتکس|ژاول|رسوب", t):
         return "toilet"
-    if re.search(r"اسپری|شیشه ?پاک|پاک ?کننده|چند ?منظوره|سطوح|تمیز ?کننده|چربی ?بر|فرش", t):
+    if re.search(r"اسپری|شیشه ?پاک|شیشه ?شوی|پاک ?کننده|چند ?منظوره|سطوح|تمیز ?کننده|چربی ?بر|فرش", t):
         return "surface"
     return "other"
 

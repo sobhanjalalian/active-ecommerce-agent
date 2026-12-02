@@ -119,3 +119,12 @@ refused on a machine, open the site in a normal browser tab and run `window.__MK
 the bundle in the console; the result is saved with the same file shape. Collection is anonymous and polite:
 robots.txt, at least 5 s between requests, no login, no cookies, no proxy rotation, and it stops on a refusal.
 Off by default, outside the graded demo; never used by other pages.
+
+### Active's own site (active.ir)
+`python -m app.connectors.active_site run` reads the official product list that active.ir advertises in its page head
+(WooCommerce Store API `/wp-json/wc/store/v1/products`, public, no prices) through PoliteHttpClient and saves
+`market_checks/active_site/<date>.json` (88 products on 2 Dec 2026, company facts carried forward). The brand report
+uses it in two ways: (1) the card «اکتیو از زبان سایت خودش» compares the official products per category with how many
+distinct Active products each shop shows, and flags an "Active" category that is not in the official list (tissue);
+(2) brands of the same group (`brand_market.GROUP`: گلرنگ، سافتلن، هوم پلاس, a claim from Wikipedia and Financial Tribune,
+not from active.ir) are marked "same group" and are never chosen as the main rival. See `docs/ACTIVE_PROFILE.md`.
