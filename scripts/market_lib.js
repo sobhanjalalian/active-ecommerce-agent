@@ -86,7 +86,7 @@
     else if (/^(لیتر)/.test(u)) amt = v;
     else amt = v / 1000;                       // grams
     if (!(amt > 0) || amt > 50) return null;
-    const p = t.match(/بسته\s*(\d+)\s*عددی/) || t.match(/(\d+)\s*(?:عددی|تایی)/);
+    const p = t.match(/بسته\s*(\d+)\s*ع+د+ی/) || t.match(/(\d+)\s*(?:ع+د+ی|تایی)/);
     const pack = p ? Math.max(1, Math.min(parseInt(p[1], 10), 24)) : 1;
     return { amt: amt, pack: pack };
   }
@@ -102,12 +102,13 @@
     if (/شامپو/.test(t)) {
       if (/فرش|موکت|مبل|خودرو|ماشین/.test(t)) return "surface";
       if (/کودک|نوزاد|بچه|بیبی|baby/i.test(t)) return "baby_shampoo";
-      return /شامپو بدن|ژل دوش|حمام|body/i.test(t) ? "body_shampoo" : "hair_shampoo";
+      return /شامپو بدن|شامپو صورت|صورت و بدن|ژل دوش|حمام|body/i.test(t) ? "body_shampoo" : "hair_shampoo";
     }
     if (/دستمال/.test(t)) return "tissue";
     if (/دست ?شویی|صابون مایع|فوم دست/.test(t)) return "hand_wash";
+    if (/ضد ?عفونی ?کننده دست|ژل ضد ?عفونی/.test(t)) return "other";          // hand sanitiser: no league yet
     if (/نرم ?کننده/.test(t) && /(?:^| )(?:مو|موی|موها|موهای)(?: |$)/.test(t)) return "other";
-    if (/نرم ?کننده|(?:خوشبو ?کننده|گرانول خوشبو).*(?:لباس|حوله|پارچه|رخت)/.test(t)) return "softener";
+    if (/نرم ?کننده|(?:خوشبو ?کننده|گرانول خوشبو).*(?:لباس|حوله|پارچه|رخت)/.test(t) && !/حاوی نرم ?کننده/.test(t)) return "softener";   // «مایع لباسشویی حاوی نرم‌کننده» stays a laundry liquid
     if (/لکه ?بر/.test(t)) return "stain";
     if (/کپسول|قرص|(?:^| )پاد(?: |$)|ژل کپسول/.test(t)) return "pods";
     if (/پودر/.test(t)) return "powder";

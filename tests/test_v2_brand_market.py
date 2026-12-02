@@ -313,8 +313,8 @@ def test_coverage_compares_official_products_with_what_each_site_shows():
     assert cov and cov["products"] == 88
     rows = {r["kind"]: r for r in cov["rows"]}
     assert sum(r["official"] for r in cov["rows"]) == 88
-    assert rows["liquid"]["official"] == 11 and rows["hair_shampoo"]["official"] == 13
-    assert rows["other"]["official"] == 6                        # hair conditioner x4, sanitiser gel, soap: no league yet
+    assert rows["liquid"]["official"] == 12 and rows["hair_shampoo"]["official"] == 12 and rows["body_shampoo"]["official"] == 9
+    assert rows["other"]["official"] == 8                        # hair conditioner x4, sanitiser gel and sprays x3, soap: no league yet
     assert rows["tissue"]["not_official"] is True and rows["tissue"]["official"] == 0   # not in the site's list, but sold: only marked
     for r in cov["rows"]:
         for v in r["platforms"].values():

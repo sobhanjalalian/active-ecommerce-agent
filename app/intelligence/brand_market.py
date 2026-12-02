@@ -98,8 +98,8 @@ def brand_of(field, title) -> str:
 
 
 _SIZE = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*(کیلوگرمی|کیلوگرم|کیلویی|کیلو|گرمی|گرم|لیتری|لیتر|میلی ?لیتری|میلی ?لیتر|ml|cc|kg|g)(?![a-zا-ی])")
-_PACK1 = re.compile(r"بسته\s*([0-9]+)\s*عددی")
-_PACK2 = re.compile(r"([0-9]+)\s*(?:عددی|تایی)")
+_PACK1 = re.compile(r"بسته\s*([0-9]+)\s*ع+د+ی")        # «ععدی» is a typing slip seen on Digikala
+_PACK2 = re.compile(r"([0-9]+)\s*(?:ع+د+ی|تایی)")
 
 
 def parse_size(title) -> tuple[float, int] | None:
@@ -139,15 +139,17 @@ def kind_of(title) -> str:
             return "surface"
         if re.search(r"کودک|نوزاد|بچه|بیبی|baby", t, re.I):
             return "baby_shampoo"
-        return "body_shampoo" if re.search(r"شامپو بدن|ژل دوش|حمام|body", t, re.I) else "hair_shampoo"
+        return "body_shampoo" if re.search(r"شامپو بدن|شامپو صورت|صورت و بدن|ژل دوش|حمام|body", t, re.I) else "hair_shampoo"
     if "دستمال" in t:
         return "tissue"
     if re.search(r"دست ?شویی|صابون مایع|فوم دست", t):
         return "hand_wash"
+    if re.search(r"ضد ?عفونی ?کننده دست|ژل ضد ?عفونی", t):
+        return "other"                               # hand sanitiser: no league yet
     if re.search(r"نرم ?کننده", t) and re.search(r"(?:^| )(?:مو|موی|موها|موهای)(?: |$)", t):
         return "other"
-    if re.search(r"نرم ?کننده|(?:خوشبو ?کننده|گرانول خوشبو).*(?:لباس|حوله|پارچه|رخت)", t):
-        return "softener"
+    if re.search(r"نرم ?کننده|(?:خوشبو ?کننده|گرانول خوشبو).*(?:لباس|حوله|پارچه|رخت)", t) and not re.search(r"حاوی نرم ?کننده", t):
+        return "softener"                            # «مایع لباسشویی حاوی نرم‌کننده» is still a laundry liquid
     if re.search(r"لکه ?بر", t):
         return "stain"
     if re.search(r"کپسول|قرص|(?:^| )پاد(?: |$)|ژل کپسول", t):

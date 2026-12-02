@@ -1,0 +1,1636 @@
+{
+"version": 1,
+"day": "2026-12-02",
+"note": "Hand-checked answers for the rules in app/intelligence/brand_market.py. «kinds»: product kind per title (first part: titles on active.ir with the kind of the site's own category; second part: Active titles seen on Okala, Snapp Market and Digikala on 2 Dec 2026, checked by reading). «size» is [amount in kg or litre, pack count] or null. Items with «amb» are not scored. «brands»: [site brand field, title, brand]. «brand_gaps»: the real brand is not in our list yet, so the answer is the brand name; they measure how much the list misses. The active.ir list may be out of date and is only a hint for kinds.",
+"kinds": [
+{
+"t": "شامپو موهای معمولی ۴۰۰ گرمی اکتیو",
+"kind": "hair_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو موهای چرب و نازک ۴۰۰ گرمی اکتیو",
+"kind": "hair_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو موهای رنگ‌‌شده و آسیب‌دیده ۴۰۰ گرمی اکتیو",
+"kind": "hair_shampoo",
+"src": "active.ir"
+},
+{
+"t": "سفیدکننده ۱۰۰۰ گرمی اکتیو",
+"kind": "toilet",
+"src": "active.ir"
+},
+{
+"t": "نرم‌کننده مخصوص موهای رنگ‌شده و آسیب‌دیده 400 گرمی اکتیو",
+"kind": "other",
+"src": "active.ir"
+},
+{
+"t": "نرم‌کننده مخصوص موهای معمولی ۴۰۰ گرمی اکتیو",
+"kind": "other",
+"src": "active.ir"
+},
+{
+"t": "شامپو صورت و بدن کرمی اسکراب ۴۰۰ گرمی اکتیو",
+"kind": "body_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو بدن اسپرت آقایان ۴۰۰ گرمی اکتیو",
+"kind": "body_shampoo",
+"src": "active.ir"
+},
+{
+"t": "سفیدکننده معطر ۱۰۰۰ گرمی اکتیو",
+"kind": "toilet",
+"src": "active.ir"
+},
+{
+"t": "شامپو بدن شفاف ۴۰۰ گرمی اکتیو",
+"kind": "body_shampoo",
+"src": "active.ir"
+},
+{
+"t": "سفیدکننده معطر ۴۰۰۰ گرمی اکتیو",
+"kind": "toilet",
+"src": "active.ir"
+},
+{
+"t": "شامپو بدن کرمی ۴۰۰ گرمی اکتیو",
+"kind": "body_shampoo",
+"src": "active.ir"
+},
+{
+"t": "سفیدکننده غلیظ ۷۵۰ گرمی اکتیو",
+"kind": "toilet",
+"src": "active.ir"
+},
+{
+"t": "مایع دستشویی صدفی ۲۵۰۰ گرمی اکتیو",
+"kind": "hand_wash",
+"src": "active.ir"
+},
+{
+"t": "سفیدکننده ۴۰۰۰ گرمی اکتیو",
+"kind": "toilet",
+"src": "active.ir"
+},
+{
+"t": "مایع دستشویی صدفی ۳۷۵۰ گرمی اکتیو",
+"kind": "hand_wash",
+"src": "active.ir"
+},
+{
+"t": "مایع دستشویی صدفی ۴۵۰ گرمی اکتیو",
+"kind": "hand_wash",
+"src": "active.ir"
+},
+{
+"t": "مایع دستشویی شفاف ۴۵۰ گرمی اکتیو",
+"kind": "hand_wash",
+"src": "active.ir"
+},
+{
+"t": "مایع دستشویی کرمی ۲۰۰۰ گرمی اکتیو",
+"kind": "hand_wash",
+"src": "active.ir"
+},
+{
+"t": "مایع دستشویی کرمی ۳۵۰ گرمی اکتیو",
+"kind": "hand_wash",
+"src": "active.ir"
+},
+{
+"t": "مایع دستشویی فوم ۵۰۰ گرمی اکتیو",
+"kind": "hand_wash",
+"src": "active.ir"
+},
+{
+"t": "ژل ضدعفونی کننده فوری دست ۴۵۰ میلی لیتری اکتیو",
+"kind": "other",
+"src": "active.ir"
+},
+{
+"t": "اسپری ضدعفونی کننده دست و سطوح ۷۵ میلی لیتری",
+"kind": "other",
+"src": "active.ir"
+},
+{
+"t": "اسپری ضدعفونی کننده دست و سطوح 50 میلی لیتری",
+"kind": "other",
+"src": "active.ir"
+},
+{
+"t": "صابون صورت و بدن کرمی ۱۲۵ گرمی اکتیو",
+"kind": "other",
+"src": "active.ir"
+},
+{
+"t": "شامپو موی سر کودک ۲in۱ اکتیو",
+"kind": "baby_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو موی سر کودک ۲۵۰ گرمی اکتیو",
+"kind": "baby_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو بدن کرمی کودک ۲۵۰ گرمی اکتیو",
+"kind": "baby_shampoo",
+"src": "active.ir"
+},
+{
+"t": "مایع لباسشویی کودک سری Nice & Clean اکتیو",
+"kind": "liquid_baby",
+"src": "active.ir"
+},
+{
+"t": "شیشه پاک کن سری Shine & Fresh",
+"kind": "surface",
+"src": "active.ir"
+},
+{
+"t": "مایع تیره‌شوی پلی واش ۱۵۰۰ گرمی اکتیو",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "مایع لباسشویی پلی واش سری Wonder Wash اکتیو 2500 گرمی",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "مایع لباسشویی پلی واش سری Wonder Wash اکتیو 1500 گرمی",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "پودر لباسشویی دستی پلی‌واش ۵۰۰ گرمی اکتیو",
+"kind": "powder",
+"src": "active.ir"
+},
+{
+"t": "مایع نرم کننده حوله و لباس 1000 گرمی سری Soft & Fresh",
+"kind": "softener",
+"src": "active.ir"
+},
+{
+"t": "مایع لباسشویی جنرال ۲۵۰۰ گرمی اکتیو",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "شیشه‌شوی ضدبخار ۵۰۰ میلی لیتری اکتیو",
+"kind": "surface",
+"src": "active.ir"
+},
+{
+"t": "مایع لباسشویی جنرال ۱۵۰۰ گرمی اکتیو",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "مایع لباسشویی جنرال ۱۰۰۰ گرمی اکتیو",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "مایع تیره‌شوی ۲۵۰۰ گرمی اکتیو",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "مایع تیره‌شوی ۱۵۰۰ گرمی اکتیو",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "مایع تیره‌شوی ۱۰۰۰ گرمی اکتیو",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "مایع نرم کننده حوله و لباس 2500 میلی لیتری سری Soft & Fresh",
+"kind": "softener",
+"src": "active.ir"
+},
+{
+"t": "مایع نرم کننده حوله و لباس 1500 میلی لیتری سری Soft & Fresh",
+"kind": "softener",
+"src": "active.ir"
+},
+{
+"t": "پودر ماشین لباسشویی پلی‌واش ۲۰۰۰ گرمی اکتیو",
+"kind": "powder",
+"src": "active.ir"
+},
+{
+"t": "پودر ماشین لباسشویی پلی‌واش ۵۰۰ گرمی اکتیو",
+"kind": "powder",
+"src": "active.ir"
+},
+{
+"t": "مایع ظرفشویی حاوی گلیسیرین ۷۵۰ گرمی اکتیو",
+"kind": "dish",
+"src": "active.ir"
+},
+{
+"t": "مایع ظرفشویی حاوی گلیسیرین ۲۰۰۰ گرمی اکتیو",
+"kind": "dish",
+"src": "active.ir"
+},
+{
+"t": "مایع ظرفشویی حاوی گلیسیرین 3500 گرمی اکتیو",
+"kind": "dish",
+"src": "active.ir"
+},
+{
+"t": "مایع ظرفشویی طلایی ۷۵۰ گرمی اکتیو",
+"kind": "dish",
+"src": "active.ir"
+},
+{
+"t": "پاک‌کننده چندمنظوره ۷۰۰ میلی لیتر اکتیو",
+"kind": "surface",
+"src": "active.ir"
+},
+{
+"t": "پاک‌کننده آشپزخانه ۷۰۰ میلی لیتر اکتیو",
+"kind": "surface",
+"src": "active.ir"
+},
+{
+"t": "اسپری ضدعفونی کننده سطوح ۷۰۰ میلی لیتری اکتیو",
+"kind": "surface",
+"src": "active.ir"
+},
+{
+"t": "پاک‌کننده سطوح حمام و شیرآلات ۷۰۰ میلی لیتر اکتیو",
+"kind": "surface",
+"src": "active.ir"
+},
+{
+"t": "پاک‌کننده چندمنظوره ضدبوی ۷۰۰ میلی لیتر اکتیو",
+"kind": "surface",
+"src": "active.ir"
+},
+{
+"t": "لوله‌ بازکن غلیظ ۶۰۰ گرمی اکتیو",
+"kind": "toilet",
+"src": "active.ir"
+},
+{
+"t": "لوله بازکن ۱۲۵۰ گرمی اکتیو",
+"kind": "toilet",
+"src": "active.ir"
+},
+{
+"t": "جرم‌گیر ۴۰۰۰ گرمی اکتیو",
+"kind": "toilet",
+"src": "active.ir"
+},
+{
+"t": "جرم‌گیر ۱۰۰۰ گرمی اکتیو",
+"kind": "toilet",
+"src": "active.ir"
+},
+{
+"t": "جرم‌گیر سر کج ۷۵۰ گرمی اکتیو",
+"kind": "toilet",
+"src": "active.ir"
+},
+{
+"t": "جرم‌گیر غلیظ ۷۵۰ گرمی اکتیو",
+"kind": "toilet",
+"src": "active.ir"
+},
+{
+"t": "مایع ظرفشویی طلایی 3500 گرمی اکتیو",
+"kind": "dish",
+"src": "active.ir"
+},
+{
+"t": "شامپو بدن فوم اکتیو 250 میلی لیتری",
+"kind": "body_shampoo",
+"src": "active.ir"
+},
+{
+"t": "مایع لباسشویی حاوی نرم کننده 5IN1 اکتیو",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "شامپو روزانه 350ml اکتیو",
+"kind": "hair_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو حجم دهنده 350ml اکتیو",
+"kind": "hair_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو مغذی 350ml اکتیو",
+"kind": "hair_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو محافظ رنگ مو 350ml اکتیو",
+"kind": "hair_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو ترمیم‌کننده 350ml اکتیو",
+"kind": "hair_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو تقویت‌کننده 350ml اکتیو",
+"kind": "hair_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو ضد شوره آقایان 350ml اکتیو",
+"kind": "hair_shampoo",
+"src": "active.ir"
+},
+{
+"t": "نرم کننده مناسب موهای رنگ شده و آسیب دیده 300ml اکتیو",
+"kind": "other",
+"src": "active.ir"
+},
+{
+"t": "نرم کننده مناسب موهای خشک و وز 300ml اکتیو",
+"kind": "other",
+"src": "active.ir"
+},
+{
+"t": "پودر ماشین لباسشویی پلی‌واش 3۰۰۰ گرمی اکتیو",
+"kind": "powder",
+"src": "active.ir"
+},
+{
+"t": "شامپو بدن آبرسان ۴۰۰ گرمی اکتیو",
+"kind": "body_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو بدن مغذی ۴۰۰ گرمی اکتیو",
+"kind": "body_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو بدن آبرسان ۴۰۰ گرمی اکتیو",
+"kind": "body_shampoo",
+"src": "active.ir"
+},
+{
+"t": "شامپو بدن میسلارواتر ۴۰۰ گرمی اکتیو",
+"kind": "body_shampoo",
+"src": "active.ir"
+},
+{
+"t": "مایع لباسشویی رنگین شوی اکتیو 1500 گرمی",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "شامپو موی سر کودک ۲in۱ اکتیو",
+"kind": "baby_shampoo",
+"src": "active.ir"
+},
+{
+"t": "پاد لباسشویی اکتیو",
+"kind": null,
+"src": "active.ir",
+"amb": "the site lists «پاد» under laundry liquid; the shops sell pods as capsules"
+},
+{
+"t": "اسپری لکه‌بر لباس 500 گرمی اکتیو",
+"kind": "stain",
+"src": "active.ir",
+"note": "the site files it under laundry liquid; it is a stain-remover spray, so «stain»"
+},
+{
+"t": "پاک کننده چند منظوره یونیورسال 700 میلی لیتری اکتیو",
+"kind": "surface",
+"src": "active.ir"
+},
+{
+"t": "مایع دستشویی صدفی سری فروتی 450 گرمی اکتیو",
+"kind": "hand_wash",
+"src": "active.ir"
+},
+{
+"t": "شامپو 5IN1 آقایان 400 گرمی اکتیو",
+"kind": null,
+"src": "active.ir",
+"amb": "5IN1 men's shampoo is listed under both hair and body shampoo"
+},
+{
+"t": "شامپو 6IN1 آقایان 400 گرمی اکتیو",
+"kind": null,
+"src": "active.ir",
+"amb": "6IN1 men's shampoo is listed under both hair and body shampoo"
+},
+{
+"t": "مایع لباسشویی رنگین شوی اکتیو 2500 گرمی",
+"kind": "liquid",
+"src": "active.ir"
+},
+{
+"t": "مایع دستشویی صدفی سری یامی ۴۵۰ گرمی اکتیو",
+"kind": "hand_wash",
+"src": "active.ir"
+},
+{
+"t": "شامپو بدن کرمی اکتیو مدل Aloe Vera حجم 400 میلی لیتر",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "مایع لباسشویی اکتیو مدل purple حجم 1.5 کیلوگرمی",
+"kind": "liquid",
+"src": "okala",
+"size": [
+1.5,
+1
+]
+},
+{
+"t": "شامپو بدن مردانه مشکی اکتیو مدل Sport حجم 400 میلی لیتر",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو بدن کرمی اکتیو مدل Peach And Almond وزن 400 گرم",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "نرم کننده مو اکتیو مدل Pear and Neroli وزن 400 گرم",
+"kind": "other",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو بدن کرمی اکتیو مدل Vanilla And Honey حجم 400 میلی لیتری",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم",
+"kind": "dish",
+"src": "okala",
+"size": [
+0.75,
+1
+]
+},
+{
+"t": "مایع لباسشویی اکتیو سبز 2.5 کیلوگرمی",
+"kind": "liquid",
+"src": "okala",
+"size": [
+2.5,
+1
+]
+},
+{
+"t": "مایع لباسشویی اکتیو سرخابی 2500 گرمی",
+"kind": "liquid",
+"src": "okala",
+"size": [
+2.5,
+1
+]
+},
+{
+"t": "اسپری چند منظوره سطوح اکتیو مدل بنفش حجم 700 میلی لیتر",
+"kind": "surface",
+"src": "okala",
+"size": [
+0.7,
+1
+]
+},
+{
+"t": "شامپو بدن اکتیو سری Mineral مدل Green مقدار 400 گرم",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو بدن کرمی اکتیو مدل Peach And Almond وزن 400 گرم بسته 2 عددی",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+2
+]
+},
+{
+"t": "مایع ظرفشویی اکتیو مدل Red Fruit and flower حجم 750 میلی لیتر",
+"kind": "dish",
+"src": "okala",
+"size": [
+0.75,
+1
+]
+},
+{
+"t": "مایع لباسشویی اکتیو سبز 1.5 لیتری",
+"kind": "liquid",
+"src": "okala",
+"size": [
+1.5,
+1
+]
+},
+{
+"t": "پاک کننده شیرآلات و حمام اکتیو مدل سفید حجم 700 میلی لیتر",
+"kind": "surface",
+"src": "okala",
+"size": [
+0.7,
+1
+]
+},
+{
+"t": "پودر ماشین لباسشویی اکتیو مدل Polywash وزن 500 گرم",
+"kind": "powder",
+"src": "okala",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "شامپو بدن اکتیو سری Mineral مدل Red مقدار 400 گرم",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو بدن اکتیو مدل مدل All Day Freshness حجم 400 گرمی بسته 2 عددی",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+2
+]
+},
+{
+"t": "شامپو مو اکتیو مدل مغذی Coconut Oil حجم 350 میلی لیتر",
+"kind": "hair_shampoo",
+"src": "okala",
+"size": [
+0.35,
+1
+]
+},
+{
+"t": "شامپو بدن اکتیو سری Mineral مدل Red حجم 400 میلی لیتری بسته 2 عددی",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+2
+]
+},
+{
+"t": "شامپو مو اکتیو مدل مرطوب کننده Silk Protein حجم 350 میلی لیتر",
+"kind": "hair_shampoo",
+"src": "okala",
+"size": [
+0.35,
+1
+]
+},
+{
+"t": "شیشه پاک کن اکتیو مدل Blue حجم 500 میلی لیتر بسته 2 عددی",
+"kind": "surface",
+"src": "okala",
+"size": [
+0.5,
+2
+]
+},
+{
+"t": "مایع سفید کننده اکتیو مدل معطر زرد حجم 1 لیتر",
+"kind": "toilet",
+"src": "okala",
+"size": [
+1.0,
+1
+]
+},
+{
+"t": "مایع سفید کننده اکتیو مدل معطر زرد حجم 1 لیتر بسته 2 عددی",
+"kind": "toilet",
+"src": "okala",
+"size": [
+1.0,
+2
+]
+},
+{
+"t": "شامپو بدن اکتیو مدل مدل All Day Freshness حجم 400 گرمی",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو مو اکتیو مدل Ginseng and Grapefruit وزن 400 گرم",
+"kind": "hair_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شیشه پاک کن اکتیو مدل Blue حجم 500 میلی لیتر",
+"kind": "surface",
+"src": "okala",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "مایع ظرفشویی اکتیو مدل Red Fruit and flower حجم 750 میلی لیتر بسته 2 عددی",
+"kind": "dish",
+"src": "okala",
+"size": [
+0.75,
+2
+]
+},
+{
+"t": "مایع لباسشویی اکتیو مدل Gold Black Wash حجم 1.5 لیتر",
+"kind": "liquid",
+"src": "okala",
+"size": [
+1.5,
+1
+]
+},
+{
+"t": "پودر لباسشویی دستی اکتیو مدل پلی واش 500 گرمی",
+"kind": "powder",
+"src": "okala",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "شامپو بدن اکتیو مدل Red حجم 400 میلی لیتری",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم بسته 2 عددی",
+"kind": "dish",
+"src": "okala",
+"size": [
+0.75,
+2
+]
+},
+{
+"t": "مایع لباسشویی پلی واش اکتیو مدل Blue حجم 2.5 کیلوگرمی",
+"kind": "liquid",
+"src": "okala",
+"size": [
+2.5,
+1
+]
+},
+{
+"t": "شامپو بدن اسپرت آقایان سورمه ای 400 گرمی اکتیو بسته 2 عددی",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+2
+]
+},
+{
+"t": "شامپو بدن کرمی اکتیو مدل Caramel And Flower وزن 400 گرم",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو بدن مینرال آبی 400 گرمی اکتیو",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو بدن و صورت کرمی اکتیو مدل Milk And Berries وزن 400 گرم",
+"kind": "body_shampoo",
+"src": "okala",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو مو اکتیو مدل حجم دهنده حجم 350 میلی لیتر",
+"kind": "hair_shampoo",
+"src": "okala",
+"size": [
+0.35,
+1
+]
+},
+{
+"t": "قرص لباسشویی پاد اکتیو مدل Malodor Control بسته 15 عددی",
+"kind": "pods",
+"src": "okala",
+"size": null
+},
+{
+"t": "مایع جرم گیر اکتیو مدل Lemon حجم 1 لیتر",
+"kind": "toilet",
+"src": "okala",
+"size": [
+1.0,
+1
+]
+},
+{
+"t": "مایع لباسشویی اکتیو سرخابی 2500 گرمی بسته 2 عددی",
+"kind": "liquid",
+"src": "okala",
+"size": [
+2.5,
+2
+]
+},
+{
+"t": "مایع لباسشویی اکتیو مدل رنگین شوی 1.5 لیتری",
+"kind": "liquid",
+"src": "okala",
+"size": [
+1.5,
+1
+]
+},
+{
+"t": "نرم کننده مو اکتیو مدل Almond Oil حجم 300 میلی لیتر",
+"kind": "other",
+"src": "okala",
+"size": [
+0.3,
+1
+]
+},
+{
+"t": "اسپری چند منظوره سطوح اکتیو مدل بنفش حجم 700 میلی لیتر بسته 2 عددی",
+"kind": "surface",
+"src": "okala",
+"size": [
+0.7,
+2
+]
+},
+{
+"t": "دستمال کاغذی رولی سه لایه اکتیو (8 عدد)",
+"kind": "tissue",
+"src": "okala",
+"size": null
+},
+{
+"t": "شامپو بدن قرمز اکتیو 400 گرمی",
+"kind": "body_shampoo",
+"src": "snappmarket",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "پودر ماشین لباسشویی پلی واش اکتیو 500 گرمی",
+"kind": "powder",
+"src": "snappmarket",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "شامپو بدن Freshness اکتیو 400 گرمی",
+"kind": "body_shampoo",
+"src": "snappmarket",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو بدن Green اکتیو 400 گرمی",
+"kind": "body_shampoo",
+"src": "snappmarket",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شیشه پاک کن آبی اکتیو 500 میلی لیتری",
+"kind": "surface",
+"src": "snappmarket",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "مایع جرم گیر سرویس بهداشتی لیمو اکتیو 1 کیلوگرمی",
+"kind": "toilet",
+"src": "snappmarket",
+"size": [
+1.0,
+1
+]
+},
+{
+"t": "مایع سفید کننده البسه و سطوح زرد اکتیو 1 لیتری",
+"kind": "toilet",
+"src": "snappmarket",
+"size": [
+1.0,
+1
+]
+},
+{
+"t": "مایع ظرفشویی قرمز اکتیو 3.5 کیلوگرمی",
+"kind": "dish",
+"src": "snappmarket",
+"size": [
+3.5,
+1
+]
+},
+{
+"t": "مایع ظرفشویی لیمو سیلور اکتیو 3.5 کیلوگرمی",
+"kind": "dish",
+"src": "snappmarket",
+"size": [
+3.5,
+1
+]
+},
+{
+"t": "اسپری پاک کننده چندمنظوره اکتیو 700 میلی لیتری",
+"kind": "surface",
+"src": "snappmarket",
+"size": [
+0.7,
+1
+]
+},
+{
+"t": "اسپری پاک کننده حمام و شیرآلات اکتیو (700 میلی لیتر)",
+"kind": "surface",
+"src": "snappmarket",
+"size": [
+0.7,
+1
+]
+},
+{
+"t": "اسپری چند منظوره سطوح ضدبو 3in1 اکتیو 700 گرمی",
+"kind": "surface",
+"src": "snappmarket",
+"size": [
+0.7,
+1
+]
+},
+{
+"t": "اسپری چندمنظوره سطوح اکتیو 700 میلی لیتری",
+"kind": "surface",
+"src": "snappmarket",
+"size": [
+0.7,
+1
+]
+},
+{
+"t": "اسپری گاز پاک کن لیمو اکتیو 700 میلی لیتری",
+"kind": "surface",
+"src": "snappmarket",
+"size": [
+0.7,
+1
+]
+},
+{
+"t": "اسپری لکه بر لباس اکتیو 500 گرمی",
+"kind": "stain",
+"src": "snappmarket",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "پاد ماشین لباسشویی Extra Clean اکتیو 15 عددی",
+"kind": "pods",
+"src": "snappmarket",
+"size": null
+},
+{
+"t": "پودر لباسشویی دستی پلی واش اکتیو 500 گرمی",
+"kind": "powder",
+"src": "snappmarket",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "دستمال کاغذی 2 لایه اکتیو 150 برگ",
+"kind": "tissue",
+"src": "snappmarket",
+"size": null
+},
+{
+"t": "شامپو بچه آبی اکتیو 250 گرمی",
+"kind": "baby_shampoo",
+"src": "snappmarket",
+"size": [
+0.25,
+1
+]
+},
+{
+"t": "شامپو بچه زرد اکتیو 250 گرمی",
+"kind": "baby_shampoo",
+"src": "snappmarket",
+"size": [
+0.25,
+1
+]
+},
+{
+"t": "شامپو بچه صورتی اکتیو 250 گرمی",
+"kind": "baby_shampoo",
+"src": "snappmarket",
+"size": [
+0.25,
+1
+]
+},
+{
+"t": "شامپو بدن Aloevera اکتیو 400 گرمی",
+"kind": "body_shampoo",
+"src": "snappmarket",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو بدن Peach & Almond اکتیو 400 گرمی",
+"kind": "body_shampoo",
+"src": "snappmarket",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو بدن کرمی کارامل اکتیو 400 گرمی",
+"kind": "body_shampoo",
+"src": "snappmarket",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو بدن مردانه 3D اکتیو 400 گرمی",
+"kind": "body_shampoo",
+"src": "snappmarket",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شامپو کودک 2*1 نرم کننده باب اسفنجی اکتیو 280 گرمی",
+"kind": "baby_shampoo",
+"src": "snappmarket",
+"size": [
+0.28,
+1
+]
+},
+{
+"t": "شامپو مو چرب Kaolin اکتیو 350 میلی لیتری",
+"kind": "hair_shampoo",
+"src": "snappmarket",
+"size": [
+0.35,
+1
+]
+},
+{
+"t": "شامپو مو معمولی Ginger & Grapefruit اکتیو 400 گرمی",
+"kind": "hair_shampoo",
+"src": "snappmarket",
+"size": [
+0.4,
+1
+]
+},
+{
+"t": "شیشه پاک کن سبز اکتیو 500 میلی لیتری",
+"kind": "surface",
+"src": "snappmarket",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "شیشه پاک کن ضد بخار آبی اکتیو 500 میلی لیتری",
+"kind": "surface",
+"src": "snappmarket",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "شیشه پاک کن ضدبخار بنفش اکتیو 500 میلی لیتری",
+"kind": "surface",
+"src": "snappmarket",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "فوم دستشویی Diamond Pink اکتیو 500 گرمی",
+"kind": "hand_wash",
+"src": "snappmarket",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "فوم دستشویی آبی اکتیو 500 گرمی",
+"kind": "hand_wash",
+"src": "snappmarket",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "فوم دستشویی مشکی اکتیو 500 گرمی",
+"kind": "hand_wash",
+"src": "snappmarket",
+"size": [
+0.5,
+1
+]
+},
+{
+"t": "مایع پاک کننده حمام و شیرآلات اکتیو 700 میلی لیتری",
+"kind": "surface",
+"src": "snappmarket",
+"size": [
+0.7,
+1
+]
+},
+{
+"t": "مایع جرم گیر بنفش اکتیو (750 گرم)",
+"kind": "toilet",
+"src": "snappmarket",
+"size": [
+0.75,
+1
+]
+},
+{
+"t": "مایع جرم گیر سرویس بهداشتی Lemon اکتیو 4 کیلوگرمی",
+"kind": "toilet",
+"src": "snappmarket",
+"size": [
+4.0,
+1
+]
+},
+{
+"t": "مایع جرم گیر سرویس بهداشتی Pine اکتیو 750 گرمی",
+"kind": "toilet",
+"src": "snappmarket",
+"size": [
+0.75,
+1
+]
+},
+{
+"t": "مایع جرم گیر سرویس بهداشتی غلیظ اکتیو 750 گرمی",
+"kind": "toilet",
+"src": "snappmarket",
+"size": [
+0.75,
+1
+]
+},
+{
+"t": "مایع جرم گیر سرویس بهداشتی لوندر اکتیو 750 گرمی",
+"kind": "toilet",
+"src": "snappmarket",
+"size": [
+0.75,
+1
+]
+},
+{
+"t": "مایع دستشویی بنفش اکتیو 450 گرمی",
+"kind": "hand_wash",
+"src": "snappmarket",
+"size": [
+0.45,
+1
+]
+},
+{
+"t": "مایع دستشویی صدفی آبی اکتیو 2.5 کیلوگرمی",
+"kind": "hand_wash",
+"src": "snappmarket",
+"size": [
+2.5,
+1
+]
+},
+{
+"t": "مایع دستشویی صدفی آبی اکتیو 3.75 کیلوگرمی",
+"kind": "hand_wash",
+"src": "snappmarket",
+"size": [
+3.75,
+1
+]
+},
+{
+"t": "مایع دستشویی صدفی آبی اکتیو 450 گرمی",
+"kind": "hand_wash",
+"src": "snappmarket",
+"size": [
+0.45,
+1
+]
+},
+{
+"t": "مایع دستشویی صدفی ارغوانی اکتیو 450 گرمی",
+"kind": "hand_wash",
+"src": "snappmarket",
+"size": [
+0.45,
+1
+]
+},
+{
+"t": "اسپری تمیزکننده سطوح حمام و شیرآلات اکتیو مدل cleen حجم 700 میلی لیتر مجموعه 2 عددی",
+"kind": "surface",
+"src": "digikala",
+"size": [
+0.7,
+2
+]
+},
+{
+"t": "پاک کننده چند منظوره اکتیو کد01 حجم 700 میلی لیتر",
+"kind": "surface",
+"src": "digikala",
+"size": [
+0.7,
+1
+]
+},
+{
+"t": "پاک کننده چند منظوره اکتیو کد01 حجم 700 میلی لیتر مجموعه 2 ععدی",
+"kind": "surface",
+"src": "digikala",
+"size": [
+0.7,
+2
+]
+},
+{
+"t": "پودر لباسشویی دستی اکتیو کد 001 وزن 500 گرم بسته 2 عددی",
+"kind": "powder",
+"src": "digikala",
+"size": [
+0.5,
+2
+]
+},
+{
+"t": "پودر ماشین لباسشویی اکتیو کد 11 وزن 500گرم بسته 2 عددی",
+"kind": "powder",
+"src": "digikala",
+"size": [
+0.5,
+2
+]
+},
+{
+"t": "شامپو بدن بچه اکتیو مدل کرمی حجم 250 میلی لیتر بسته 2 عددی",
+"kind": "baby_shampoo",
+"src": "digikala",
+"size": [
+0.25,
+2
+]
+},
+{
+"t": "فوم دستشویی اکتیو سری دیاموند مدل Pink مقدار 500 گرم مجموعه 2 عددی",
+"kind": "hand_wash",
+"src": "digikala",
+"size": [
+0.5,
+2
+]
+},
+{
+"t": "قرص ماشین لباسشویی اکتیو مدل malodor control با رایحه گل بسته 15 عددی و پودر ماشین لباسشویی اکتیو مدل Poly Wash مقدار 500 گرم",
+"kind": null,
+"src": "digikala",
+"size": null,
+"amb": "a bundle of pods and powder: no single kind or unit price"
+},
+{
+"t": "مایع جرم گیر اکتیو مدل sj حجم 1 لیتر",
+"kind": "toilet",
+"src": "digikala",
+"size": [
+1.0,
+1
+]
+},
+{
+"t": "مایع جرمگیر اکتیو مدل Home حجم 1 لیتر بسته 2 عددی",
+"kind": "toilet",
+"src": "digikala",
+"size": [
+1.0,
+2
+]
+},
+{
+"t": "مایع دستشویی اکتیو مدل Orchid & Cinnamon مقدار 3.75 کیلوگرم",
+"kind": "hand_wash",
+"src": "digikala",
+"size": [
+3.75,
+1
+]
+},
+{
+"t": "مایع دستشویی اکتیو مدل Pomegranate & Flower مقدار 2500 گرم",
+"kind": "hand_wash",
+"src": "digikala",
+"size": [
+2.5,
+1
+]
+},
+{
+"t": "مایع دستشویی اکتیو مدل Pomegranate & Flower وزن 3750 گرم",
+"kind": "hand_wash",
+"src": "digikala",
+"size": [
+3.75,
+1
+]
+},
+{
+"t": "مایع دستشویی اکتیو مدل صدفی با رایحه گل و انگور وزن 2500 گرم",
+"kind": "hand_wash",
+"src": "digikala",
+"size": [
+2.5,
+1
+]
+},
+{
+"t": "مایع دستشویی اکتیو مدل صدفی با رایحه گل و گلابی وزن 3750 گرم",
+"kind": "hand_wash",
+"src": "digikala",
+"size": [
+3.75,
+1
+]
+},
+{
+"t": "مایع دستشویی اکتیو مدل صدفی وزن 3750 گرم",
+"kind": "hand_wash",
+"src": "digikala",
+"size": [
+3.75,
+1
+]
+},
+{
+"t": "مایع دستشویی اکتیو مدل صدفی-Blue وزن 3750 گرم",
+"kind": "hand_wash",
+"src": "digikala",
+"size": [
+3.75,
+1
+]
+},
+{
+"t": "مایع دستشویی کرمی اکتیو مدل G-Deep Care با لایحه گل وزن 2 کیلوگرم",
+"kind": "hand_wash",
+"src": "digikala",
+"size": [
+2.0,
+1
+]
+},
+{
+"t": "مایع سفید کننده اکتیو مدل lim حجم 4 لیتر",
+"kind": "toilet",
+"src": "digikala",
+"size": [
+4.0,
+1
+]
+},
+{
+"t": "مایع ظرفشویی اکتیو با لایحه لیمو مدل MG-3D وزن 3500 گرم",
+"kind": "dish",
+"src": "digikala",
+"size": [
+3.5,
+1
+]
+},
+{
+"t": "مایع لباسشویی اکتیو مدل 010 با وزن 1500 گرم",
+"kind": "liquid",
+"src": "digikala",
+"size": [
+1.5,
+1
+]
+},
+{
+"t": "مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر",
+"kind": "liquid",
+"src": "digikala",
+"size": [
+2.5,
+1
+]
+},
+{
+"t": "مایع لباسشویی اکتیو مدل 025 حجم 2500 میلی لیتر",
+"kind": "liquid",
+"src": "digikala",
+"size": [
+2.5,
+1
+]
+},
+{
+"t": "مایع لباسشویی اکتیو مدل Secret با رایحه گل مناسب برای البسه رنگی وزن 2500 گرم",
+"kind": "liquid",
+"src": "digikala",
+"size": [
+2.5,
+1
+]
+},
+{
+"t": "مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی",
+"kind": "liquid",
+"src": "digikala",
+"size": [
+2.5,
+2
+]
+},
+{
+"t": "مایع لباسشویی رنگین شوی اکتیو مدل پلیواش با لایحه سیب وزن 1500 گرم",
+"kind": "liquid",
+"src": "digikala",
+"size": [
+1.5,
+1
+]
+},
+{
+"t": "مایع لباسشویی ماشینی آبی اکتیو مدل Poly wash با رایحه گل مناسب برای البسه رنگی حجم 1500 میلی لیتر",
+"kind": "liquid",
+"src": "digikala",
+"size": [
+1.5,
+1
+]
+},
+{
+"t": "مایع لباسشویی مشکین شوی اکتیو مدل 02 حجم 1500 میلی لیتر بسته 2 عددی",
+"kind": "liquid",
+"src": "digikala",
+"size": [
+1.5,
+2
+]
+},
+{
+"t": "مایع نرم کننده حوله و لباس اکتیو مدل Gold حجم 2500 میلی لیتر",
+"kind": "softener",
+"src": "digikala",
+"size": [
+2.5,
+1
+]
+},
+{
+"t": "نرم کننده حوله و لباس ماشینی صورتی اکتیو مدل S5 با رایحه گل مناسب برای البسه رنگی حجم 2500 میلی لیتر",
+"kind": "softener",
+"src": "digikala",
+"size": [
+2.5,
+1
+]
+}
+],
+"brands": [
+[
+"",
+"پودر ماشین لباسشویی سافتلن 500 گرمی",
+"سافتلن"
+],
+[
+"",
+"مایع ظرفشویی سان کلین لیمویی 750 گرم",
+"سان کلین"
+],
+[
+"",
+"قرص ماشین ظرفشویی فینیش 60 عددی",
+"فینیش"
+],
+[
+"",
+"مایع لباسشویی پرسیل 2.5 کیلوگرم",
+"پرسیل"
+],
+[
+"",
+"مایع دستشویی صدفی اکتیو 450 گرمی",
+"اکتیو"
+],
+[
+"",
+"مایع لباسشویی اکتیو امو 1 کیلوگرم",
+"امو"
+],
+[
+"",
+"نرم کننده کامفورت 2 لیتر",
+"کامفورت"
+],
+[
+"",
+"مایع ظرفشویی پریل لیمو 1 لیتر",
+"پریل"
+],
+[
+"",
+"پودر ماشین لباسشویی آریل 3 کیلو",
+"آریل"
+],
+[
+"",
+"مایع لباسشویی تاژ رنگین شوی",
+"تاژ"
+],
+[
+"",
+"مایع ظرفشویی گلرنگ 3.5 کیلو",
+"گلرنگ"
+],
+[
+"",
+"نرم کننده لباس هوم پلاس",
+"هوم پلاس"
+],
+[
+"",
+"پودر لباسشویی بینگو",
+"بینگو"
+],
+[
+"",
+"مایع دستشویی صدفی",
+"سایر/نامشخص"
+],
+[
+"",
+"شامپو بدن کرمی 400 گرمی",
+"سایر/نامشخص"
+],
+[
+"اکتیو",
+"مایع لباسشویی اکتیو مدل 020",
+"اکتیو"
+],
+[
+"1 اکتیو",
+"مایع لباسشویی",
+"اکتیو"
+],
+[
+"سان کلین",
+"مایع ظرفشویی",
+"سان کلین"
+],
+[
+"متفرقه",
+"پودر ماشین لباسشویی پرسیل 500 گرمی",
+"پرسیل"
+],
+[
+"متفرقه",
+"مایع نامشخص 1 لیتری",
+"سایر/نامشخص"
+]
+],
+"brand_gaps": [
+[
+"",
+"شامپو پنتن موهای چرب 400 میلی لیتر",
+"پنتن"
+],
+[
+"",
+"شامپو هد اند شولدرز ضد شوره",
+"هد اند شولدرز"
+],
+[
+"",
+"ژل ضدعفونی کننده دست دتول 500 میلی لیتر",
+"دتول"
+]
+]
+}
