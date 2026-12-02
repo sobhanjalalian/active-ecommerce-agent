@@ -9,7 +9,7 @@ Code: `app/ingestion/runner.py`, `app/ingestion/datasets.py`, `app/intelligence/
 | 3 Raw storage | `raw_records.payload` exactly as received, per run | done (object storage for images: **next**, with banners) |
 | 4 Validation | per-dataset rules (below) | done |
 | 5 Normalization | common columns for all platforms; discount derived from prices | done |
-| 6 Product matching | `product_id` carried from import; unmatched = NULL and flagged by the agent | partial |
+| 6 Product matching | `product_id` carried from import; unmatched = NULL and flagged by the agent. Cross-shop matching of titles exists as a pure module (`app/intelligence/product_match.py`, statuses MATCHED/CANDIDATE/AMBIGUOUS/MISMATCH/UNMATCHED, GTIN rule) but is not yet called from the ingestion | partial |
 | 7 Persistence | normalized tables with natural-key uniqueness | done |
 | 8 Snapshot | `product_observations` is append-only and time-stamped (each row is a snapshot) | done for prices |
 | 9 Change detection | promotion events STARTED / DISCOUNT_CHANGED / ENDED / SUSPICIOUS_PRICE | done for promotions |

@@ -9,6 +9,14 @@
   bar soap (`soap`). Before, they were all in «other». The snapshots of 2 Dec 2026 were collected again with the new kinds. Surface disinfectant sprays stay in `surface`.
 * **«Not a detergent» kind** (insecticide, naphthalene, incense, pads, wire, cloths): kept out of brand leagues.
 * **Golden set** (`tests/golden/golden_set.json`) and **data-quality gate** (`app/intelligence/data_quality.py`).
+* **Product matching across shops (`app/intelligence/product_match.py`)**: decides pair by pair whether two titles are the
+  same product, with statuses MATCHED / CANDIDATE / AMBIGUOUS / MISMATCH / UNMATCHED. Barcode (GTIN, check digit verified)
+  decides first; without it only an identical signature (kind, size, pack, variant words) is MATCHED, a close one is a
+  CANDIDATE for a person; a different colour, size or pack is a MISMATCH; grams against millilitres is never MATCHED.
+  Grouping is best-pair-first, so the result does not depend on the order of the input. On the 2 Dec 2026 Active titles
+  (45 Okala, 45 Snapp Market, 27 Digikala): 13 products found on two shops (4 MATCHED by title, 9 CANDIDATE), none on all
+  three, 91 titles seen on one shop only. Not wired into the ingestion yet (`product_id` still comes from the imported
+  file) and the thresholds (0.6) are judgement, not fitted. MATCHED by title is «very likely», not confirmed.
 ### Fixed
 * `compact` dropped the «unknown» row outside the top 14, so the gate read 0% unknown; it now always keeps it.
 
