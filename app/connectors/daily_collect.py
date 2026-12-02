@@ -186,9 +186,16 @@ def show(day: str | None) -> int:
         return 1
     day = day or days[0]
     rep = br.report(day)
-    print(f"brand report {day} (previous: {rep['previous']})\n")
+    print(f"brand report {day} (previous: {rep['previous']})")
+    q = rep["quality"]
+    print(f"data quality: {q['level']} " + " ".join(f"{p['platform']}={p['level']}" for p in q["platforms"]))
+    for p in q["platforms"]:
+        for c in p["checks"]:
+            if c["level"] in ("warn", "bad"):
+                print(f"  [{c['level']}] {p['platform']}: {c['text']}")
+    print()
     for i in rep["insights"]:
-        print(f"[{i['tone']}] {i['text']}")
+        print(f"[{i['tone']}] {i['text']}" + (f"  ({i['caution']})" if i.get("caution") else ""))
     return 0
 
 
