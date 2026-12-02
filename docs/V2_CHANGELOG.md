@@ -5,6 +5,9 @@
 * **Brand list (`brand_lexicon.json`, 161 brands, each with a proof)** learned from the brand fields of Okala/Digikala,
   web checks and titles; `app/intelligence/brand_lexicon.py` proposes candidates from `evidence-<platform>.json`.
   Unknown brands: Snapp Market 35% -> 4.6%, Okala 9.7% -> 2.1%, Digikala 9.4% -> 4.9%.
+* **Three new product kinds with their own league:** hair conditioner (`hair_conditioner`), hand sanitiser (`sanitiser`),
+  bar soap (`soap`). Before, they were all in «other». Snapshots collected before this change still show them in «other»;
+  they appear from the next collection. Surface disinfectant sprays stay in `surface`.
 * **«Not a detergent» kind** (insecticide, naphthalene, incense, pads, wire, cloths): kept out of brand leagues.
 * **Golden set** (`tests/golden/golden_set.json`) and **data-quality gate** (`app/intelligence/data_quality.py`).
 ### Fixed

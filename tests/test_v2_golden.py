@@ -21,7 +21,7 @@ def test_golden_set_is_big_and_covers_every_kind():
     assert len([e for e in DOC["kinds"] if not e.get("amb")]) >= 200
     assert set(kinds) <= {*bm.KINDS, "stain", "other"}
     for k in ("liquid", "powder", "softener", "pods", "dish", "hand_wash", "surface", "toilet",
-              "body_shampoo", "hair_shampoo", "baby_shampoo", "tissue", "liquid_baby"):
+              "body_shampoo", "hair_shampoo", "baby_shampoo", "tissue", "liquid_baby", "hair_conditioner", "sanitiser", "soap"):
         assert kinds.get(k, 0) >= 1, k
     assert {e["src"] for e in DOC["kinds"]} == {"active.ir", "okala", "snappmarket", "digikala"}
     assert all(e.get("amb") for e in DOC["kinds"] if e["kind"] is None)           # nothing is left unlabelled by accident

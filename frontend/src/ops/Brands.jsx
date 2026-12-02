@@ -10,7 +10,7 @@ const KIND = {
   stain: ["لکه‌بر", "Stain remover"], dish: ["شوینده‌ی ظرف", "Dish soap"], hand_wash: ["مایع و فوم دستشویی", "Hand wash"],
   surface: ["پاک‌کننده‌ی سطوح و شیشه", "Surface and glass cleaner"], toilet: ["جرم‌گیر، سفیدکننده و توالت", "Toilet, descaler and bleach"],
   body_shampoo: ["شامپو بدن", "Body wash"], hair_shampoo: ["شامپو مو", "Hair shampoo"], baby_shampoo: ["شامپو کودک", "Baby shampoo"],
-  tissue: ["دستمال کاغذی", "Tissues"], other: ["سایر", "Other"],
+  tissue: ["دستمال کاغذی", "Tissues"], hair_conditioner: ["نرم‌کننده‌ی مو", "Hair conditioner"], sanitiser: ["ضدعفونی‌کننده", "Sanitiser"], soap: ["صابون", "Soap"], other: ["سایر", "Other"],
 };
 const TONE = { warn: "amber", good: "green", info: "blue" };
 const QTONE = { high: "green", medium: "amber", low: "red" };

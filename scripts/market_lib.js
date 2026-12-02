@@ -132,8 +132,9 @@
     }
     if (/دستمال/.test(t)) return "tissue";
     if (/دست ?شویی|صابون مایع|فوم دست/.test(t)) return "hand_wash";
-    if (/ضد ?عفونی ?کننده دست|ژل ضد ?عفونی/.test(t)) return "other";          // hand sanitiser: no league yet
-    if (/نرم ?کننده/.test(t) && /(?:^| )(?:مو|موی|موها|موهای)(?: |$)/.test(t)) return "other";
+    if (/ضد ?عفونی ?کننده (?:فوری )?دست|ژل ضد ?عفونی|(?:اسپری|محلول) ضد ?عفونی ?کننده دست/.test(t)) return "sanitiser";
+    if (/صابون/.test(t)) return "soap";                                       // «صابون مایع» was caught above as hand_wash
+    if (/کاندیشنر|conditioner/i.test(t) || (/نرم ?کننده/.test(t) && /(?:^| )(?:مو|موی|موها|موهای)(?: |$)/.test(t))) return "hair_conditioner";
     if (/نرم ?کننده|(?:خوشبو ?کننده|گرانول خوشبو).*(?:لباس|حوله|پارچه|رخت)/.test(t) && !/حاوی نرم ?کننده/.test(t)) return "softener";   // «مایع لباسشویی حاوی نرم‌کننده» stays a laundry liquid
     if (/لکه ?بر/.test(t)) return "stain";
     if (/کپسول|قرص|(?:^| )پاد(?: |$)|ژل کپسول/.test(t)) return "pods";
@@ -250,7 +251,7 @@
     });
     return { n: offers.length, stores: new Set(offers.map((o) => o.store).filter((s) => s != null)).size, brands: brands };
   }
-  const KINDS = ["liquid", "liquid_baby", "powder", "softener", "pods", "dish", "hand_wash", "surface", "toilet", "body_shampoo", "hair_shampoo", "baby_shampoo", "tissue"];
+  const KINDS = ["liquid", "liquid_baby", "powder", "softener", "pods", "dish", "hand_wash", "surface", "toilet", "body_shampoo", "hair_shampoo", "baby_shampoo", "tissue", "hair_conditioner", "sanitiser", "soap"];
   /** whole list + the same numbers inside each product kind. */
   function aggregateAll(offers) {
     const out = aggregate(offers);

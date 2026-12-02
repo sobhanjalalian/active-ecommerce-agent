@@ -58,12 +58,13 @@ BRANDS: list[tuple[str, list[str]]] = [
 ]
 MISC = {"متفرقه", "سایر", "نامشخص", "بدون برند", "other", ""}
 KINDS = ["liquid", "liquid_baby", "powder", "softener", "pods", "dish", "hand_wash", "surface", "toilet",
-         "body_shampoo", "hair_shampoo", "baby_shampoo", "tissue"]
+         "body_shampoo", "hair_shampoo", "baby_shampoo", "tissue", "hair_conditioner", "sanitiser", "soap"]
 KIND_FA = {"liquid": "مایع لباسشویی", "liquid_baby": "مایع لباسشویی کودک", "powder": "پودر لباسشویی",
            "softener": "نرم‌کننده لباس", "pods": "قرص و کپسول لباسشویی", "stain": "لکه‌بر",
            "dish": "شوینده‌ی ظرف", "hand_wash": "مایع و فوم دستشویی", "surface": "پاک‌کننده‌ی سطوح و شیشه",
            "toilet": "جرم‌گیر، سفیدکننده و توالت", "body_shampoo": "شامپو بدن", "hair_shampoo": "شامپو مو",
-           "baby_shampoo": "شامپو کودک", "tissue": "دستمال کاغذی", "other": "سایر"}
+           "baby_shampoo": "شامپو کودک", "tissue": "دستمال کاغذی", "hair_conditioner": "نرم‌کننده‌ی مو",
+           "sanitiser": "ضدعفونی‌کننده", "soap": "صابون", "other": "سایر"}
 FIELDS = ["n", "products", "stores", "disc", "disc_pct", "sale_med", "unit_med", "unit_n", "in_n", "out_n",
           "rank_best", "rank_med", "top10"]
 PFIELDS = ["title", "n", "stores", "sale_min", "sale_med", "sale_max", "disc", "unit", "in_n", "out_n", "rank_best"]
@@ -195,10 +196,12 @@ def kind_of(title) -> str:
         return "tissue"
     if re.search(r"دست ?شویی|صابون مایع|فوم دست", t):
         return "hand_wash"
-    if re.search(r"ضد ?عفونی ?کننده دست|ژل ضد ?عفونی", t):
-        return "other"                               # hand sanitiser: no league yet
-    if re.search(r"نرم ?کننده", t) and re.search(r"(?:^| )(?:مو|موی|موها|موهای)(?: |$)", t):
-        return "other"
+    if re.search(r"ضد ?عفونی ?کننده (?:فوری )?دست|ژل ضد ?عفونی|(?:اسپری|محلول) ضد ?عفونی ?کننده دست", t):
+        return "sanitiser"
+    if re.search(r"صابون", t):
+        return "soap"                                # «صابون مایع» was caught above as hand_wash
+    if re.search(r"کاندیشنر|conditioner", t, re.I) or (re.search(r"نرم ?کننده", t) and re.search(r"(?:^| )(?:مو|موی|موها|موهای)(?: |$)", t)):
+        return "hair_conditioner"
     if re.search(r"نرم ?کننده|(?:خوشبو ?کننده|گرانول خوشبو).*(?:لباس|حوله|پارچه|رخت)", t) and not re.search(r"حاوی نرم ?کننده", t):
         return "softener"                            # «مایع لباسشویی حاوی نرم‌کننده» is still a laundry liquid
     if re.search(r"لکه ?بر", t):

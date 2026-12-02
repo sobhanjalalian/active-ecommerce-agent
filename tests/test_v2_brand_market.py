@@ -74,11 +74,14 @@ def test_unit_price_is_per_kilo_or_litre():
     ("پودر ماشین لباسشویی اکتیو", "powder"), ("مایع نرم کننده حوله و لباس", "softener"),
     ("پودر لکه بر لباس ونیش", "stain"), ("قرص ماشین لباسشویی", "pods"), ("پاد ماشین لباسشویی", "pods"),
     ("ماسک صورت ورقه ای", "other"),
+    ("ژل ضدعفونی کننده فوری دست ۴۵۰ میلی لیتری اکتیو", "sanitiser"), ("اسپری ضدعفونی کننده دست و سطوح 50 میلی لیتری", "sanitiser"),
+    ("صابون صورت و بدن کرمی ۱۲۵ گرمی اکتیو", "soap"), ("صابون مایع دستشویی اکتیو", "hand_wash"), ("قرص ضدعفونی کننده توالت فرنگی", "pods"),
+    ("شامپو و نرم کننده مو", "hair_shampoo"), ("کاندیشنر مو اکتیو", "hair_conditioner"),
     ("مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم", "dish"), ("قرص ماشین ظرفشویی فینیش", "dish"),
     ("شامپو بدن کرمی اکتیو مدل Aloe Vera", "body_shampoo"), ("شامپو مو اکتیو مدل مغذی", "hair_shampoo"),
     ("شامپو بچه آبی اکتیو 250 گرمی", "baby_shampoo"), ("شامپو فرش و موکت", "surface"),
-    ("نرم کننده مو اکتیو", "other"), ("نرم کننده مناسب موهای خشک و وز 300ml اکتیو", "other"),
-    ("نرم‌کننده مخصوص موهای معمولی ۴۰۰ گرمی اکتیو", "other"), ("مایع نرم کننده حوله و لباس 2500 میلی لیتری سری Soft & Fresh", "softener"),
+    ("نرم کننده مو اکتیو", "hair_conditioner"), ("نرم کننده مناسب موهای خشک و وز 300ml اکتیو", "hair_conditioner"),
+    ("نرم‌کننده مخصوص موهای معمولی ۴۰۰ گرمی اکتیو", "hair_conditioner"), ("مایع نرم کننده حوله و لباس 2500 میلی لیتری سری Soft & Fresh", "softener"),
     ("مایع تیره‌شوی ۱۵۰۰ گرمی اکتیو", "liquid"), ("شیشه‌شوی ضدبخار ۵۰۰ میلی لیتری اکتیو", "surface"),
     ("مایع دستشویی اکتیو مدل صدفی", "hand_wash"), ("فوم دستشویی آبی اکتیو", "hand_wash"),
     ("دستمال کاغذی رولی سه لایه", "tissue"), ("مایع جرم گیر اکتیو", "toilet"), ("مایع سفید کننده اکتیو 1 لیتر", "toilet"),
@@ -323,7 +326,8 @@ def test_coverage_compares_official_products_with_what_each_site_shows():
     rows = {r["kind"]: r for r in cov["rows"]}
     assert sum(r["official"] for r in cov["rows"]) == 88
     assert rows["liquid"]["official"] == 12 and rows["hair_shampoo"]["official"] == 12 and rows["body_shampoo"]["official"] == 9
-    assert rows["other"]["official"] == 8                        # hair conditioner x4, sanitiser gel and sprays x3, soap: no league yet
+    assert rows["hair_conditioner"]["official"] == 4 and rows["sanitiser"]["official"] == 3 and rows["soap"]["official"] == 1
+    assert rows.get("other", {"official": 0})["official"] == 0   # every product on the site has a league now
     assert rows["tissue"]["not_official"] is True and rows["tissue"]["official"] == 0   # not in the site's list, but sold: only marked
     for r in cov["rows"]:
         for v in r["platforms"].values():

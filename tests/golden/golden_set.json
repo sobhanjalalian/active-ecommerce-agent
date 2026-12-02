@@ -25,12 +25,12 @@
 },
 {
 "t": "نرم‌کننده مخصوص موهای رنگ‌شده و آسیب‌دیده 400 گرمی اکتیو",
-"kind": "other",
+"kind": "hair_conditioner",
 "src": "active.ir"
 },
 {
 "t": "نرم‌کننده مخصوص موهای معمولی ۴۰۰ گرمی اکتیو",
-"kind": "other",
+"kind": "hair_conditioner",
 "src": "active.ir"
 },
 {
@@ -110,22 +110,22 @@
 },
 {
 "t": "ژل ضدعفونی کننده فوری دست ۴۵۰ میلی لیتری اکتیو",
-"kind": "other",
+"kind": "sanitiser",
 "src": "active.ir"
 },
 {
 "t": "اسپری ضدعفونی کننده دست و سطوح ۷۵ میلی لیتری",
-"kind": "other",
+"kind": "sanitiser",
 "src": "active.ir"
 },
 {
 "t": "اسپری ضدعفونی کننده دست و سطوح 50 میلی لیتری",
-"kind": "other",
+"kind": "sanitiser",
 "src": "active.ir"
 },
 {
 "t": "صابون صورت و بدن کرمی ۱۲۵ گرمی اکتیو",
-"kind": "other",
+"kind": "soap",
 "src": "active.ir"
 },
 {
@@ -360,12 +360,12 @@
 },
 {
 "t": "نرم کننده مناسب موهای رنگ شده و آسیب دیده 300ml اکتیو",
-"kind": "other",
+"kind": "hair_conditioner",
 "src": "active.ir"
 },
 {
 "t": "نرم کننده مناسب موهای خشک و وز 300ml اکتیو",
-"kind": "other",
+"kind": "hair_conditioner",
 "src": "active.ir"
 },
 {
@@ -485,7 +485,7 @@
 },
 {
 "t": "نرم کننده مو اکتیو مدل Pear and Neroli وزن 400 گرم",
-"kind": "other",
+"kind": "hair_conditioner",
 "src": "okala",
 "size": [
 0.4,
@@ -824,7 +824,7 @@
 },
 {
 "t": "نرم کننده مو اکتیو مدل Almond Oil حجم 300 میلی لیتر",
-"kind": "other",
+"kind": "hair_conditioner",
 "src": "okala",
 "size": [
 0.3,
