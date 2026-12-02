@@ -73,7 +73,13 @@ def test_unit_price_is_per_kilo_or_litre():
     ("مایع لباسشویی اکتیو 2500 گرم", "liquid"), ("مایع لباسشویی کودک مای بیبی", "liquid_baby"),
     ("پودر ماشین لباسشویی اکتیو", "powder"), ("مایع نرم کننده حوله و لباس", "softener"),
     ("پودر لکه بر لباس ونیش", "stain"), ("قرص ماشین لباسشویی", "pods"), ("پاد ماشین لباسشویی", "pods"),
-    ("اسپری ضد چروک", "other"),
+    ("ماسک صورت ورقه ای", "other"),
+    ("مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم", "dish"), ("قرص ماشین ظرفشویی فینیش", "dish"),
+    ("شامپو بدن کرمی اکتیو مدل Aloe Vera", "body_shampoo"), ("شامپو مو اکتیو مدل مغذی", "hair_shampoo"),
+    ("شامپو بچه آبی اکتیو 250 گرمی", "baby_shampoo"), ("شامپو فرش و موکت", "surface"),
+    ("نرم کننده مو اکتیو", "other"), ("مایع دستشویی اکتیو مدل صدفی", "hand_wash"), ("فوم دستشویی آبی اکتیو", "hand_wash"),
+    ("دستمال کاغذی رولی سه لایه", "tissue"), ("مایع جرم گیر اکتیو", "toilet"), ("مایع سفید کننده اکتیو 1 لیتر", "toilet"),
+    ("اسپری چند منظوره سطوح اکتیو", "surface"), ("شیشه پاک کن اکتیو", "surface"),
 ])
 def test_kind_of(title, kind):
     assert bm.kind_of(title) == kind
@@ -139,6 +145,7 @@ def test_compact_keeps_the_own_brand_even_when_it_is_small():
 
 # ---------------------------------------------------------------- the console version gives the same numbers
 NODE = shutil.which("node")
+EXTRA_TITLES = ["مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم", "قرص ماشین ظرفشویی فینیش", "شامپو بدن کرمی اکتیو", "شامپو مو اکتیو", "شامپو بچه اکتیو", "شامپو فرش و موکت", "نرم کننده مو اکتیو", "مایع دستشویی اکتیو صدفی", "فوم دستشویی آبی", "دستمال کاغذی رولی", "مایع جرم گیر اکتیو", "مایع سفید کننده اکتیو", "اسپری چند منظوره سطوح", "شیشه پاک کن اکتیو"]
 
 
 @pytest.mark.skipif(NODE is None, reason="node is not installed")
@@ -155,7 +162,7 @@ const sets = {
 };
 const out = {};
 for (const [k, o] of Object.entries(sets)) out[k] = { agg: MK.aggregateAll(o), act: MK.productsOf(o, MK.OWN), top: MK.topOf(o, 10), kinds: o.map(x => x.kind), brands: o.map(x => x.brand) };
-out.titles = ["مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر", "مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی", "قرص ماشین لباسشویی", "پاد ماشین لباسشویی", "پودر ۵۰۰ گرمی"].map(t => [MK.parseSize(t), MK.kindOf(t)]);
+out.titles = ["مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر", "مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی", "قرص ماشین لباسشویی", "پاد ماشین لباسشویی", "پودر ۵۰۰ گرمی", "مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم", "قرص ماشین ظرفشویی فینیش", "شامپو بدن کرمی اکتیو", "شامپو مو اکتیو", "شامپو بچه اکتیو", "شامپو فرش و موکت", "نرم کننده مو اکتیو", "مایع دستشویی اکتیو صدفی", "فوم دستشویی آبی", "دستمال کاغذی رولی", "مایع جرم گیر اکتیو", "مایع سفید کننده اکتیو", "اسپری چند منظوره سطوح", "شیشه پاک کن اکتیو"].map(t => [MK.parseSize(t), MK.kindOf(t)]);
 console.log(JSON.stringify(out));
 """
     res = subprocess.run([NODE, "-e", js, str(ROOT / "scripts" / "market_lib.js"), str(FIX)], capture_output=True, text=True, check=True)
@@ -169,7 +176,7 @@ console.log(JSON.stringify(out));
         assert sorted(bm.top_of(o), key=lambda r: r[0]) == got[k]["top"], k
         assert [x["kind"] for x in o] == got[k]["kinds"] and [x["brand"] for x in o] == got[k]["brands"], k
     for t, (size, kind) in zip(["مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر", "مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی",
-                                "قرص ماشین لباسشویی", "پاد ماشین لباسشویی", "پودر ۵۰۰ گرمی"], got["titles"]):
+                                "قرص ماشین لباسشویی", "پاد ماشین لباسشویی", "پودر ۵۰۰ گرمی"] + EXTRA_TITLES, got["titles"]):
         s = bm.parse_size(t)
         assert (None if s is None else {"amt": s[0], "pack": s[1]}) == size and bm.kind_of(t) == kind
 
@@ -212,3 +219,37 @@ def test_report_changes_need_two_days_and_missing_day_is_an_error():
         assert rep["changes"] == []
     with pytest.raises(FileNotFoundError):
         br.report("2000-01-01", BASE)
+
+
+def test_overview_covers_every_active_category_on_every_platform_it_was_seen():
+    rep = _report()
+    ov = {o["kind"]: o for o in rep["overview"]}
+    assert set(ov) <= set(br.KINDS) and {"liquid", "powder", "dish", "hand_wash", "toilet", "surface", "body_shampoo", "tissue"} <= set(ov)
+    for o in ov.values():
+        assert o["label"] and o["platforms"]
+        for p, x in o["platforms"].items():
+            assert p in ("okala", "snappmarket", "digikala")
+            assert x["offers"] > 0 and x["brands_total"] >= 1 and x["leader"]
+            if x["place"] is None:          # Active not seen in this category on this site
+                assert x["own_offers"] == 0 and x["share"] is None
+            else:
+                assert 1 <= x["place"] <= x["brands_total"] and 0 < x["share"] <= 100 and x["own_offers"] > 0
+            if x["rival_index"] is not None:
+                assert x["rival"] and x["rival"] != "اکتیو" and x["rival"] != "سایر/نامشخص"
+
+
+def test_overview_leader_matches_the_league_table():
+    rep = _report()
+    for o in rep["overview"]:
+        for p, x in o["platforms"].items():
+            rows = rep["league"][p][o["kind"]]["rows"]
+            assert rows[0]["brand"] == x["leader"] or rows[0]["offers"] == max(r["offers"] for r in rows)
+
+
+def test_every_platform_lists_its_sources_and_each_kind_has_a_league():
+    rep = _report()
+    for p in rep["platforms"]:
+        assert p["sources"] and all(s["name"] and s["offers"] >= 0 for s in p["sources"])
+    assert [k["key"] for k in rep["kinds"]][0] == "all"
+    for k in rep["kinds"][1:]:
+        assert k["label"]

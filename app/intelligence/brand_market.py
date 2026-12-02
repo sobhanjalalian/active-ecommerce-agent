@@ -37,11 +37,30 @@ BRANDS: list[tuple[str, list[str]]] = [
     ("ونیش", ["ونیش", "vanish"]), ("یوموش", ["یوموش"]), ("لنور", ["لنور", "lenor"]),
     ("نویتکس", ["نویتکس"]), ("دورتو", ["دورتو"]), ("دوسی", ["دوسی"]), ("بابلینی", ["بابلینی"]),
     ("جانسون", ["جانسون"]),
+    ("فینیش", ["فینیش", "finish"]), ("فیری", ["فیری", "fairy"]), ("لوفانته", ["لوفانته"]), ("تاو پاک", ["تاو پاک", "تاوپاک"]),
+    ("فست دراپ", ["فست دراپ"]), ("کلارو", ["کلارو"]), ("خاکستر", ["خاکستر"]), ("تمنا", ["تمنا"]),
+    ("سیف", ["سیف"]), ("من", ["من"]), ("صاف", ["صاف"]), ("کاسپین", ["کاسپین"]), ("پور چوز", ["پور چوز", "پورچوز"]),
+    ("الترا کلین راشا", ["الترا کلین راشا"]), ("آسور", ["آسور"]), ("وایتکس", ["وایتکس"]), ("اسپروکس", ["اسپروکس"]),
+    ("درماکلین", ["درماکلین"]), ("هندولوژی", ["هندولوژی"]), ("باما", ["باما", "bama"]), ("اوک شاین", ["اوک شاین"]),
+    ("اوه", ["اوه"]), ("شون", ["شون"]), ("داو", ["داو", "dove"]), ("لوکس", ["لوکس", "lux"]), ("پرژک", ["پرژک"]),
+    ("کلییر", ["کلییر", "clear"]), ("مای", ["مای"]), ("بیول", ["بیول"]), ("صحت", ["صحت"]), ("فولیکا", ["فولیکا"]),
+    ("مورینگا امو", ["مورینگا امو"]), ("ویتاپلکس", ["ویتاپلکس"]), ("ماکسیمیلیان", ["ماکسیمیلیان"]),
+    ("بیوکسین", ["بیوکسین"]), ("پرایم", ["پرایم"]), ("سینره", ["سینره"]), ("سریتا", ["سریتا"]), ("لپیور", ["لپیور"]),
+    ("هیدرودرم", ["هیدرودرم"]), ("دیپ سنس", ["دیپ سنس"]), ("ایروکس", ["ایروکس"]), ("بیبی لند", ["بیبی لند"]),
+    ("سیوند", ["سیوند"]), ("لاوسی", ["لاوسی"]), ("الوینا", ["الوینا"]), ("نیوآ", ["نیوآ", "نیوا", "nivea"]),
+    ("رکسونا", ["رکسونا"]), ("لافارر", ["لافارر"]), ("پاپیا", ["پاپیا"]), ("فول تایم", ["فول تایم"]), ("تنو", ["تنو"]),
+    ("کیولین", ["کیولین"]), ("چشمک", ["چشمک"]), ("دافی", ["دافی"]), ("بیوتی سکرت", ["بیوتی سکرت"]),
+    ("کوپاکلین", ["کوپاکلین"]), ("بی تا", ["بی تا"]), ("دنیم", ["دنیم"]), ("مانا", ["مانا"]), ("مالوچسکا", ["مالوچسکا"]),
+    ("لروکس", ["لروکس"]), ("لطیفه", ["لطیفه"]), ("رخشا", ["رخشا"]), ("سانلایت", ["سانلایت"]),
 ]
 MISC = {"متفرقه", "سایر", "نامشخص", "بدون برند", "other", ""}
-KINDS = ["liquid", "liquid_baby", "powder", "softener"]
+KINDS = ["liquid", "liquid_baby", "powder", "softener", "pods", "dish", "hand_wash", "surface", "toilet",
+         "body_shampoo", "hair_shampoo", "baby_shampoo", "tissue"]
 KIND_FA = {"liquid": "مایع لباسشویی", "liquid_baby": "مایع لباسشویی کودک", "powder": "پودر لباسشویی",
-           "softener": "نرم‌کننده", "stain": "لکه‌بر", "pods": "کپسول و قرص", "other": "سایر"}
+           "softener": "نرم‌کننده لباس", "pods": "قرص و کپسول لباسشویی", "stain": "لکه‌بر",
+           "dish": "شوینده‌ی ظرف", "hand_wash": "مایع و فوم دستشویی", "surface": "پاک‌کننده‌ی سطوح و شیشه",
+           "toilet": "جرم‌گیر، سفیدکننده و توالت", "body_shampoo": "شامپو بدن", "hair_shampoo": "شامپو مو",
+           "baby_shampoo": "شامپو کودک", "tissue": "دستمال کاغذی", "other": "سایر"}
 FIELDS = ["n", "products", "stores", "disc", "disc_pct", "sale_med", "unit_med", "unit_n", "in_n", "out_n",
           "rank_best", "rank_med", "top10"]
 PFIELDS = ["title", "n", "stores", "sale_min", "sale_med", "sale_max", "disc", "unit", "in_n", "out_n", "rank_best"]
@@ -113,7 +132,21 @@ def unit_price(sale, title) -> float | None:
 def kind_of(title) -> str:
     """What kind of product a title is: comparisons only make sense inside one kind."""
     t = norm(title)
-    if re.search(r"نرم ?کننده|خوشبو ?کننده|گرانول خوشبو", t):
+    if re.search(r"ظرف ?شویی|شوینده ظروف", t):
+        return "dish"
+    if "شامپو" in t:
+        if re.search(r"فرش|موکت|مبل|خودرو|ماشین", t):
+            return "surface"
+        if re.search(r"کودک|نوزاد|بچه|بیبی|baby", t, re.I):
+            return "baby_shampoo"
+        return "body_shampoo" if re.search(r"شامپو بدن|ژل دوش|حمام|body", t, re.I) else "hair_shampoo"
+    if "دستمال" in t:
+        return "tissue"
+    if re.search(r"دست ?شویی|صابون مایع|فوم دست", t):
+        return "hand_wash"
+    if re.search(r"نرم ?کننده (?:مو|موی)(?: |$)", t):
+        return "other"
+    if re.search(r"نرم ?کننده|(?:خوشبو ?کننده|گرانول خوشبو).*(?:لباس|حوله|پارچه|رخت)", t):
         return "softener"
     if re.search(r"لکه ?بر", t):
         return "stain"
@@ -123,6 +156,10 @@ def kind_of(title) -> str:
         return "powder"
     if "مایع" in t and re.search(r"لباس ?شویی|ماشینی", t):
         return "liquid_baby" if re.search(r"کودک|نوزاد|بیبی|baby", t, re.I) else "liquid"
+    if re.search(r"جرم ?گیر|سفید ?کننده|لوله ?باز ?کن|توالت|سرویس بهداشتی|وایتکس|ژاول|رسوب", t):
+        return "toilet"
+    if re.search(r"اسپری|شیشه ?پاک|پاک ?کننده|چند ?منظوره|سطوح|تمیز ?کننده|چربی ?بر|فرش", t):
+        return "surface"
     return "other"
 
 
@@ -248,7 +285,7 @@ def compact(agg: dict, keep: int) -> dict:
 def scope(offers: list[dict], extra: dict | None = None) -> dict:
     """A whole shelf / category listing: all brands, and the same inside each product kind."""
     a = aggregate_all(offers)
-    kinds = {k: compact(a["kinds"][k], 10) for k in ("liquid", "liquid_baby", "powder") if k in a["kinds"]}
+    kinds = {k: compact(a["kinds"][k], 8) for k in KINDS if k in a["kinds"]}
     out = {"n": a["n"], "stores": a["stores"], "kind_counts": a["kind_counts"], "brands": compact(a, 14)["brands"],
            "brands_total": len(a["brands"]), "kinds": kinds}
     out.update(extra or {})

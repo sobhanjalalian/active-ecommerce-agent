@@ -23,7 +23,10 @@ ROOT = Path(__file__).resolve().parents[2]
 SNAP_DIR = ROOT / "market_checks"
 PLATFORM_FA = {"okala": "اکالا", "snappmarket": "اسنپ‌مارکت", "digikala": "دیجی‌کالا"}
 ORDER = ["okala", "snappmarket", "digikala"]
-KIND_ORDER = ["all", "liquid", "liquid_baby", "powder"]
+from app.intelligence.brand_market import KINDS  # noqa: E402
+
+KIND_ORDER = ["all", *KINDS]
+CORE = ("liquid", "powder")        # kinds that get a sentence about Active's rank even when nothing is wrong
 MIN_UNITS = 3          # price per kilo / litre needs at least this many readable offers behind it
 PLAUSIBLE = (50, 200)  # a price index outside this range is almost always a pack size read wrongly: shown, but flagged
 SHOW = 10              # brands shown per table
@@ -125,6 +128,32 @@ def products(docs: dict[str, dict]) -> dict:
     return {p: [_row(a, PFIELDS) for a in (docs[p].get("active_products") or [])] for p in ORDER if p in docs}
 
 
+# ---------------------------------------------------------------- one line per product kind (all of Active's categories)
+def overview(lg: dict[str, dict]) -> list[dict]:
+    """For each product kind and platform: where Active stands among the brands and who leads."""
+    out = []
+    for kind in KINDS:
+        per = {}
+        for p in ORDER:
+            L = (lg.get(p) or {}).get(kind)
+            if not L or L["offers"] < 20:
+                continue
+            rows = sorted(L["rows"], key=lambda r: r["place"])
+            own = next((r for r in rows if r["own"]), None)
+            lead = next((r for r in rows if r["brand"] != OTHER), None)
+            rivals = [r for r in rows if not r["own"] and r["brand"] != OTHER and r["offers"] >= 5
+                      and r["price_index"] and not r["price_doubt"]]
+            main = max(rivals, key=lambda r: r["offers"], default=None)
+            per[p] = {"offers": L["offers"], "brands_total": L["brands_total"],
+                      "place": own["place"] if own else None, "share": own["share"] if own else None,
+                      "own_offers": own["offers"] if own else 0,
+                      "leader": lead["brand"] if lead else None, "leader_share": lead["share"] if lead else None,
+                      "rival": main["brand"] if main else None, "rival_index": main["price_index"] if main else None}
+        if per and any(v["own_offers"] for v in per.values()):
+            out.append({"kind": kind, "label": KIND_FA[kind], "platforms": per})
+    return out
+
+
 # ---------------------------------------------------------------- sentences (fixed rules)
 def _fa(n, d=0):
     return f"{n:,.{d}f}"
@@ -136,18 +165,20 @@ def insights(docs: dict[str, dict], lg: dict[str, dict], kw: list[dict]) -> list
         if p not in lg:
             continue
         name = PLATFORM_FA[p]
-        for kind in ("liquid", "powder"):
+        for kind in KINDS:
             L = lg[p].get(kind)
-            if not L:
+            if not L or L["offers"] < 20:
                 continue
             own = next((r for r in L["rows"] if r["own"]), None)
             if not own:
-                out.append({"tone": "info", "platform": p, "kind": kind,
-                            "text": f"در {name} در بخش «{KIND_FA[kind]}» محصول اکتیو دیده نشد."})
+                if kind in CORE:
+                    out.append({"tone": "info", "platform": p, "kind": kind,
+                                "text": f"در {name} در بخش «{KIND_FA[kind]}» محصول اکتیو دیده نشد."})
                 continue
-            out.append({"tone": "info", "platform": p, "kind": kind,
-                        "text": f"{name}، {KIND_FA[kind]}: اکتیو {_fa(own['share'], 1)}% از پیشنهادها را دارد و بین برندها "
-                                f"رتبه‌ی {own['place']} است."})
+            if kind in CORE:
+                out.append({"tone": "info", "platform": p, "kind": kind,
+                            "text": f"{name}، {KIND_FA[kind]}: اکتیو {_fa(own['share'], 1)}% از پیشنهادها را دارد و بین برندها "
+                                    f"رتبه‌ی {own['place']} است."})
             real = [r for r in L["rows"] if not r["own"] and r["brand"] != OTHER and r["offers"] >= 5]
             rivals = [r for r in real if r["price_index"] and not r["price_doubt"]]
             if own["unit_n"] >= MIN_UNITS and rivals:
@@ -206,7 +237,7 @@ def changes(cur: dict[str, dict], prev: dict[str, dict]) -> list[dict]:
     for p in ORDER:
         if p not in cur or p not in prev:
             continue
-        for kind, label in (("all", "همه"), ("liquid", KIND_FA["liquid"]), ("powder", KIND_FA["powder"])):
+        for kind, label in (("all", "همه"), *((k, KIND_FA[k]) for k in KINDS)):
             a, b = leagues(cur[p]).get(kind), leagues(prev[p]).get(kind)
             if not a or not b:
                 continue
@@ -236,9 +267,11 @@ def report(day: str, base: Path | None = None) -> dict:
                        "offers": docs[p]["scopes"]["category"]["n"], "listing_total": docs[p]["scopes"]["category"].get("total"),
                        "brands_total": docs[p]["scopes"]["category"].get("brands_total"),
                        "slug": docs[p]["scopes"]["category"].get("slug"), "location": docs[p].get("location"),
-                       "suggestions": docs[p].get("suggestions"), "sponsored": docs[p]["scopes"]["category"].get("sponsored")}
+                       "suggestions": docs[p].get("suggestions"), "sponsored": docs[p]["scopes"]["category"].get("sponsored"),
+                       "sources": [{"name": x[0], "offers": x[1], "total": x[2] if len(x) > 2 else None}
+                                   for x in docs[p]["scopes"]["category"].get("sources") or []]}
                       for p in ORDER if p in docs],
         "kinds": [{"key": k, "label": "همه" if k == "all" else KIND_FA[k]} for k in KIND_ORDER],
-        "league": lg, "keywords": kw, "products": products(docs), "insights": insights(docs, lg, kw),
+        "league": lg, "overview": overview(lg), "keywords": kw, "products": products(docs), "insights": insights(docs, lg, kw),
         "changes": changes(docs, load_day(prev_day, base)) if prev_day else [],
     }

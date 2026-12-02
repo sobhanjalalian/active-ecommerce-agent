@@ -65,54 +65,76 @@ class _Fetcher:
         return r.text
 
 
+def _ctx_total(part):
+    return part[0].get("total_items") if part else None
+
+
 def collect_okala(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
+    """Every listed category page is one request; all offers are pooled and sorted into product kinds by title."""
     c = cfg["okala"]
-    recs = f.records(category=c["category"], pages=1)
+    recs, src, loc = [], [], None
+    for slug in c["categories"]:
+        part = f.records(category=slug, pages=1)
+        loc = loc or ([part[0]["location"]["lat"], part[0]["location"]["lon"]] if part else None)
+        o = bm.offers_from_records("okala", part)
+        src.append([slug, len(o)])
+        recs += part
     offers = bm.offers_from_records("okala", recs)
-    return {"platform": "okala", "location": [recs[0]["location"]["lat"], recs[0]["location"]["lon"]] if recs else None,
-            "scopes": {"category": bm.scope(offers, {"slug": c["category"]})}, "active_products": bm.active_rows(offers)}
+    return {"platform": "okala", "location": loc,
+            "scopes": {"category": bm.scope(offers, {"slug": ",".join(c["categories"]), "sources": src})},
+            "active_products": bm.active_rows(offers)[:45]}
 
 
 def collect_snapp(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
     from app.connectors import snappmarket_public as sm
     c = cfg["snappmarket"]
-    recs, page, total = [], 0, None
-    while page < c["category_pages"]:
-        take = min(5, c["category_pages"] - page)
-        part = f.records(category=c["category"], sub_category=c["sub_category"], page=page, pages=take, size=50)
-        recs += part
-        total = part[0].get("total_items") if part else total
-        page += take
-        if len(part) < take * 50:
-            break
-    offers = bm.offers_from_records("snappmarket", recs)
-    scopes = {"category": bm.scope(offers, {"slug": c["sub_category"], "total": total})}
+    offers, src = [], []
+    for sub, pages in c["sub_categories"]:
+        recs, page, total = [], 0, None
+        while page < pages:
+            take = min(5, pages - page)
+            part = f.records(category=c["category"], sub_category=sub, page=page, pages=take, size=50)
+            recs += part
+            total = _ctx_total(part) or total
+            page += take
+            if len(part) < take * 50:
+                break
+        src.append([sub, len(recs), total])
+        offers += bm.offers_from_records("snappmarket", recs)
+    for q in c["search"]:                                       # personal care has no category page we know of: search results
+        part = f.records(q=q, pages=c["search_pages"], size=10)
+        src.append(["search:" + q, len(part), _ctx_total(part)])
+        offers += bm.offers_from_records("snappmarket", part)
+    scopes = {"category": bm.scope(offers, {"slug": ",".join(x[0] for x in c["sub_categories"]), "sources": src})}
     for q in kws:
         part = f.records(q=q, pages=c["keyword_pages"], size=10)
         kw = bm.offers_from_records("snappmarket", part)
-        scopes["kw:" + q] = bm.kw_scope(kw, {"total": part[0].get("total_items") if part else None})
+        scopes["kw:" + q] = bm.kw_scope(kw, {"total": _ctx_total(part)})
     sugg = []
     for q in c["suggest"]:
         sugg.append({"q": q, "words": sm.parse_suggestions(f.get_text(sm.suggest_url(f.ps.public_base_url or sm.DEFAULT_BASE_URL, q)))})
     return {"platform": "snappmarket", "location": [sm.DEFAULT_LAT, sm.DEFAULT_LON], "scopes": scopes,
-            "active_products": bm.active_rows(offers), "suggestions": sugg}
+            "active_products": bm.active_rows(offers)[:45], "suggestions": sugg}
 
 
 def collect_digikala(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
     c = cfg["digikala"]
-    recs = f.records(category=c["category"], pages=c["category_pages"])
-    offers = bm.offers_from_records("digikala", recs)
-    scopes = {"category": bm.scope(offers, {"slug": c["category"], "total": recs[0].get("total_items") if recs else None,
-                                            "sponsored": next((r["sponsored_brand"] for r in recs if r.get("sponsored_brand")), None)})}
-    act = []
+    offers, src, spons = [], [], {}
+    for slug, pages in c["categories"]:
+        part = f.records(category=slug, pages=pages)
+        src.append([slug, len(part), _ctx_total(part)])
+        sp = next((r["sponsored_brand"] for r in part if r.get("sponsored_brand")), None)
+        if sp:
+            spons[slug] = sp
+        offers += bm.offers_from_records("digikala", part)
+    scopes = {"category": bm.scope(offers, {"slug": ",".join(x[0] for x in c["categories"]), "sources": src,
+                                            "sponsored": spons.get("clothes-detergents"), "sponsored_by_category": spons})}
     for q in kws:
         part = f.records(q=q, pages=c["keyword_pages"])
         kw = bm.offers_from_records("digikala", part)
-        scopes["kw:" + q] = bm.kw_scope(kw, {"total": part[0].get("total_items") if part else None,
+        scopes["kw:" + q] = bm.kw_scope(kw, {"total": _ctx_total(part),
                                              "sponsored": next((r["sponsored_brand"] for r in part if r.get("sponsored_brand")), None)})
-        if q == bm.OWN:
-            act = kw
-    return {"platform": "digikala", "location": None, "scopes": scopes, "active_products": bm.active_rows(act or offers)}
+    return {"platform": "digikala", "location": None, "scopes": scopes, "active_products": bm.active_rows(offers)[:45]}
 
 
 COLLECT = {"okala": collect_okala, "snappmarket": collect_snapp, "digikala": collect_digikala}

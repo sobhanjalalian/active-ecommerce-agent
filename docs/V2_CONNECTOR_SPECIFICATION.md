@@ -91,11 +91,31 @@ Until then, campaign/sales/media data enters through **internal file import** (`
 
 ## Daily brand collection (Active and the other brands)
 `python -m app.connectors.daily_collect run` (or `run_daily.bat`) asks the three sites the same fixed questions
-(`market_checks/daily.json`: Okala category, Snapp Market category + search phrases + suggestions, Digikala
-category + search phrases) and saves per-brand numbers to `market_checks/<date>/brands-<platform>.json` plus the
-gzipped raw answers. `app/intelligence/brand_market.py` computes the numbers (brand, size, price per kg/L,
-discount, stock, shelf position); `app/intelligence/brand_report.py` turns them into the manager page
-**وضعیت برند و بازار** (`GET /api/v2/market/brands[/{day}]`). `scripts/market_lib.js` + `market_runner.js`
-are the same rules for the browser console: if the Python run is refused on a machine, open the site in a
-normal browser tab and run `window.__MK.run('<platform>')` after pasting the bundle in the console; the result
-is saved with the same file shape. Off by default, outside the graded demo; never used by other pages.
+(`market_checks/daily.json`) and saves per-brand numbers to `market_checks/<date>/brands-<platform>.json` plus the
+gzipped raw answers. The questions cover **every category Active sells**, not only laundry liquid:
+
+| Site | What is read |
+|---|---|
+| Okala | 8 category slugs (laundry, dish, house and bathroom cleaning, toilet, kitchen, body, hair, tissue), about 12 items per shop per slug |
+| Snapp Market | 6 sub-categories of `tissues-household-cleaning` (laundry, dish, hand wash, household cleaning, toilet, tissue) plus search for body, hair and baby shampoo (the shampoo is not under that category) |
+| Digikala | 8 category listings (laundry, dish, surface, washing liquid, body, hair and baby shampoo, tissue), several pages each |
+
+All listings of a site are pooled. Each offer gets a category (`kind`) from its product name
+(`brand_market.kind_of`, mirrored in `scripts/market_lib.js`): laundry liquid, baby laundry liquid, powder,
+softener, pods, dish, hand wash, surface and glass, toilet and bleach, body shampoo, hair shampoo, baby shampoo,
+tissue. The league of brands is computed per category over all brands, so Active is compared with every other
+brand in the same category. Eleven search phrases (laundry, dish, hand wash, softener, shampoo, Active itself)
+give the shopper's view of search position.
+
+Brand comes from the site's own field when there is one (Okala, Digikala). Snapp Market has no brand field and no
+stock, so its brand is read from the product name with a list of known brands (`BRANDS`); the page shows those rows
+under a note and an unreadable name becomes «برند نامشخص». `app/intelligence/brand_report.py` turns the numbers
+into the manager page **وضعیت برند و بازار** (`GET /api/v2/market/brands[/{day}]`): an overview of all Active
+categories (rank, share, leader, main rival's price index per site), the full league per category, search position,
+Active's own products, the sources read, and the change since the previous day.
+
+`scripts/market_lib.js` + `market_runner.js` are the same rules for the browser console: if the Python run is
+refused on a machine, open the site in a normal browser tab and run `window.__MK.run('<platform>')` after pasting
+the bundle in the console; the result is saved with the same file shape. Collection is anonymous and polite:
+robots.txt, at least 5 s between requests, no login, no cookies, no proxy rotation, and it stops on a refusal.
+Off by default, outside the graded demo; never used by other pages.

@@ -1,29 +1,16 @@
 {
   "brand": "اکتیو",
-  "keywords": [
-    "مایع لباسشویی",
-    "مایع لباسشویی کودک",
-    "پودر لباسشویی",
-    "اکتیو",
-    "مایع لباسشویی اکتیو",
-    "مایع لباسشویی مشکی"
-  ],
-  "okala": {
-    "category": "textile-detergent"
-  },
-  "snappmarket": {
-    "category": "tissues-household-cleaning",
-    "sub_category": "laundry-detergent",
-    "category_pages": 6,
-    "keyword_pages": 3,
-    "suggest": [
-      "مایع لباسشویی",
-      "اکتیو"
-    ]
-  },
-  "digikala": {
-    "category": "clothes-detergents",
-    "category_pages": 8,
-    "keyword_pages": 2
-  }
+  "keywords": ["مایع لباسشویی", "مایع لباسشویی کودک", "پودر لباسشویی", "نرم کننده", "مایع ظرفشویی", "مایع دستشویی",
+               "شامپو بدن", "شامپو مو", "اکتیو", "مایع لباسشویی اکتیو", "مایع لباسشویی مشکی"],
+  "okala": {"categories": ["textile-detergent", "dishwashing-detergents", "house-and-bathroom-cleaning", "wc-hygiene",
+                           "kitchen-hygiene", "body-hygiene", "hair-care", "napkin-tissue-paper"]},
+  "snappmarket": {"category": "tissues-household-cleaning",
+                  "sub_categories": [["laundry-detergent", 6], ["dish-washing", 6], ["hand-wash-liquid", 4],
+                                     ["household-cleaning", 5], ["toilet-cleaning", 6], ["tissues-toilet-paper", 4]],
+                  "search": ["شامپو بدن", "شامپو مو", "شامپو کودک"], "search_pages": 5,
+                  "keyword_pages": 3, "suggest": ["مایع لباسشویی", "اکتیو"]},
+  "digikala": {"categories": [["clothes-detergents", 8], ["dishes-detergents", 8], ["surface-cleaner", 6],
+                              ["washing-liquid", 6], ["body-shampoo", 5], ["hair-shampoo", 5], ["baby-shampoo", 3],
+                              ["tissue-paper", 3]],
+               "keyword_pages": 2}
 }

@@ -4,7 +4,14 @@ import { Card, Chip, Empty, Icon, Kpi, Loading, RunList } from "../ui.jsx";
 
 const fmtDate = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(getLang() === "fa" ? "fa-IR-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 const PLAT = { okala: ["اکالا", "Okala"], snappmarket: ["اسنپ‌مارکت", "Snapp Market"], digikala: ["دیجی‌کالا", "Digikala"] };
-const KIND = { all: ["همه‌ی محصولات", "All products"], liquid: ["مایع لباسشویی", "Laundry liquid"], liquid_baby: ["مایع لباسشویی کودک", "Baby laundry liquid"], powder: ["پودر لباسشویی", "Laundry powder"] };
+const KIND = {
+  all: ["همه‌ی محصولات", "All products"], liquid: ["مایع لباسشویی", "Laundry liquid"], liquid_baby: ["مایع لباسشویی کودک", "Baby laundry liquid"],
+  powder: ["پودر لباسشویی", "Laundry powder"], softener: ["نرم‌کننده لباس", "Fabric softener"], pods: ["قرص و کپسول لباسشویی", "Laundry pods"],
+  stain: ["لکه‌بر", "Stain remover"], dish: ["شوینده‌ی ظرف", "Dish soap"], hand_wash: ["مایع و فوم دستشویی", "Hand wash"],
+  surface: ["پاک‌کننده‌ی سطوح و شیشه", "Surface and glass cleaner"], toilet: ["جرم‌گیر، سفیدکننده و توالت", "Toilet, descaler and bleach"],
+  body_shampoo: ["شامپو بدن", "Body wash"], hair_shampoo: ["شامپو مو", "Hair shampoo"], baby_shampoo: ["شامپو کودک", "Baby shampoo"],
+  tissue: ["دستمال کاغذی", "Tissues"], other: ["سایر", "Other"],
+};
 const TONE = { warn: "amber", good: "green", info: "blue" };
 const OTHER = "سایر/نامشخص";
 const pl = (p) => L(...PLAT[p]);
@@ -29,8 +36,8 @@ export default function Brands({ notify }) {
   const head = (
     <div className="page-h">
       <div><h1>{L("وضعیت برند و بازار", "Brand and market status")}</h1>
-        <p className="desc">{L("اکتیو در کنار برندهای دیگر در اکالا، اسنپ‌مارکت و دیجی‌کالا: چه کسی چقدر حضور دارد، قیمت هر کیلو یا لیتر، تخفیف، موجودی و جایگاه در جست‌وجو.",
-          "Active next to the other brands on Okala, Snapp Market and Digikala: presence, price per kilo or litre, discounts, stock and search position.")}</p></div>
+        <p className="desc">{L("اکتیو در همه‌ی دسته‌هایش، در کنار برندهای دیگر در اکالا، اسنپ‌مارکت و دیجی‌کالا: حضور، قیمت هر کیلو یا لیتر، تخفیف، موجودی و جایگاه در جست‌وجو.",
+          "Active in all its categories, next to the other brands on Okala, Snapp Market and Digikala: presence, price per kilo or litre, discounts, stock and search position.")}</p></div>
       {days && days.length > 0 && <div className="row">
         <select className="sel" value={day || ""} onChange={(e) => setDay(e.target.value)} data-testid="brands-day">{days.map((d) => <option key={d} value={d}>{fmtDate(d)}</option>)}</select>
       </div>}
@@ -65,13 +72,37 @@ export default function Brands({ notify }) {
 
       <div className="grid g3">
         {rep.platforms.map((p) => {
-          const l = rep.league[p.platform]?.liquid;
-          const own = l?.rows.find((r) => r.own);
-          return <Kpi key={p.platform} label={L(`مایع لباسشویی در ${pl(p.platform)}`, `Laundry liquid on ${pl(p.platform)}`)} icon="accounts" testid={`brands-kpi-${p.platform}`}
-            value={own ? L(`رتبه‌ی ${num(own.place)} از ${num(l.brands_total)} برند`, `#${num(own.place)} of ${num(l.brands_total)} brands`) : "—"}
-            note={own ? L(`${num(own.share, 1)}% از پیشنهادها · ${num(own.offers)} از ${num(l.offers)}`, `${num(own.share, 1)}% of offers · ${num(own.offers)} of ${num(l.offers)}`) : L("محصولی از اکتیو دیده نشد", "no Active product seen")} />;
+          const rows = (rep.overview || []).map((o) => o.platforms[p.platform]).filter((x) => x && x.place != null);
+          const first = rows.filter((x) => x.place === 1).length;
+          const top3 = rows.filter((x) => x.place <= 3).length;
+          return <Kpi key={p.platform} label={L(`حضور اکتیو در ${pl(p.platform)}`, `Active on ${pl(p.platform)}`)} icon="accounts" testid={`brands-kpi-${p.platform}`}
+            value={L(`${num(rows.length)} از ${num((rep.overview || []).filter((o) => o.platforms[p.platform]).length)} دسته`, `${num(rows.length)} of ${num((rep.overview || []).filter((o) => o.platforms[p.platform]).length)} categories`)}
+            note={L(`رتبه‌ی اول در ${num(first)} دسته · سه‌ی اول در ${num(top3)} دسته`, `#1 in ${num(first)} · top 3 in ${num(top3)}`)} />;
         })}
       </div>
+
+      <Card pad={false} testid="brands-overview" title={L("همه‌ی دسته‌های اکتیو در یک نگاه", "All Active categories at a glance")}
+        sub={L("هر سطر یک دسته است. در هر خانه: رتبه‌ی اکتیو بین برندها و سهم آن از پیشنهادها. زیرش: برند اول و قیمت پرتعدادترین رقیب نسبت به اکتیو. روی سطر بزنید تا جدول کامل همان دسته باز شود.",
+          "One row per category. Each cell: Active's rank among brands and its share of offers. Below: the leading brand and the main rival's price against Active. Click a row to open that category's full table.")}>
+        <div className="tbl-wrap"><table className="tbl">
+          <thead><tr><th>{L("دسته", "Category")}</th>{platforms.map((p) => <th key={p}>{pl(p)}</th>)}</tr></thead>
+          <tbody>{(rep.overview || []).map((o) => (
+            <tr key={o.kind} style={{ cursor: "pointer" }} onClick={() => { setKind(o.kind); const first = platforms.find((p) => o.platforms[p]); if (first) setPlat(first); }}>
+              <td><b>{L(...KIND[o.kind])}</b></td>
+              {platforms.map((p) => { const x = o.platforms[p];
+                if (!x) return <td key={p} className="muted">—</td>;
+                if (x.place == null) return <td key={p}><span className="muted">{L("اکتیو دیده نشد", "Active not seen")}</span><div className="sub">{L(`برند اول: ${brandName(x.leader)} · ${num(x.leader_share, 1)}%`, `leader: ${brandName(x.leader)} · ${num(x.leader_share, 1)}%`)}</div></td>;
+                return <td key={p}>
+                  <b>{L(`رتبه‌ی ${num(x.place)} از ${num(x.brands_total)}`, `#${num(x.place)} of ${num(x.brands_total)}`)}</b> <span className="muted">· {num(x.share, 1)}%</span>
+                  <div className="sub">{x.place === 1 ? L("اکتیو اول است", "Active leads") : L(`اول: ${brandName(x.leader)} · ${num(x.leader_share, 1)}%`, `leader: ${brandName(x.leader)} · ${num(x.leader_share, 1)}%`)}</div>
+                  {x.rival && x.rival_index != null && <div className="sub">{L(`${brandName(x.rival)}: `, `${brandName(x.rival)}: `)}<span className={x.rival_index > 100 ? "pos" : "neg"}><bdi dir="ltr">{x.rival_index >= 100 ? "+" : "−"}{num(Math.abs(x.rival_index - 100))}%</bdi></span>{L(" قیمت", " price")}</div>}
+                </td>; })}
+            </tr>))}</tbody></table></div>
+        <div className="notes">
+          <div>{L("قیمت رقیب: +30% یعنی هر کیلو یا لیتر آن رقیب 30% گران‌تر از اکتیو است (سبز برای اکتیو خوب است).", "Rival price: +30% means the rival costs 30% more per kg/L than Active (green is good for Active).")}</div>
+          <div>{L("اگر در یک دسته فقط چند برند دیده شده، رتبه فقط بین همان‌ها حساب می‌شود.", "When a category shows only a few brands, rank is among those only.")}</div>
+        </div>
+      </Card>
 
       <Card title={L("خلاصه برای مدیر", "Summary for the manager")} sub={L("جمله‌ها از روی عددهای همین روز و با قاعده‌های ثابت ساخته می‌شوند. اول موردهایی که نیاز به توجه دارند.", "Sentences are built from the day's numbers by fixed rules. Items that need attention come first.")} testid="brands-insights">
         <RunList items={ins.map((i) => ({ tone: TONE[i.tone], title: i.text, right: <Chip tone="gray">{pl(i.platform)}</Chip> }))} />
@@ -82,8 +113,9 @@ export default function Brands({ notify }) {
         sub={L("هر سطر یک برند است. «پیشنهاد» یعنی یک محصول در یک فروشگاه یا یک نتیجه. اکتیو با رنگ مشخص شده است.", "One row per brand. An “offer” is one product in one shop, or one result. Active is highlighted.")}
         actions={<div className="row">
           <div className="seg">{platforms.map((p) => <button key={p} className={p === curPlat ? "active" : ""} onClick={() => setPlat(p)}>{pl(p)}</button>)}</div>
-          <div className="seg">{rep.kinds.filter((k) => rep.league[curPlat]?.[k.key]).map((k) => <button key={k.key} className={k.key === kindShown ? "active" : ""} onClick={() => setKind(k.key)}>{L(...KIND[k.key])}</button>)}</div>
+          <select className="sel" value={kindShown} onChange={(e) => setKind(e.target.value)} data-testid="brands-kind">{rep.kinds.filter((k) => rep.league[curPlat]?.[k.key]).map((k) => <option key={k.key} value={k.key}>{L(...KIND[k.key])}</option>)}</select>
         </div>}>
+        {curPlat === "snappmarket" && <div className="banner info" data-testid="brands-snapp-note" style={{ margin: 10 }}><Icon name="globe" size={16} /><span>{L("اسنپ‌مارکت فیلد برند ندارد؛ برند از روی نام کالا خوانده شده است. «برند نامشخص» یعنی در نام کالا برند شناخته‌شده‌ای نبود. این جدول جدا از دو سایت دیگر خوانده شود.", "Snapp Market has no brand field; the brand is read from the product name. “Unknown brand” means no known brand appeared in the name. Read this table apart from the other two sites.")}</span></div>}
         {lg ? <div className="tbl-wrap"><table className="tbl">
           <thead><tr>
             <th>{L("برند", "Brand")}</th><th>{L("پیشنهاد", "Offers")}</th><th>{L("سهم", "Share")}</th>
@@ -153,13 +185,21 @@ export default function Brands({ notify }) {
           </Card>
           <Card testid="brands-limits" title={L("چه چیزی را نباید از این صفحه برداشت کرد", "What not to read into this page")}>
             <ul className="plain">
-              <li>{L("فقط یک نقطه در تهران و فقط دسته‌ی شوینده‌ی لباس دیده شده است.", "One point in Tehran and the laundry category only.")}</li>
+              <li>{L("فقط یک نقطه در تهران دیده شده است. هر سایت با چند دسته و چند صفحه‌ی اول بررسی می‌شود، نه همه‌ی کالاها.", "One point in Tehran only. Each site is read through several categories and their first pages, not every item.")}</li>
+              <li>{L("اکالا از هر فروشگاه در هر دسته حدود 12 کالا می‌دهد؛ بخش‌های کم‌کالا (دستشویی، شامپو کودک) در آن کم‌داده‌اند.", "Okala gives about 12 items per shop per category, so thin segments (hand wash, baby shampoo) have few rows there.")}</li>
               <li>{L("قیمت هر کیلو یا لیتر از روی اندازه‌ی نوشته‌شده در عنوان محاسبه می‌شود و برای بسته‌های چندتایی تقریبی است.", "Price per kg/L comes from the size written in the title; for multi-packs it is approximate.")}</li>
               <li>{L("اسنپ‌مارکت برند را جدا نمی‌دهد؛ برند از نام کالا خوانده می‌شود و موجودی نمایش داده نمی‌شود.", "Snapp Market gives no brand field (read from the name) and no stock.")}</li>
               <li>{L("این‌ها پیشنهادهای نمایش‌داده‌شده‌اند، نه فروش. سهم بالا یعنی حضور زیاد، نه فروش زیاد.", "These are offers shown, not sales. A high share means presence, not sales.")}</li>
             </ul>
           </Card>
       </div>
+
+      <Card pad={false} testid="brands-sources" title={L("از کجا جمع شد", "Where the data came from")}
+        sub={L("هر سایت از چند دسته‌ی خودش خوانده شد. عدد اول: کالاهای خوانده‌شده، عدد دوم: کل کالاهای آن دسته در سایت.", "Each site was read through several of its own categories. First number: items read; second: all items in that category on the site.")}>
+        <div className="tbl-wrap"><table className="tbl"><thead><tr><th>{L("سایت", "Site")}</th><th>{L("دسته‌های خوانده‌شده", "Categories read")}</th></tr></thead>
+          <tbody>{rep.platforms.map((p) => <tr key={p.platform}><td><b>{pl(p.platform)}</b><div className="sub">{L(`${num(p.offers)} پیشنهاد · ${num(p.brands_total)} برند`, `${num(p.offers)} offers · ${num(p.brands_total)} brands`)}</div></td>
+            <td>{(p.sources || []).map((x) => <span key={x.name} style={{ display: "inline-block", margin: "2px 6px 2px 0" }}><Chip tone="gray"><bdi dir="ltr">{x.name.replace("search:", "")}</bdi>{" "}{num(x.offers)}{x.total ? ` / ${num(x.total)}` : ""}</Chip></span>)}</td></tr>)}</tbody></table></div>
+      </Card>
 
       <Card pad={false} testid="brands-changes" title={L("تغییر نسبت به روز قبل", "Change since the previous day")}
         sub={rep.previous ? L(`برای اکتیو؛ مقایسه با ${fmtDate(rep.previous)}. هر خانه: دیروز ← امروز`, `For Active; compared with ${fmtDate(rep.previous)}. Each cell: before ← now`) : L("بعد از جمع‌آوری روز بعد این جدول پر می‌شود.", "This table fills in after the next day's collection.")}>
