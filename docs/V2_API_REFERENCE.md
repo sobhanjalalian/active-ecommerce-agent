@@ -23,6 +23,10 @@ Base: `/api/v2`. Every route needs a manager session cookie (401 otherwise). Int
 | GET | /promotions | filters `platform`, `status`, `product_id`, `breach_only`; `sort` (±last_seen_at, first_seen_at, discount_pct, platform) |
 | GET | /promotions/{id}/history | promotion + its events + its price observations (for the chart); list items carry the product `title` |
 | GET | /products/{product_id}/cross-platform | active discount of one product on each platform |
+| GET | /keywords | latest look at every (shop, search word): brand's best rank, leader, changes since the look before; filters `platform`, `keyword` |
+| GET | /keywords/history | `platform`, `keyword` (required), `limit`: the brand's best rank at each look, oldest first; 404 when nothing is recorded |
+| GET | /placements | latest look at each shop's slots: the brand's share per placement type, and changes since the look before; filter `platform` |
+| GET | /placements/history | `platform` (required), `limit`: the brand's slots at each look, oldest first; 404 when nothing is recorded |
 | GET | /analytics/media-kpis | `group_by` platform/campaign/total, `platform`, `date_from`, `date_to` |
 | POST | /budgets/optimize | `{total_budget, level, scenario, date_from?, date_to?, include_platforms?, overrides?}` |
 | GET | /budgets/runs | stored optimization runs |

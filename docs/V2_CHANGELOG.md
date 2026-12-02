@@ -9,6 +9,24 @@
   bar soap (`soap`). Before, they were all in «other». The snapshots of 2 Dec 2026 were collected again with the new kinds. Surface disinfectant sprays stay in `surface`.
 * **«Not a detergent» kind** (insecticide, naphthalene, incense, pads, wire, cloths): kept out of brand leagues.
 * **Golden set** (`tests/golden/golden_set.json`) and **data-quality gate** (`app/intelligence/data_quality.py`).
+* **Observed media placements** (audit item B6): table `media_placements` (Alembic 0003), dataset `media_placements` for file
+  import (`platform, placement_type, page, position, advertiser, title, target_url, image_url, evidence_uri, observed_at`;
+  types are the media plan's: slider_a/b/c, carousel, store_banner, keyword, other; a row with neither advertiser nor
+  title is quarantined), `GET /api/v2/placements` and `/placements/history`. Per look: the brand's share per type;
+  between looks: APPEARED / REMOVED / LOST_TO_RIVAL / WON_FROM_RIVAL per slot (an unreadable banner is never counted as
+  lost or won). `plan_check` (pure) compares planned placements with the latest look (OBSERVED / NOT_OBSERVED / NO_LOOK);
+  it is not exposed in the API yet. Nothing collects banners automatically: the shops' pages need a browser, so the
+  entry is by import (typed or from a screenshot list); screenshots/OCR remain NOT_IMPLEMENTED. These are things seen,
+  never what was bought or paid. Pure logic: 8 tests in `tests/test_v2_placements.py`; database/API tests in
+  `tests/test_v2_placements_db.py` need SQLAlchemy/FastAPI. No dashboard page yet.
+* **Keyword rank tracking** (audit item B7): table `keyword_rankings` (Alembic 0002), dataset `keyword_rankings` for file
+  import (columns `platform, keyword, platform_product_id, title, brand, rank, is_sponsored, observed_at`; bad rank, missing
+  word, unknown shop, future time and duplicates are quarantined), mapping of the `search_results` capability of the
+  connectors into it (the search word comes from the record or, for Digikala, from the request), `GET /api/v2/keywords`
+  and `/keywords/history`. Changes between two looks: DROPPED / IMPROVED (3 ranks or more), ENTERED / LEFT (only inside the
+  window both looks cover), NEW_LEADER (a rival takes first place). Pure logic in `app/intelligence/keyword_ranks.py`
+  (9 tests); database and API tests in `tests/test_v2_keywords_db.py` need SQLAlchemy/FastAPI. No page in the
+  dashboard yet and no scheduled collection; the 3-rank threshold is judgement.
 * **Product matching across shops (`app/intelligence/product_match.py`)**: decides pair by pair whether two titles are the
   same product, with statuses MATCHED / CANDIDATE / AMBIGUOUS / MISMATCH / UNMATCHED. Barcode (GTIN, check digit verified)
   decides first; without it only an identical signature (kind, size, pack, variant words) is MATCHED, a close one is a

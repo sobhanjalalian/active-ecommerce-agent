@@ -31,6 +31,8 @@ from app.ingestion.datasets import DATASETS
 from app.ingestion.readers import ALLOWED, UnsupportedFile
 from app.ingestion.runner import collect as collect_one, collect_all, import_file
 from app.intelligence import promotions as promo
+from app.intelligence import keyword_store as kw_store
+from app.intelligence import placement_store as pl_store
 from app.media import model as media
 from app import sample_data
 from app.optimization.budget import SCENARIOS, compare
@@ -171,9 +173,13 @@ def digikala_collect(body: DigikalaCollectIn, request: Request, con=Depends(digi
         raise HTTPException(422, str(e))
 
 
+DatasetName = Literal["product_observations", "media_performance", "discount_policies", "keyword_rankings",
+                      "media_placements"]          # must equal the keys of DATASETS (a test checks it)
+
+
 @router.post("/ingestion/import")
 async def import_(request: Request, file: UploadFile = File(...),
-                  dataset: Literal["product_observations", "media_performance", "discount_policies"] = Form(...),
+                  dataset: DatasetName = Form(...),
                   origin: Literal["IMPORTED", "SIMULATED"] = Form(...),
                   platform: Literal["digikala", "snappmarket", "okala"] | None = Form(None),
                   eng: Engine = Depends(engine)):
@@ -311,6 +317,55 @@ def promotion_history(promotion_id: int, eng: Engine = Depends(engine)):
 def cross_platform(product_id: str, eng: Engine = Depends(engine)):
     with eng.connect() as c:
         return promo.cross_platform(c, product_id)
+
+
+# ------------------------------------------------------------------ keyword rankings
+def _check_platform(platform: str | None) -> None:
+    if platform is not None and platform not in PLATFORMS:
+        raise HTTPException(422, f"platform must be one of {', '.join(PLATFORMS)}")
+
+
+@router.get("/keywords")
+def keywords(platform: str | None = None, keyword: str | None = Query(None, max_length=200),
+             eng: Engine = Depends(engine)):
+    """Latest look at every (shop, search word): the brand's best rank, who leads, and what changed since the look before."""
+    _check_platform(platform)
+    with eng.connect() as c:
+        items = kw_store.overview(c, platform=platform, keyword=keyword)
+    return {"total": len(items), "items": items,
+            "note": "Ranks are positions the shop served for that search at that time and place; a change is a lead to check, not proof."}
+
+
+@router.get("/keywords/history")
+def keyword_history(platform: str, keyword: str = Query(..., max_length=200), limit: int = Query(50, ge=1, le=200),
+                    eng: Engine = Depends(engine)):
+    _check_platform(platform)
+    with eng.connect() as c:
+        items = kw_store.history(c, platform, keyword, max_snapshots=limit)
+    if not items:
+        raise HTTPException(404, "no ranking recorded for that shop and search word")
+    return {"platform": platform, "keyword": keyword, "items": items}
+
+
+# ------------------------------------------------------------------ observed media placements
+@router.get("/placements")
+def placements(platform: str | None = None, eng: Engine = Depends(engine)):
+    """Latest look at each shop's slots: the brand's share per placement type and what changed since the look before."""
+    _check_platform(platform)
+    with eng.connect() as c:
+        items = pl_store.overview(c, platform=platform)
+    return {"total": len(items), "items": items,
+            "note": "What was seen in the shops' slots, typed in or imported; it says nothing about what was bought or paid."}
+
+
+@router.get("/placements/history")
+def placements_history(platform: str, limit: int = Query(50, ge=1, le=200), eng: Engine = Depends(engine)):
+    _check_platform(platform)
+    with eng.connect() as c:
+        items = pl_store.history(c, platform, max_looks=limit)
+    if not items:
+        raise HTTPException(404, "no placement recorded for that shop")
+    return {"platform": platform, "items": items}
 
 
 # ------------------------------------------------------------------ analytics

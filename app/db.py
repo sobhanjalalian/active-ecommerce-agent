@@ -144,6 +144,45 @@ promotion_events = Table(
     UniqueConstraint("promotion_id", "event_type", "observation_id", name="uq_promotion_event"),
 )
 
+keyword_rankings = Table(
+    "keyword_rankings", metadata,
+    Column("ranking_id", Integer, primary_key=True, autoincrement=True),
+    Column("run_id", String(40), ForeignKey("ingestion_runs.run_id"), nullable=False),
+    Column("raw_id", Integer, ForeignKey("raw_records.raw_id")),
+    Column("platform", String(20), nullable=False),
+    Column("keyword", String(200), nullable=False),          # the search word, as typed
+    Column("platform_product_id", String(80), nullable=False),
+    Column("product_id", String(40)),                       # internal catalogue id (null = unmatched)
+    Column("title", Text),
+    Column("brand", String(120)),
+    Column("rank", Integer, nullable=False),                # position the shop served, 1 = first
+    Column("is_sponsored", Boolean, nullable=False, default=False),
+    Column("observed_at", TS, nullable=False),
+    Column("source_url", Text),
+    Column("origin", String(12), nullable=False),
+    UniqueConstraint("platform", "keyword", "platform_product_id", "observed_at", name="uq_keyword_ranking_natural"),
+    Index("ix_kw_lookup", "platform", "keyword", "observed_at"),
+)
+
+media_placements = Table(
+    "media_placements", metadata,
+    Column("placement_id", Integer, primary_key=True, autoincrement=True),
+    Column("run_id", String(40), ForeignKey("ingestion_runs.run_id"), nullable=False),
+    Column("raw_id", Integer, ForeignKey("raw_records.raw_id")),
+    Column("platform", String(20), nullable=False),
+    Column("placement_type", String(20), nullable=False),    # slider_a/b/c | carousel | store_banner | keyword | other
+    Column("page", String(120)),                             # home, a category or store slug
+    Column("position", Integer),                             # place inside the slot, 1 = first; null = not known
+    Column("advertiser", String(120)),                       # brand whose banner it is; null = not read
+    Column("title", Text),                                   # banner text
+    Column("target_url", Text),
+    Column("image_url", Text),
+    Column("evidence_uri", Text),                            # screenshot / saved file that shows it
+    Column("observed_at", TS, nullable=False),
+    Column("origin", String(12), nullable=False),
+    Index("ix_placements_lookup", "platform", "observed_at"),
+)
+
 # ------------------------------------------------------------------ performance
 media_performance_daily = Table(
     "media_performance_daily", metadata,

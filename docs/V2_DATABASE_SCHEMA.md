@@ -12,6 +12,8 @@ All timestamps UTC (`DateTime(timezone=True)`); SQLite returns them naive and `a
 | discount_policies | approved discount caps | PK policy_id |
 | promotions | displayed-discount promotions | index (platform, platform_product_id, status) |
 | promotion_events | promotion history | UNIQUE (promotion_id, event_type, observation_id) |
+| keyword_rankings | position of each product in the results of a search word (one run = one look); migration 0002 | UNIQUE (platform, keyword, platform_product_id, observed_at); index (platform, keyword, observed_at); FK run_id, raw_id |
+| media_placements | banner / slider / carousel / store-banner slots as seen (not as bought): type, page, position, advertiser, evidence file; migration 0003 | index (platform, observed_at); FK run_id, raw_id; duplicates are caught by the import, not by a unique key (position may be empty) |
 | media_performance_daily | spend, impressions, clicks, attributed sales, method | UNIQUE (platform, campaign_id, date) |
 | budget_optimization_runs | inputs + all scenario results | PK opt_id |
 | recommendations | agent output + human decision | UNIQUE dedup_key; index approval_status |
@@ -21,7 +23,7 @@ Nullable numeric columns mean *not reported*; 0 means *reported as zero*.
 
 ## Not created yet (from the brief's list)
 platforms/brands/products catalogue, platform_products, product_matches, users/roles/permissions,
-media_placements, media_evidence, keyword_rankings, cross_sell_observations, sales_daily, budget_envelopes,
+media_evidence, cross_sell_observations, sales_daily, budget_envelopes,
 notifications. They will be added with the features that use them, each as a new Alembic revision.
 
 ## V1 data

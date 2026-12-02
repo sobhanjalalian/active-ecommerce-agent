@@ -11,6 +11,7 @@ from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 from app.config import PLATFORMS, env
+from app.media.model import PLACEMENT_TYPES
 
 IMPORT_TZ = ZoneInfo(env("IMPORT_TIMEZONE", "Asia/Tehran"))   # for timestamps without an offset
 ATTRIBUTION_METHODS = ("platform_reported", "click_based", "view_based", "campaign_level", "manual", "unknown")
@@ -190,8 +191,47 @@ def _discount_policy(r: _Row, _max_discount: float) -> dict:
     return out
 
 
+def _media_placement(r: _Row, _max_discount: float) -> dict:
+    out = {
+        "platform": r.platform(),
+        "placement_type": r.choice("placement_type", tuple(PLACEMENT_TYPES) + ("other",), required=True),
+        "page": r.text("page"),
+        "position": r.number("position", integer=True, min_value=1),
+        "advertiser": r.text("advertiser"),
+        "title": r.text("title"),
+        "target_url": r.text("target_url"),
+        "image_url": r.text("image_url"),
+        "evidence_uri": r.text("evidence_uri"),
+        "observed_at": r.timestamp("observed_at", required=True),
+    }
+    if out["advertiser"] is None and out["title"] is None:
+        r.issues.append(Issue("advertiser", "missing", "neither advertiser nor banner title: nothing says whose banner it is"))
+    return out
+
+
+def _keyword_ranking(r: _Row, _max_discount: float) -> dict:
+    kw = r.text("keyword", required=True)
+    out = {
+        "platform": r.platform(),
+        "keyword": " ".join(kw.split()) if kw else None,
+        "platform_product_id": r.text("platform_product_id", required=True),
+        "product_id": r.text("product_id"),
+        "title": r.text("title"),
+        "brand": r.text("brand"),
+        "rank": r.number("rank", required=True, integer=True, min_value=1),
+        "is_sponsored": str(r.text("is_sponsored") or "false").lower() in ("1", "true", "yes"),
+        "observed_at": r.timestamp("observed_at", required=True),
+        "source_url": r.text("source_url"),
+    }
+    if out["keyword"] and len(out["keyword"]) > 200:
+        r.issues.append(Issue("keyword", "range", "search word longer than 200 characters"))
+    return out
+
+
 DATASETS = {
     "product_observations": (_product_observation, ("platform", "platform_product_id", "observed_at")),
+    "media_placements": (_media_placement, ("platform", "placement_type", "page", "position", "observed_at")),
+    "keyword_rankings": (_keyword_ranking, ("platform", "keyword", "platform_product_id", "observed_at")),
     "media_performance": (_media_performance, ("platform", "campaign_id", "date")),
     "discount_policies": (_discount_policy, ("policy_id",)),
 }
