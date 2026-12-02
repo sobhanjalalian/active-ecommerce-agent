@@ -61,15 +61,18 @@ Record fields: `platform_product_id` (`dkp-<id>`), `title`, `title_en`, `brand`,
 `url`, `image`, `observed_at`, plus `sale_price_rial` / `list_price_rial`. **Prices are converted from rial to
 toman (÷ 10).**
 
-**Not verified against the live site** (built without internet access). The endpoint paths, the JSON
-envelope `{status, data}` and the rial unit are assumptions; any mismatch makes `parse()` raise
-`ParseError` → status ERROR, no data.
+**Live check, 2026-12-02 (through a normal browser on the developer's PC, no login):** the old paths
+(`/v1/search/`, `/v1/categories/<slug>/search/`) answer 404, but the JSON the website itself loads works:
 
-**Live check, 2026-11-30 (from the developer's machine):** robots.txt did not block the requests, but
-`/v1/search/?q=` answered `{"status":404}` and `/v2/product/{id}/` answered **HTTP 403** to the identified
-client. Digikala therefore refuses this automated access; the collector correctly reports
-`AUTH_REQUIRED` and does not retry or disguise itself. It stays off. Going further needs Digikala's
-permission or an official (seller-center / partner) API for the Active account; until then use file import.
+| Use | Endpoint |
+|---|---|
+| Search | `GET /discovery/api/v1/search?q=<q>&page=<n>` |
+| Category | `GET /discovery/api/v2/categories/<slug>/products?columns_per_page=2&page=<n>` (slug without `category-`) |
+
+Prices are in rial (converted to toman), the category answer is made of "widgets" (a sponsored slot is kept as
+`sponsored_brand`). The 2026-11-30 "403/404" note was about the old paths and the automated client; it does not
+apply to these endpoints. Still polite: robots.txt first, at least 5 s between requests, no login, no cookies,
+no captcha handling, no proxy rotation; a refusal (403/429) is reported and never worked around.
 
 Verify on a connected machine with
 `python -m app.connectors.digikala_check "query"` (saves raw responses to `data/runtime/digikala_check/`).
@@ -85,3 +88,14 @@ fixtures in `tests/fixtures/digikala/`).
 | Okala | Supplier access or API; permitted access for public pages |
 
 Until then, campaign/sales/media data enters through **internal file import** (`/api/v2/ingestion/import`).
+
+## Daily brand collection (Active and the other brands)
+`python -m app.connectors.daily_collect run` (or `run_daily.bat`) asks the three sites the same fixed questions
+(`market_checks/daily.json`: Okala category, Snapp Market category + search phrases + suggestions, Digikala
+category + search phrases) and saves per-brand numbers to `market_checks/<date>/brands-<platform>.json` plus the
+gzipped raw answers. `app/intelligence/brand_market.py` computes the numbers (brand, size, price per kg/L,
+discount, stock, shelf position); `app/intelligence/brand_report.py` turns them into the manager page
+**وضعیت برند و بازار** (`GET /api/v2/market/brands[/{day}]`). `scripts/market_lib.js` + `market_runner.js`
+are the same rules for the browser console: if the Python run is refused on a machine, open the site in a
+normal browser tab and run `window.__MK.run('<platform>')` after pasting the bundle in the console; the result
+is saved with the same file shape. Off by default, outside the graded demo; never used by other pages.

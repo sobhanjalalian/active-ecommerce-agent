@@ -1,0 +1,29 @@
+{
+  "brand": "اکتیو",
+  "keywords": [
+    "مایع لباسشویی",
+    "مایع لباسشویی کودک",
+    "پودر لباسشویی",
+    "اکتیو",
+    "مایع لباسشویی اکتیو",
+    "مایع لباسشویی مشکی"
+  ],
+  "okala": {
+    "category": "textile-detergent"
+  },
+  "snappmarket": {
+    "category": "tissues-household-cleaning",
+    "sub_category": "laundry-detergent",
+    "category_pages": 6,
+    "keyword_pages": 3,
+    "suggest": [
+      "مایع لباسشویی",
+      "اکتیو"
+    ]
+  },
+  "digikala": {
+    "category": "clothes-detergents",
+    "category_pages": 8,
+    "keyword_pages": 2
+  }
+}

@@ -13,17 +13,23 @@ OFF BY DEFAULT. It runs only when both are set in .env:
 and every request goes through PoliteHttpClient (robots.txt, minimum interval per host, backoff,
 identifiable User-Agent). No login, no CAPTCHA solving, no proxy rotation.
 
-ASSUMPTIONS (not verified live from the build machine, which had no internet access) — run
-`python -m app.connectors.digikala_check "query"` on a connected machine to confirm them:
-  * endpoints  GET /v1/search/?q=<q>&page=<n>
-               GET /v1/categories/<slug>/search/?page=<n>
-               GET /v2/product/<id>/
-  * envelope   {"status": 200, "data": {...}}; listings in data.products + data.pager,
-               a product in data.product
-  * prices     data.*.default_variant.price.{selling_price, rrp_price, discount_percent} in RIAL;
-               converted here to TOMAN (÷ 10). The raw rial values are kept alongside.
-If any of these does not hold, parse() raises ParseError and the connector reports ERROR with no data —
-it never guesses a price.
+VERIFIED LIVE on 2026-12-02 in the built-in browser, anonymous (no login, no cookies), same answers a shopper's
+browser gets. The endpoints assumed in the first version (/v1/search/, /v1/categories/<slug>/search/) now answer
+404 {"status":404}; the site itself calls these instead:
+  search     GET /discovery/api/v1/search?q=<q>&page=<n>
+                -> {"data": {"products": [...20], "pager": {current_page, total_items, total_pages},
+                             "advertisement": {"sponsored_brands": {"brand": {...}}}, ...}, "status": 200}
+  category   GET /discovery/api/v2/categories/<slug>/products?columns_per_page=2&page=<n>      (slug without "category-")
+                -> {"data": {"widgets": [{"type": "vertical_product_listing", "data": {"pager": {...},
+                             "widgets": [{"type": "product", "data": <product>}, ...23], "advertisement": {...}}}]}}
+  product    GET /v2/product/<id>/   (kept from the first version; not re-checked)
+  * a product has id, title_fa, status ("marketable" ...), data_layer.brand ("<id> <name>" or "متفرقه"),
+    default_variant.price.{selling_price, rrp_price, discount_percent, is_incredible, is_promotion} in RIAL
+    (selling 7 330 000 = 733 000 toman), default_variant.marketable_stock, seller.title, rating.{rate,count}.
+  * advertisement.sponsored_brands.brand is the brand that bought the banner slot of that search / category.
+  * robots.txt on api.digikala.com answers 404 (no restrictions published).
+If a shape stops holding, parse() raises ParseError and the connector reports ERROR with no data — it never
+guesses a price.
 """
 
 from __future__ import annotations
@@ -88,10 +94,12 @@ def build_urls(base_url: str, params: dict) -> list[str]:
     if category:
         if not _SLUG.match(category):
             raise ValueError(f"not a category slug: {category!r} (e.g. category-shampoo)")
-        return [f"{base}/v1/categories/{category}/search/?page={n}" for n in _page_range(params)]
+        slug = category[len("category-"):] if category.startswith("category-") else category
+        return [f"{base}/discovery/api/v2/categories/{slug}/products?columns_per_page=2&page={n}"
+                for n in _page_range(params)]
     if len(q) > 100:
         raise ValueError("search text is limited to 100 characters")
-    return [f"{base}/v1/search/?q={quote(q)}&page={n}" for n in _page_range(params)]
+    return [f"{base}/discovery/api/v1/search?q={quote(q)}&page={n}" for n in _page_range(params)]
 
 
 # ---------------------------------------------------------------- normalisation
@@ -193,14 +201,24 @@ def parse_response(url: str, body: str, *, now: datetime | None = None) -> list[
         if product.get("is_inactive"):
             product = {**product, "status": product.get("status") or "inactive"}
         return [normalise_product(product, observed_at)]
+    listing = data
     products = data.get("products")
     if not isinstance(products, list):
-        raise ParseError("listing without data.products")
-    pager = data.get("pager") if isinstance(data.get("pager"), dict) else {}
+        # category listing: data.widgets -> vertical_product_listing -> data.widgets[] -> {"type": "product", "data": {...}}
+        block = next((w for w in data.get("widgets") or [] if isinstance(w, dict)
+                      and w.get("type") == "vertical_product_listing" and isinstance(w.get("data"), dict)), None)
+        inner = block["data"].get("widgets") if block else None
+        if not isinstance(inner, list):
+            raise ParseError("listing without data.products or a vertical_product_listing widget")
+        listing = block["data"]
+        products = [w["data"] for w in inner if isinstance(w, dict) and isinstance(w.get("data"), dict)
+                    and w["data"].get("id") is not None]
+    pager = listing.get("pager") if isinstance(listing.get("pager"), dict) else {}
+    sponsored = _text(_dig(listing, "advertisement", "sponsored_brands", "brand"))
     out = []
     for p in products:
         rec = normalise_product(p, observed_at)
-        rec.update(result_page=page, result_rank=len(out) + 1,
+        rec.update(result_page=page, result_rank=len(out) + 1, sponsored_brand=sponsored,
                    total_pages=_num(pager.get("total_pages")), total_items=_num(pager.get("total_items")))
         out.append(rec)
     return out

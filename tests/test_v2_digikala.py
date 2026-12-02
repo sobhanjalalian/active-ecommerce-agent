@@ -29,9 +29,10 @@ PRODUCT = (FIX / "product_1001.json").read_text(encoding="utf-8")
 def test_urls_for_search_category_and_products():
     u = dk.build_urls("https://api.digikala.com/", {"q": "شامپو اکتیو", "pages": 2})
     assert len(u) == 2 and u[1].endswith("&page=2")
-    assert unquote(u[0]) == "https://api.digikala.com/v1/search/?q=شامپو اکتیو&page=1"
+    assert unquote(u[0]) == "https://api.digikala.com/discovery/api/v1/search?q=شامپو اکتیو&page=1"
     assert dk.build_urls("", {"category": "category-shampoo"}) == \
-        ["https://api.digikala.com/v1/categories/category-shampoo/search/?page=1"]
+        ["https://api.digikala.com/discovery/api/v2/categories/shampoo/products?columns_per_page=2&page=1"]
+    assert dk.build_urls("", {"category": "clothes-detergents", "pages": 2})[1].endswith("clothes-detergents/products?columns_per_page=2&page=2")
     assert dk.build_urls("https://api.digikala.com", {"product_ids": ["dkp-12", 34, "12"]}) == \
         ["https://api.digikala.com/v2/product/12/", "https://api.digikala.com/v2/product/34/"]
 
@@ -111,7 +112,7 @@ def test_enabled_search_any_query_and_capability_filters(monkeypatch):
     c, calls = _connector(monkeypatch, _json)
     r = c.fetch_search_results(q="مسواک")                    # any product, not only Active
     assert r.status == AccessStatus.AVAILABLE and len(r.records) == 3
-    assert calls[0].endswith("/robots.txt") and "/v1/search/" in calls[1]
+    assert calls[0].endswith("/robots.txt") and "/discovery/api/v1/search" in calls[1]
     assert [x["platform_product_id"] for x in c.fetch_prices(q="مسواک").records] == ["dkp-1001", "dkp-1002"]
     assert [x["platform_product_id"] for x in c.fetch_promotions(q="مسواک").records] == ["dkp-1001"]
     assert len(c.fetch_availability(q="مسواک").records) == 3

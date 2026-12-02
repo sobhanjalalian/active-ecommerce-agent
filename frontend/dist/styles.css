@@ -335,7 +335,7 @@ html[lang=en] { --font: "Geist", "Vazirmatn", system-ui, "Segoe UI", sans-serif;
 .brief li a { color: var(--ink-2); }
 .brief li a:hover { color: var(--brand); }
 .brief .note { color: var(--amber); font-size: 13px; }
-.brief ol { list-style: persian; }
+.brief ol { list-style: decimal; }
 
 /* language model: status, ask box, author badge */
 .llm-meta { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--ink-2); line-height: 1.7; }
@@ -449,3 +449,10 @@ html[lang=en] { --font: "Geist", "Vazirmatn", system-ui, "Segoe UI", sans-serif;
 /* approval list on the dashboard */
 .rail .item { border-radius: 14px; }
 .rail .item .go { margin-top: 10px; }
+
+/* brand and market page */
+.tbl tr.own td { background: var(--brand-soft); }
+.mini { display: inline-block; width: 70px; height: 7px; border-radius: 4px; background: var(--line-2); vertical-align: middle; overflow: hidden; margin-inline-end: 6px; }
+.mini i { display: block; height: 100%; background: var(--brand); border-radius: 4px; }
+.tbl .pos { color: var(--red); font-weight: 600; } .tbl .neg { color: var(--green); font-weight: 600; }
+.notes { padding: 10px 14px 14px; color: var(--muted); font-size: 12.5px; line-height: 1.8; }

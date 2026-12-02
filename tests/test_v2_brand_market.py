@@ -1,0 +1,214 @@
+"""Brand view of the market: brand detection, sizes, kinds, aggregation, the stored snapshot, and the report.
+No internet. The Python rules and the console version (scripts/market_lib.js) must give the same numbers."""
+
+import json
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from app.connectors import digikala_public as dk
+from app.connectors import okala_public as ok
+from app.connectors import snappmarket_public as sm
+from app.intelligence import brand_market as bm
+
+ROOT = Path(__file__).resolve().parents[1]
+FIX = Path(__file__).parent / "fixtures" / "market"
+OKALA = (FIX / "okala_nearby.json").read_text(encoding="utf-8")
+SNAPP = (FIX / "snapp_category.json").read_text(encoding="utf-8")
+DK_SEARCH = (FIX / "digikala_search_v1.json").read_text(encoding="utf-8")
+DK_CAT = (FIX / "digikala_category_v2.json").read_text(encoding="utf-8")
+
+OK_URL = "https://apigateway.okala.com/api/unicorn/v2/products/nearby?slug=textile-detergent&lat=35.7&lon=51.4"
+SM_URL = "https://svc.snapp.market/express-search/v1/pb/products?category_slug=x&page=0&size=50&lat=35.7&long=51.4"
+DK_SEARCH_URL = "https://api.digikala.com/discovery/api/v1/search?q=x&page=1"
+DK_CAT_URL = "https://api.digikala.com/discovery/api/v2/categories/clothes-detergents/products?columns_per_page=2&page=1"
+
+
+def offers(platform, url, body):
+    parse = {"okala": ok, "snappmarket": sm, "digikala": dk}[platform].parse_response
+    return bm.offers_from_records(platform, parse(url, body))
+
+
+# ---------------------------------------------------------------- brand, size, kind
+@pytest.mark.parametrize("field,title,brand", [
+    ("اکتیو", "هر عنوان", "اکتیو"),
+    ("7001 پرسیل", "x", "پرسیل"),                                   # Digikala: "<id> <name>"
+    ("متفرقه", "مایع لباسشویی جنرال اکتیو 2500 گرم", "اکتیو"),        # no brand field: the title decides
+    ("", "مایع اکتیو امو 1.1 کیلوگرم", "امو"),                       # "Active Emo" is Emo's product
+    (None, "مایع لباسشویی بدون نام برند", bm.OTHER),
+    ("امو", "مایع اکتیو", "امو"),                                    # the site's own field wins over the title
+    ("برف", "x", "برف"), ("سوپر برف", "x", "برف"),
+    ("مشکين", "x", "مشکین"),                                         # Arabic ye is written as Persian ye
+])
+def test_brand_of(field, title, brand):
+    assert bm.brand_of(field, title) == brand
+
+
+def test_brand_names_are_whole_words_only():
+    assert bm.brand_of("", "پودر تستی ویژه") == bm.OTHER            # "تست" inside another word is not the brand تست
+    assert bm.brand_of("", "پودر تست 500 گرم") == "تست"
+
+
+@pytest.mark.parametrize("title,size", [
+    ("مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر", (2.5, 1)),
+    ("مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی", (2.5, 2)),
+    ("پودر ۵۰۰ گرمی", (0.5, 1)),
+    ("مایع 1.5 کیلوگرمی", (1.5, 1)),
+    ("مایع لباسشویی 2.5 لیتری سه عددی", (2.5, 1)),
+    ("پودر لباسشویی اکتیو کد 001", None),
+])
+def test_parse_size(title, size):
+    assert bm.parse_size(title) == size
+
+
+def test_unit_price_is_per_kilo_or_litre():
+    assert bm.unit_price(733_000, "مایع 2500 میلی لیتر") == pytest.approx(293_200)
+    assert bm.unit_price(1_410_000, "مایع 2500 گرم بسته 2 عددی") == pytest.approx(282_000)
+    assert bm.unit_price(100, "بدون اندازه") is None
+
+
+@pytest.mark.parametrize("title,kind", [
+    ("مایع لباسشویی اکتیو 2500 گرم", "liquid"), ("مایع لباسشویی کودک مای بیبی", "liquid_baby"),
+    ("پودر ماشین لباسشویی اکتیو", "powder"), ("مایع نرم کننده حوله و لباس", "softener"),
+    ("پودر لکه بر لباس ونیش", "stain"), ("قرص ماشین لباسشویی", "pods"), ("پاد ماشین لباسشویی", "pods"),
+    ("اسپری ضد چروک", "other"),
+])
+def test_kind_of(title, kind):
+    assert bm.kind_of(title) == kind
+
+
+# ---------------------------------------------------------------- the three sites -> offers
+def test_okala_offers_use_site_brand_field_toman_and_stock():
+    o = offers("okala", OK_URL, OKALA)
+    assert len(o) == 48 and {x["av"] for x in o} == {"in", "out"}
+    assert sum(x["av"] == "out" for x in o) == 1
+    assert all(x["sale"] and x["sale"] < 10_000_000 for x in o)        # rial / 10 = toman, not rial
+    assert {x["store"] for x in o} and len({x["store"] for x in o}) == 4
+
+
+def test_snapp_offers_have_no_brand_field_so_the_title_decides():
+    o = offers("snappmarket", SM_URL, SNAPP)
+    assert len(o) == 40 and o[0]["rank"] == 1 and o[-1]["rank"] == 40
+    assert all(x["av"] == "?" for x in o)
+    assert any(x["brand"] == "اکتیو" for x in o) and any(x["brand"] == "پرسیل" for x in o)
+
+
+def test_digikala_offers_search_and_category_shapes_give_the_same_products():
+    a, b = offers("digikala", DK_SEARCH_URL, DK_SEARCH), offers("digikala", DK_CAT_URL, DK_CAT)
+    assert len(a) == len(b) == 7
+    assert [(x["brand"], x["sale"], x["list"], x["av"], x["rank"]) for x in a] == \
+           [(x["brand"], x["sale"], x["list"], x["av"], x["rank"]) for x in b]
+    assert a[0]["sale"] == 733_000 and a[0]["list"] == 765_000          # rial / 10
+    assert a[2]["brand"] == "اکتیو" and a[2]["list"] is None            # brand field says "متفرقه": title decides; no discount
+    assert a[5]["brand"] == "امو"
+    assert a[4]["av"] == "out" and a[6]["av"] == "out" and a[6]["sale"] is None   # default_variant == []
+
+
+def test_digikala_sponsored_brand_is_kept():
+    recs = dk.parse_response(DK_CAT_URL, DK_CAT)
+    assert {r["sponsored_brand"] for r in recs} == {"سافتلن"}
+    assert (recs[0]["total_items"], recs[0]["total_pages"]) == (3743, 100)
+
+
+# ---------------------------------------------------------------- aggregation
+def test_aggregate_digikala_fixture():
+    a = bm.aggregate_all(offers("digikala", DK_SEARCH_URL, DK_SEARCH))
+    act = a["brands"]["اکتیو"]
+    # 1001 (brand field), 1003 (field says "misc": the title names Active), 1007 (out of stock, no price)
+    assert (act["n"], act["products"], act["disc"], act["disc_pct"]) == (3, 3, 1, 4.2)
+    assert act["sale_med"] == 1_071_500 and act["rank_best"] == 1 and act["in_n"] == 2 and act["out_n"] == 1
+    assert a["brands"]["پرسیل"]["disc_pct"] == 25.0
+    assert a["kinds"]["liquid"]["brands"]["اکتیو"]["n"] == 3
+    assert a["kind_counts"]["powder"] == 1 and a["kind_counts"]["liquid_baby"] == 1
+
+
+def test_discount_is_never_invented_and_median_is_over_discounted_offers_only():
+    L = [bm.offer("ب", "x", 80, 100, "in", 1), bm.offer("ب", "x", 90, 90, "in", 2), bm.offer("ب", "x", 120, 100, "in", 3)]
+    b = bm.aggregate(L)["brands"]["ب"]
+    assert b["disc"] == 1 and b["disc_pct"] == 20.0 and b["top10"] == 3
+
+
+def test_compact_keeps_the_own_brand_even_when_it_is_small():
+    L = [bm.offer(f"b{i}", "x", 10, None, "in", i + 1) for i in range(20) for _ in range(3)] + [bm.offer(bm.OWN, "x", 9, None, "in", 99)]
+    s = bm.scope(L)
+    assert len(s["brands"]) == 15 and bm.OWN in s["brands"]
+    assert len(s["brands"][bm.OWN]) == len(bm.FIELDS)
+
+
+# ---------------------------------------------------------------- the console version gives the same numbers
+NODE = shutil.which("node")
+
+
+@pytest.mark.skipif(NODE is None, reason="node is not installed")
+def test_python_and_console_version_agree():
+    js = r"""
+global.window = globalThis; require(process.argv[1]);
+const fs = require('fs'); const F = process.argv[2];
+const rd = (n) => JSON.parse(fs.readFileSync(F + '/' + n, 'utf8'));
+const sets = {
+  okala: MK.parseOkala(rd('okala_nearby.json')),
+  snappmarket: MK.parseSnapp(rd('snapp_category.json'), 0),
+  digikala: MK.parseDigikalaSearch(rd('digikala_search_v1.json'), 0).offers,
+  digikala_cat: MK.parseDigikalaCategory(rd('digikala_category_v2.json'), 0).offers,
+};
+const out = {};
+for (const [k, o] of Object.entries(sets)) out[k] = { agg: MK.aggregateAll(o), act: MK.productsOf(o, MK.OWN), top: MK.topOf(o, 10), kinds: o.map(x => x.kind), brands: o.map(x => x.brand) };
+out.titles = ["مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر", "مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی", "قرص ماشین لباسشویی", "پاد ماشین لباسشویی", "پودر ۵۰۰ گرمی"].map(t => [MK.parseSize(t), MK.kindOf(t)]);
+console.log(JSON.stringify(out));
+"""
+    res = subprocess.run([NODE, "-e", js, str(ROOT / "scripts" / "market_lib.js"), str(FIX)], capture_output=True, text=True, check=True)
+    got = json.loads(res.stdout)
+    py = {"okala": offers("okala", OK_URL, OKALA), "snappmarket": offers("snappmarket", SM_URL, SNAPP),
+          "digikala": offers("digikala", DK_SEARCH_URL, DK_SEARCH), "digikala_cat": offers("digikala", DK_CAT_URL, DK_CAT)}
+    for k, o in py.items():
+        a, b = json.loads(json.dumps(bm.aggregate_all(o))), got[k]["agg"]
+        assert a == b, k
+        assert [r for r in bm.products_of(o)] == sorted(got[k]["act"], key=lambda r: (-r["n"], r["title"])), k
+        assert sorted(bm.top_of(o), key=lambda r: r[0]) == got[k]["top"], k
+        assert [x["kind"] for x in o] == got[k]["kinds"] and [x["brand"] for x in o] == got[k]["brands"], k
+    for t, (size, kind) in zip(["مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر", "مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی",
+                                "قرص ماشین لباسشویی", "پاد ماشین لباسشویی", "پودر ۵۰۰ گرمی"], got["titles"]):
+        s = bm.parse_size(t)
+        assert (None if s is None else {"amt": s[0], "pack": s[1]}) == size and bm.kind_of(t) == kind
+
+
+# ---------------------------------------------------------------- the manager report (stored day 2026-12-02)
+from app.intelligence import brand_report as br  # noqa: E402
+
+BASE = ROOT / "market_checks"
+DAY = "2026-12-02"
+
+
+def _report():
+    if not (BASE / DAY / "brands-okala.json").exists():
+        pytest.skip("no stored brand collection")
+    return br.report(DAY, BASE)
+
+
+def test_report_has_three_platforms_and_own_row_in_each_league():
+    rep = _report()
+    assert [p["platform"] for p in rep["platforms"]] == ["okala", "snappmarket", "digikala"]
+    for p in rep["platforms"]:
+        lg = rep["league"][p["platform"]]["liquid"]
+        own = [r for r in lg["rows"] if r["own"]]
+        assert len(own) == 1 and own[0]["brand"] == "اکتیو" and own[0]["price_index"] == 100
+        assert 0 < sum(r["share"] for r in lg["rows"]) <= 100.5   # only the biggest brands are listed
+
+
+def test_report_insights_are_plain_latin_digit_sentences_without_unknown_brand_as_rival():
+    rep = _report()
+    assert rep["insights"] and {i["tone"] for i in rep["insights"]} <= {"warn", "good", "info"}
+    for i in rep["insights"]:
+        assert not any(c in "۰۱۲۳۴۵۶۷۸۹" for c in i["text"])
+        assert "سایر/نامشخص" not in i["text"]
+    assert rep["insights"][0]["tone"] == "warn" or all(i["tone"] != "warn" for i in rep["insights"])
+
+
+def test_report_changes_need_two_days_and_missing_day_is_an_error():
+    rep = _report()
+    if rep["previous"] is None:
+        assert rep["changes"] == []
+    with pytest.raises(FileNotFoundError):
+        br.report("2000-01-01", BASE)

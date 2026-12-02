@@ -1,0 +1,280 @@
+{
+ "status": 200,
+ "data": {
+  "widgets": [
+   {
+    "type": "vertical_product_listing",
+    "data": {
+     "pager": {
+      "current_page": 1,
+      "total_items": 3743,
+      "total_pages": 100
+     },
+     "advertisement": {
+      "sponsored_brands": {
+       "brand": {
+        "id": 6621,
+        "code": "softlan",
+        "title_fa": "سافتلن",
+        "title_en": "Softlan"
+       }
+      }
+     },
+     "widgets": [
+      {
+       "type": "product",
+       "data": {
+        "id": 1001,
+        "title_fa": "مایع لباسشویی اکتیو مدل 020 وزن 2500 میلی لیتر",
+        "title_en": "",
+        "url": {
+         "base": null,
+         "uri": "/product/dkp-1001/x"
+        },
+        "status": "marketable",
+        "data_layer": {
+         "brand": "اکتیو",
+         "category": "[HC,شوینده]"
+        },
+        "rating": {
+         "rate": 80.5,
+         "count": 120
+        },
+        "badges": [],
+        "default_variant": {
+         "id": 10010,
+         "status": "marketable",
+         "marketable_stock": 40,
+         "seller": {
+          "id": 1,
+          "title": "فروشگاه نمونه"
+         },
+         "price": {
+          "selling_price": 7330000,
+          "rrp_price": 7650000,
+          "discount_percent": 4,
+          "is_incredible": false,
+          "is_promotion": true
+         }
+        }
+       }
+      },
+      {
+       "type": "product",
+       "data": {
+        "id": 1002,
+        "title_fa": "مایع لباسشویی پرسیل مدل جلا وزن 2.7 کیلوگرم",
+        "title_en": "",
+        "url": {
+         "base": null,
+         "uri": "/product/dkp-1002/x"
+        },
+        "status": "marketable",
+        "data_layer": {
+         "brand": "7001 پرسیل",
+         "category": "[HC,شوینده]"
+        },
+        "rating": {
+         "rate": 80.5,
+         "count": 120
+        },
+        "badges": [],
+        "default_variant": {
+         "id": 10020,
+         "status": "marketable",
+         "marketable_stock": 40,
+         "seller": {
+          "id": 1,
+          "title": "فروشگاه نمونه"
+         },
+         "price": {
+          "selling_price": 9000000,
+          "rrp_price": 12000000,
+          "discount_percent": 25,
+          "is_incredible": false,
+          "is_promotion": true
+         }
+        }
+       }
+      },
+      {
+       "type": "product",
+       "data": {
+        "id": 1003,
+        "title_fa": "مایع لباسشویی جنرال اکتیو -2500 گرم بسته 2 عددی",
+        "title_en": "",
+        "url": {
+         "base": null,
+         "uri": "/product/dkp-1003/x"
+        },
+        "status": "marketable",
+        "data_layer": {
+         "brand": "متفرقه",
+         "category": "[HC,شوینده]"
+        },
+        "rating": {
+         "rate": 80.5,
+         "count": 120
+        },
+        "badges": [],
+        "default_variant": {
+         "id": 10030,
+         "status": "marketable",
+         "marketable_stock": 40,
+         "seller": {
+          "id": 1,
+          "title": "فروشگاه نمونه"
+         },
+         "price": {
+          "selling_price": 14100000,
+          "rrp_price": 14100000,
+          "discount_percent": null,
+          "is_incredible": false,
+          "is_promotion": false
+         }
+        }
+       }
+      },
+      {
+       "type": "product",
+       "data": {
+        "id": 1004,
+        "title_fa": "پودر لباسشویی سافتلن 500 گرمی",
+        "title_en": "",
+        "url": {
+         "base": null,
+         "uri": "/product/dkp-1004/x"
+        },
+        "status": "marketable",
+        "data_layer": {
+         "brand": "6621 سافتلن",
+         "category": "[HC,شوینده]"
+        },
+        "rating": {
+         "rate": 80.5,
+         "count": 120
+        },
+        "badges": [],
+        "default_variant": {
+         "id": 10040,
+         "status": "marketable",
+         "marketable_stock": 40,
+         "seller": {
+          "id": 1,
+          "title": "فروشگاه نمونه"
+         },
+         "price": {
+          "selling_price": 2390000,
+          "rrp_price": 2390000,
+          "discount_percent": null,
+          "is_incredible": false,
+          "is_promotion": false
+         }
+        }
+       }
+      },
+      {
+       "type": "product",
+       "data": {
+        "id": 1005,
+        "title_fa": "مایع لباسشویی کودک مای بیبی 1 لیتر",
+        "title_en": "",
+        "url": {
+         "base": null,
+         "uri": "/product/dkp-1005/x"
+        },
+        "status": "out_of_stock",
+        "data_layer": {
+         "brand": "مای بیبی",
+         "category": "[HC,شوینده]"
+        },
+        "rating": {
+         "rate": 80.5,
+         "count": 120
+        },
+        "badges": [],
+        "default_variant": {
+         "id": 10050,
+         "status": "out_of_stock",
+         "marketable_stock": 0,
+         "seller": {
+          "id": 1,
+          "title": "فروشگاه نمونه"
+         },
+         "price": {
+          "selling_price": 4800000,
+          "rrp_price": 4800000,
+          "discount_percent": null,
+          "is_incredible": false,
+          "is_promotion": false
+         }
+        }
+       }
+      },
+      {
+       "type": "product",
+       "data": {
+        "id": 1006,
+        "title_fa": "مایع لباسشویی اکتیو امو 1.1 کیلوگرم",
+        "title_en": "",
+        "url": {
+         "base": null,
+         "uri": "/product/dkp-1006/x"
+        },
+        "status": "marketable",
+        "data_layer": {
+         "brand": "متفرقه",
+         "category": "[HC,شوینده]"
+        },
+        "rating": {
+         "rate": 80.5,
+         "count": 120
+        },
+        "badges": [],
+        "default_variant": {
+         "id": 10060,
+         "status": "marketable",
+         "marketable_stock": 40,
+         "seller": {
+          "id": 1,
+          "title": "فروشگاه نمونه"
+         },
+         "price": {
+          "selling_price": 2280000,
+          "rrp_price": 2560000,
+          "discount_percent": 11,
+          "is_incredible": false,
+          "is_promotion": true
+         }
+        }
+       }
+      },
+      {
+       "type": "product",
+       "data": {
+        "id": 1007,
+        "title_fa": "مایع لباسشویی سرخابی اکتیو 2500 گرم",
+        "title_en": "",
+        "url": {
+         "base": null,
+         "uri": "/product/dkp-1007/x"
+        },
+        "status": "out_of_stock",
+        "data_layer": {
+         "brand": "اکتیو",
+         "category": "[HC,شوینده]"
+        },
+        "rating": {
+         "rate": 80.5,
+         "count": 120
+        },
+        "badges": [],
+        "default_variant": []
+       }
+      }
+     ]
+    }
+   }
+  ]
+ }
+}

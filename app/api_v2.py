@@ -271,6 +271,23 @@ def market_snapshot(day: str = Path_(..., pattern=r"^\d{4}-\d{2}-\d{2}$")):
     return json.loads(f.read_text(encoding="utf-8"))
 
 
+@router.get("/market/brands")
+def market_brand_days():
+    """Days with a brand collection (python -m app.connectors.daily_collect run), newest first."""
+    from app.intelligence import brand_report as br
+    return br.days()
+
+
+@router.get("/market/brands/{day}")
+def market_brand_report(day: str = Path_(..., pattern=r"^\d{4}-\d{2}-\d{2}$")):
+    """Manager report: Active against the other brands on each platform (read-only, public data)."""
+    from app.intelligence import brand_report as br
+    try:
+        return br.report(day)
+    except FileNotFoundError:
+        raise HTTPException(404, "no brand collection for that date")
+
+
 # ------------------------------------------------------------------ promotions
 @router.get("/promotions")
 def promotions_(platform: str | None = None, status: Literal["ACTIVE", "ENDED"] | None = None,

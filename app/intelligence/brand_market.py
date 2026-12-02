@@ -1,0 +1,271 @@
+"""Brand view of the public market: one small "offer" per product listing, grouped by brand.
+
+Takes what the collectors read from Okala, Snapp Market and Digikala (the normalised records of
+app/connectors/*_public.py) and turns them into numbers that can be compared brand against brand:
+how many offers, how many shops, how deep the discounts are, what a kilo or litre costs, how often it is
+in stock and where it shows up on the shelf or in a search.
+
+These are the SAME rules as scripts/market_lib.js (the console version used on days the Python collector
+cannot run). tests/test_v2_brand_market.py runs both on the same saved answers and requires equal numbers,
+so a change here must be made there too.
+
+Nothing in this module touches the network or the database; it is not used by the graded demo.
+"""
+
+from __future__ import annotations
+
+import math
+import re
+import statistics
+from typing import Iterable
+
+OWN = "اکتیو"
+OTHER = "سایر/نامشخص"
+
+# canonical name -> aliases (whole words after norm()). The brand FIELD a site sends always wins over this list.
+BRANDS: list[tuple[str, list[str]]] = [
+    ("اکتیو", ["اکتیو", "active"]),
+    ("پرسیل", ["پرسیل", "persil"]), ("امو", ["امو", "emo"]), ("سافتلن", ["سافتلن", "softlan"]),
+    ("تست", ["تست", "test"]), ("کامفورت", ["کامفورت", "comfort"]), ("تاژ", ["تاژ", "taj"]),
+    ("آریل", ["آریل", "ariel"]), ("سپید", ["سپید"]), ("فیروز", ["فیروز"]),
+    ("مای بیبی", ["مای بیبی"]), ("پینو بیبی", ["پینو بیبی"]), ("بوژنه", ["بوژنه"]),
+    ("گلرنگ", ["گلرنگ"]), ("بینگو", ["بینگو"]), ("هوم پلاس", ["هوم پلاس"]),
+    ("برف", ["سوپر برف", "برف"]), ("استونیش", ["استونیش"]), ("رافونه", ["رافونه"]),
+    ("گلنار", ["گلنار"]), ("کالگون", ["کالگون"]), ("پورکس", ["پورکس", "purex"]),
+    ("ورنل", ["ورنل", "vernel"]), ("دامستوس", ["دامستوس", "دومستوس"]), ("هوم کر", ["هوم کر"]),
+    ("پریل", ["پریل"]), ("ژاول", ["ژاول"]), ("سان کلین", ["سان کلین"]), ("ایزی", ["ایزی"]),
+    ("ونیش", ["ونیش", "vanish"]), ("یوموش", ["یوموش"]), ("لنور", ["لنور", "lenor"]),
+    ("نویتکس", ["نویتکس"]), ("دورتو", ["دورتو"]), ("دوسی", ["دوسی"]), ("بابلینی", ["بابلینی"]),
+    ("جانسون", ["جانسون"]),
+]
+MISC = {"متفرقه", "سایر", "نامشخص", "بدون برند", "other", ""}
+KINDS = ["liquid", "liquid_baby", "powder", "softener"]
+KIND_FA = {"liquid": "مایع لباسشویی", "liquid_baby": "مایع لباسشویی کودک", "powder": "پودر لباسشویی",
+           "softener": "نرم‌کننده", "stain": "لکه‌بر", "pods": "کپسول و قرص", "other": "سایر"}
+FIELDS = ["n", "products", "stores", "disc", "disc_pct", "sale_med", "unit_med", "unit_n", "in_n", "out_n",
+          "rank_best", "rank_med", "top10"]
+PFIELDS = ["title", "n", "stores", "sale_min", "sale_med", "sale_max", "disc", "unit", "in_n", "out_n", "rank_best"]
+KFIELDS = ["n", "rank_best", "rank_med", "sale_med", "unit_med", "disc"]
+
+_DIGITS = {c: str(i) for i, c in enumerate("۰۱۲۳۴۵۶۷۸۹")} | {c: str(i) for i, c in enumerate("٠١٢٣٤٥٦٧٨٩")}
+
+
+def norm(s) -> str:
+    s = "" if s is None else str(s)
+    s = "".join(_DIGITS.get(c, c) for c in s)
+    s = s.replace("٫", ".").replace("،", ",").replace("٬", ",").replace("ي", "ی").replace("ك", "ک")
+    s = re.sub("[‌‏‎]", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+_ALIAS = sorted(((c, " " + norm(a).lower() + " ") for c, al in BRANDS for a in al), key=lambda x: -len(x[1]))
+
+
+def brand_of(field, title) -> str:
+    """The site's own brand field if it has one, else the brand named in the title."""
+    f = re.sub(r"^[0-9]+\s+", "", norm(field))
+    if f and f not in MISC:
+        probe = " " + f.lower() + " "
+        for c, a in _ALIAS:
+            if probe == a:
+                return c
+        return f
+    t = " " + norm(title).lower() + " "
+    hits = [c for c, a in _ALIAS if a in t]
+    others = [c for c in hits if c != OWN]
+    if others:                                   # "اکتیو امو" is Emo's product: another brand's name beats "active"
+        return others[0]
+    return OWN if hits else OTHER
+
+
+_SIZE = re.compile(r"([0-9]+(?:\.[0-9]+)?)\s*(کیلوگرمی|کیلوگرم|کیلویی|کیلو|گرمی|گرم|لیتری|لیتر|میلی ?لیتری|میلی ?لیتر|ml|cc|kg|g)(?![a-zا-ی])")
+_PACK1 = re.compile(r"بسته\s*([0-9]+)\s*عددی")
+_PACK2 = re.compile(r"([0-9]+)\s*(?:عددی|تایی)")
+
+
+def parse_size(title) -> tuple[float, int] | None:
+    """(kg or litre, pack count) from a title, or None."""
+    t = norm(title).lower()
+    m = _SIZE.search(t)
+    if not m:
+        return None
+    v, u = float(m.group(1)), m.group(2)
+    if re.match(r"^(کیلو|kg)", u):
+        amt = v
+    elif re.match(r"^(میلی|ml|cc)", u):
+        amt = v / 1000
+    elif u.startswith("لیتر"):
+        amt = v
+    else:
+        amt = v / 1000
+    if not amt > 0 or amt > 50:
+        return None
+    p = _PACK1.search(t) or _PACK2.search(t)
+    pack = max(1, min(int(p.group(1)), 24)) if p else 1
+    return amt, pack
+
+
+def unit_price(sale, title) -> float | None:
+    s = parse_size(title)
+    return sale / (s[0] * s[1]) if s and sale and sale > 0 else None
+
+
+def kind_of(title) -> str:
+    """What kind of product a title is: comparisons only make sense inside one kind."""
+    t = norm(title)
+    if re.search(r"نرم ?کننده|خوشبو ?کننده|گرانول خوشبو", t):
+        return "softener"
+    if re.search(r"لکه ?بر", t):
+        return "stain"
+    if re.search(r"کپسول|قرص|(?:^| )پاد(?: |$)|ژل کپسول", t):
+        return "pods"
+    if "پودر" in t:
+        return "powder"
+    if "مایع" in t and re.search(r"لباس ?شویی|ماشینی", t):
+        return "liquid_baby" if re.search(r"کودک|نوزاد|بیبی|baby", t, re.I) else "liquid"
+    return "other"
+
+
+def offer(brand, title, sale, list_, av, rank, store=None) -> dict:
+    if list_ is not None and sale is not None and list_ <= sale:
+        list_ = None                              # never invent a discount
+    return {"brand": brand, "title": title or "", "sale": sale, "list": list_, "av": av, "rank": rank,
+            "store": None if store is None else str(store), "unit": unit_price(sale, title), "kind": kind_of(title)}
+
+
+# ---------------------------------------------------------------- connector records -> offers
+_AV = {"in_stock": "in", "out_of_stock": "out"}
+
+
+def offers_from_records(platform: str, records: Iterable[dict]) -> list[dict]:
+    """Normalised records of app/connectors/<platform>_public.py -> offers.
+
+    Okala and Snapp Market keep the shelf / result position the site served; Digikala records are numbered
+    in the order they were read (page after page)."""
+    out = []
+    for i, r in enumerate(records, start=1):
+        title = (r.get("title") or "").strip()
+        if platform == "okala":
+            out.append(offer(brand_of(r.get("brand"), title), title, r.get("sale_price"), r.get("list_price"),
+                             _AV.get(r.get("availability"), "?"), r.get("result_rank"), r.get("store_id")))
+        elif platform == "snappmarket":
+            out.append(offer(brand_of("", title), title, r.get("sale_price"), r.get("list_price"), "?", r.get("result_rank")))
+        else:
+            out.append(offer(brand_of(r.get("brand"), title), title, r.get("sale_price"), r.get("list_price"),
+                             _AV.get(r.get("availability"), "out" if r.get("digikala_status") else "?"), i))
+    return out
+
+
+# ---------------------------------------------------------------- aggregation
+def _r0(x):
+    return None if x is None else int(math.floor(x + 0.5))
+
+
+def _r1(x):
+    return None if x is None else math.floor(x * 10 + 0.5) / 10
+
+
+def median(vals) -> float | None:
+    v = sorted(x for x in vals if x is not None and math.isfinite(x))
+    return statistics.median(v) if v else None
+
+
+def aggregate(offers: list[dict]) -> dict:
+    by: dict[str, list[dict]] = {}
+    for o in offers:
+        by.setdefault(o["brand"], []).append(o)
+    brands = {}
+    for b, L in by.items():
+        disc = [o for o in L if o["list"] is not None and o["sale"] is not None and o["list"] > o["sale"]]
+        ranks = [o["rank"] for o in L]
+        brands[b] = {
+            "n": len(L),
+            "products": len({norm(o["title"]) for o in L}),
+            "stores": len({o["store"] for o in L if o["store"] is not None}),
+            "disc": len(disc),
+            "disc_pct": _r1(median([100 * (o["list"] - o["sale"]) / o["list"] for o in disc])),
+            "sale_med": _r0(median([o["sale"] for o in L])),
+            "unit_med": _r0(median([o["unit"] for o in L])),
+            "unit_n": sum(1 for o in L if o["unit"] is not None),
+            "in_n": sum(1 for o in L if o["av"] == "in"),
+            "out_n": sum(1 for o in L if o["av"] == "out"),
+            "rank_best": min(ranks),
+            "rank_med": _r1(median(ranks)),
+            "top10": sum(1 for r in ranks if r <= 10),
+        }
+    return {"n": len(offers), "stores": len({o["store"] for o in offers if o["store"] is not None}), "brands": brands}
+
+
+def aggregate_all(offers: list[dict]) -> dict:
+    out = aggregate(offers)
+    out["kinds"] = {}
+    for k in KINDS:
+        L = [o for o in offers if o["kind"] == k]
+        if L:
+            out["kinds"][k] = aggregate(L)
+    out["kind_counts"] = {}
+    for o in offers:
+        out["kind_counts"][o["kind"]] = out["kind_counts"].get(o["kind"], 0) + 1
+    return out
+
+
+def products_of(offers: list[dict], brand: str = OWN) -> list[dict]:
+    g: dict[str, list[dict]] = {}
+    for o in offers:
+        if o["brand"] == brand:
+            g.setdefault(norm(o["title"]), []).append(o)
+    rows = []
+    for t, L in g.items():
+        sales = [o["sale"] for o in L if o["sale"] is not None]
+        rows.append({
+            "title": t, "n": len(L), "stores": len({o["store"] for o in L if o["store"] is not None}),
+            "sale_min": _r0(min(sales)) if sales else None, "sale_med": _r0(median(sales)),
+            "sale_max": _r0(max(sales)) if sales else None,
+            "disc": sum(1 for o in L if o["list"] is not None and o["sale"] is not None and o["list"] > o["sale"]),
+            "unit": _r0(median([o["unit"] for o in L])),
+            "in_n": sum(1 for o in L if o["av"] == "in"), "out_n": sum(1 for o in L if o["av"] == "out"),
+            "rank_best": min(o["rank"] for o in L)})
+    rows.sort(key=lambda r: (-r["n"], r["title"]))
+    return rows
+
+
+def top_of(offers: list[dict], k: int = 10) -> list[list]:
+    return [[o["rank"], o["brand"], None if o["sale"] is None else _r0(o["sale"])]
+            for o in sorted(offers, key=lambda o: o["rank"])[:k]]
+
+
+# ---------------------------------------------------------------- what is stored (same shape as the console version)
+def _pick(b: dict) -> list:
+    return [b[f] for f in FIELDS]
+
+
+def compact(agg: dict, keep: int) -> dict:
+    rows = sorted(agg["brands"].items(), key=lambda kv: -kv[1]["n"])
+    brands = {name: _pick(v) for i, (name, v) in enumerate(rows) if i < keep or name == OWN}
+    return {"n": agg["n"], "stores": agg["stores"], "brands": brands, "brands_total": len(rows)}
+
+
+def scope(offers: list[dict], extra: dict | None = None) -> dict:
+    """A whole shelf / category listing: all brands, and the same inside each product kind."""
+    a = aggregate_all(offers)
+    kinds = {k: compact(a["kinds"][k], 10) for k in ("liquid", "liquid_baby", "powder") if k in a["kinds"]}
+    out = {"n": a["n"], "stores": a["stores"], "kind_counts": a["kind_counts"], "brands": compact(a, 14)["brands"],
+           "brands_total": len(a["brands"]), "kinds": kinds}
+    out.update(extra or {})
+    return out
+
+
+def kw_scope(offers: list[dict], extra: dict | None = None) -> dict:
+    """The first results of one search: who is in them and where."""
+    a = aggregate(offers)
+    rows = sorted(a["brands"].items(), key=lambda kv: kv[1]["rank_best"])
+    brands = {n: [v[f] for f in KFIELDS] for n, v in rows[:8]}
+    if OWN not in brands and OWN in a["brands"]:
+        brands[OWN] = [a["brands"][OWN][f] for f in KFIELDS]
+    out = {"n": a["n"], "brands": brands, "top": top_of(offers, 10)}
+    out.update(extra or {})
+    return out
+
+
+def active_rows(offers: list[dict]) -> list[list]:
+    return [[p[f] for f in PFIELDS] for p in products_of(offers, OWN)]

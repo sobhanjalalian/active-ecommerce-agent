@@ -8,6 +8,7 @@ import Agent from "./ops/Agent.jsx";
 import Approvals from "./ops/Approvals.jsx";
 import Budget from "./ops/Budget.jsx";
 import BudgetOpt from "./ops/BudgetOpt.jsx";
+import Brands from "./ops/Brands.jsx";
 import Market from "./ops/Market.jsx";
 import Promotions from "./ops/Promotions.jsx";
 import Media from "./ops/Media.jsx";
@@ -36,6 +37,7 @@ const NAV = [
   ["promotions", "tag", "پروموشن‌ها", "Promotions"],
   ["allocation", "budget", "تخصیص بودجه", "Budget allocation"],
   ["media", "media", "برنامه رسانه", "Media plan"],
+  ["brands", "scale", "وضعیت برند و بازار", "Brand and market status"],
   ["market", "globe", "بازار واقعی", "Real market"],
   ["budget", "results", "فروش و بودجه", "Sales & budget"],
   ["matching", "matching", "تطبیق کالا", "Product matching"],
@@ -152,6 +154,7 @@ function Shell({ user, onLogout, lang, setLang, theme, setTheme }) {
           {route === "budget" && <Budget {...ctx} />}
           {route === "promotions" && <Promotions {...ctx} />}
           {route === "allocation" && <BudgetOpt {...ctx} />}
+          {route === "brands" && <Brands {...ctx} />}
           {route === "market" && <Market {...ctx} />}
           {route === "media" && <Media {...ctx} />}
           {route === "matching" && <Matching {...ctx} />}
