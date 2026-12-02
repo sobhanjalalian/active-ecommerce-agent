@@ -17,6 +17,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from app.intelligence import data_quality as dq
 from app.intelligence.brand_market import FIELDS, KFIELDS, KIND_FA, OTHER, OWN, PFIELDS, kind_of
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -285,6 +286,24 @@ def changes(cur: dict[str, dict], prev: dict[str, dict]) -> list[dict]:
     return rows
 
 
+# ---------------------------------------------------------------- how far each sentence can be trusted
+def add_caution(ins: list[dict], q: dict) -> list[dict]:
+    """Beside every sentence of a shop whose data is weak, say so (the sentence itself is not changed)."""
+    plats = {p["platform"]: p for p in q["platforms"]}
+    for i in ins:
+        p = plats.get(i.get("platform"))
+        msgs = []
+        if p and p["level"] == "low":
+            msgs.append("اعتماد به داده‌ی این فروشگاه امروز پایین است؛ برای تصمیم از آن استفاده نکنید.")
+        elif p and p["level"] == "medium":
+            msgs.append("اعتماد به داده‌ی این فروشگاه امروز متوسط است.")
+        flag = (p or {}).get("kind_flags", {}).get(i.get("kind"))
+        if flag:
+            msgs.append(f"برند {flag['unknown']}٪ از پیشنهادهای این بخش نامشخص است؛ سهم برندها کمتر از واقعیت است.")
+        i["caution"] = " ".join(msgs) or None
+    return ins
+
+
 # ---------------------------------------------------------------- the report
 def report(day: str, base: Path | None = None) -> dict:
     docs = load_day(day, base)
@@ -294,6 +313,8 @@ def report(day: str, base: Path | None = None) -> dict:
     kw = keywords(docs)
     all_days = sorted(d.name for d in (base or SNAP_DIR).glob("????-??-??") if list(d.glob("brands-*.json")))
     prev_day = next((d for d in reversed(all_days) if d < day), None)
+    prev_docs = load_day(prev_day, base) if prev_day else None
+    q = dq.quality(day, docs, prev_docs, newest=day == all_days[-1], config=dq.load_config(base or SNAP_DIR))
     return {
         "date": day, "own": OWN, "days": list(reversed(all_days)), "previous": prev_day,
         "platforms": [{"platform": p, "label": PLATFORM_FA[p], "observed_at": docs[p].get("observed_at"),
@@ -305,6 +326,7 @@ def report(day: str, base: Path | None = None) -> dict:
                                    for x in docs[p]["scopes"]["category"].get("sources") or []]}
                       for p in ORDER if p in docs],
         "kinds": [{"key": k, "label": "همه" if k == "all" else KIND_FA[k]} for k in KIND_ORDER],
-        "league": lg, "overview": overview(lg), "catalog": coverage(lg, catalog(base)), "keywords": kw, "products": products(docs), "insights": insights(docs, lg, kw),
-        "changes": changes(docs, load_day(prev_day, base)) if prev_day else [],
+        "league": lg, "overview": overview(lg), "catalog": coverage(lg, catalog(base)), "keywords": kw, "products": products(docs), "insights": add_caution(insights(docs, lg, kw), q),
+        "quality": q,
+        "changes": changes(docs, prev_docs) if prev_docs else [],
     }

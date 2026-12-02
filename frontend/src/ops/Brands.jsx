@@ -13,6 +13,8 @@ const KIND = {
   tissue: ["دستمال کاغذی", "Tissues"], other: ["سایر", "Other"],
 };
 const TONE = { warn: "amber", good: "green", info: "blue" };
+const QTONE = { high: "green", medium: "amber", low: "red" };
+const QLABEL = { high: ["اعتماد بالا", "High trust"], medium: ["اعتماد متوسط", "Medium trust"], low: ["اعتماد پایین", "Low trust"] };
 const OTHER = "سایر/نامشخص";
 const pl = (p) => L(...PLAT[p]);
 const brandName = (b) => (b === OTHER ? L("برند نامشخص", "Unknown brand") : b);
@@ -130,8 +132,23 @@ export default function Brands({ notify }) {
         </div>
       </Card>}
 
+      {rep.quality && <Card testid="brands-quality" title={L("چقدر می‌شود به داده‌ی امروز تکیه کرد", "How far today's data can be trusted")}
+        sub={L("پیش از ساختن گزارش، داده‌ی هر فروشگاه وارسی شد. عددها دست‌کاری نمی‌شوند؛ فقط می‌گوییم تا چه حد به آن‌ها تکیه شود.", "Each shop's data was checked before the report. Numbers are not changed; this only says how far to rely on them.")}>
+        <div className="tbl-wrap"><table><tbody>
+          {rep.quality.platforms.map((p) => <tr key={p.platform} data-testid={`brands-quality-${p.platform}`}>
+            <td style={{ width: 150 }}><b>{pl(p.platform)}</b></td>
+            <td style={{ width: 130 }}><Chip tone={QTONE[p.level]}>{L(...QLABEL[p.level])}</Chip></td>
+            <td>{(p.checks.filter((c) => c.level === "warn" || c.level === "bad").length
+              ? p.checks.filter((c) => c.level === "warn" || c.level === "bad").map((c) => <div key={c.key} className={c.level === "bad" ? "neg" : ""}>{c.text}</div>)
+              : <span className="muted">{L("مشکلی دیده نشد.", "No problem found.")}</span>)}
+              {p.checks.filter((c) => c.key === "brand_kinds").map((c) => <div key={c.key} className="sub">{c.text}</div>)}</td>
+          </tr>)}
+        </tbody></table></div>
+        {rep.quality.rules && <div className="sub" style={{ marginTop: 8 }} data-testid="brands-quality-rules">{rep.quality.rules.text}{rep.quality.rules.gaps.n ? ` ${L(`از ${num(rep.quality.rules.gaps.n)} برند خارج از فهرست، ${num(rep.quality.rules.gaps.found)} شناخته شد.`, `Of ${num(rep.quality.rules.gaps.n)} brands outside our list, ${num(rep.quality.rules.gaps.found)} are known.`)}` : ""}</div>}
+      </Card>}
+
       <Card title={L("خلاصه برای مدیر", "Summary for the manager")} sub={L("جمله‌ها از روی عددهای همین روز و با قاعده‌های ثابت ساخته می‌شوند. اول موردهایی که نیاز به توجه دارند.", "Sentences are built from the day's numbers by fixed rules. Items that need attention come first.")} testid="brands-insights">
-        <RunList items={ins.map((i) => ({ tone: TONE[i.tone], title: i.text, right: <Chip tone="gray">{pl(i.platform)}</Chip> }))} />
+        <RunList items={ins.map((i) => ({ tone: TONE[i.tone], title: i.text, sub: i.caution || undefined, right: <Chip tone="gray">{pl(i.platform)}</Chip> }))} />
         {rep.insights.length > 8 && <button className="btn ghost sm" style={{ marginTop: 8 }} onClick={() => setAllIns(!allIns)}>{allIns ? L("نمایش کمتر", "Show less") : L(`نمایش همه (${num(rep.insights.length)})`, `Show all (${num(rep.insights.length)})`)}</button>}
       </Card>
 
