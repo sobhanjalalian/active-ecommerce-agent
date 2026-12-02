@@ -133,13 +133,13 @@
     if (/دستمال/.test(t)) return "tissue";
     if (/دست ?شویی|صابون مایع|فوم دست/.test(t)) return "hand_wash";
     if (/ضد ?عفونی ?کننده (?:فوری )?دست|ژل ضد ?عفونی|(?:اسپری|محلول) ضد ?عفونی ?کننده دست/.test(t)) return "sanitiser";
-    if (/صابون/.test(t)) return "soap";                                       // «صابون مایع» was caught above as hand_wash
     if (/کاندیشنر|conditioner/i.test(t) || (/نرم ?کننده/.test(t) && /(?:^| )(?:مو|موی|موها|موهای)(?: |$)/.test(t))) return "hair_conditioner";
     if (/نرم ?کننده|(?:خوشبو ?کننده|گرانول خوشبو).*(?:لباس|حوله|پارچه|رخت)/.test(t) && !/حاوی نرم ?کننده/.test(t)) return "softener";   // «مایع لباسشویی حاوی نرم‌کننده» stays a laundry liquid
     if (/لکه ?بر/.test(t)) return "stain";
     if (/کپسول|قرص|(?:^| )پاد(?: |$)|ژل کپسول/.test(t)) return "pods";
     if (/پودر/.test(t)) return "powder";
     if (/مایع/.test(t) && /لباس ?شویی|ماشینی|(?:تیره|رنگین|مشکی|مشکین) ?شوی/.test(t)) return /کودک|نوزاد|بیبی|baby/i.test(t) ? "liquid_baby" : "liquid";
+    if (/صابون(?!ی)/.test(t)) return "soap";                                  // bar soap («صابون مایع» is hand_wash above; «رشته صابونی» is a powder)
     if (/جرم ?گیر|سفید ?کننده|لوله ?باز ?کن|توالت|سرویس بهداشتی|وایتکس|ژاول|رسوب/.test(t)) return "toilet";
     if (/اسپری|شیشه ?پاک|شیشه ?شوی|پاک ?کننده|چند ?منظوره|سطوح|تمیز ?کننده|چربی ?بر|فرش/.test(t)) return "surface";
     return "other";
