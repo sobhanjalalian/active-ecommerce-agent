@@ -60,10 +60,14 @@
     async okala() {
       const B = "https://apigateway.okala.com/api/unicorn/v2/products/nearby?slug=", P = "&lat=35.737156785003556&lon=51.41540956014044";
       let offers = [], src = [];
+      const open = {};   // storeId -> is the store inside its opening hours right now (the shop lists only the nearest stores, and which ones appear changes over the day)
       for (const slug of SRC.okala) {
-        const o = MK.parseOkala(await get(B + slug + P)); src.push([slug, o.length]); offers = offers.concat(o);
+        const doc = await get(B + slug + P);
+        const o = MK.parseOkala(doc); src.push([slug, o.length]); offers = offers.concat(o);
+        (doc.data || []).forEach((e) => { const s = e.store || {}; if (s.storeId != null) open[s.storeId] = !!s.hasActiveOperatingHour; });
       }
-      return { platform: "okala", location: [35.737157, 51.41541], scopes: { category: scope(offers, { slug: SRC.okala.join(","), sources: src }) }, active_products: prods(offers), evidence: MK.evidence(offers) };
+      const store_meta = { collected_at: new Date().toISOString(), stores_listed: Object.keys(open).length, stores_open: Object.values(open).filter(Boolean).length };
+      return { platform: "okala", location: [35.737157, 51.41541], store_meta: store_meta, scopes: { category: scope(offers, { slug: SRC.okala.join(","), sources: src }) }, active_products: prods(offers), evidence: MK.evidence(offers) };
     },
     async snappmarket() {
       const B = "https://svc.snapp.market", P = "&lat=35.773643&long=51.418311";
