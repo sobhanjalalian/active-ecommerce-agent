@@ -105,8 +105,8 @@ export default function Brands({ notify }) {
       </Card>
 
       {rep.catalog && <Card pad={false} testid="brands-catalog" title={L("اکتیو از زبان سایت خودش", "Active in its own words (active.ir)")}
-        sub={L(`کاتالوگ رسمی ${fmtDate(rep.catalog.day)}: ${num(rep.catalog.products)} محصول. جدول زیر نشان می‌دهد هر دسته‌ی اکتیو در هر فروشگاه آنلاین با چند محصول دیده شد.`,
-          `Official catalogue ${fmtDate(rep.catalog.day)}: ${num(rep.catalog.products)} products. The table shows how many Active products each shop shows per category.`)}>
+        sub={L(`فهرست محصولات سایت اکتیو در ${fmtDate(rep.catalog.day)}: ${num(rep.catalog.products)} محصول (ممکن است قدیمی باشد). جدول زیر نشان می‌دهد هر دسته‌ی اکتیو در هر فروشگاه آنلاین با چند محصول دیده شد.`,
+          `Product list on active.ir, ${fmtDate(rep.catalog.day)}: ${num(rep.catalog.products)} products (may be out of date). The table shows how many Active products each shop shows per category.`)}>
         <div className="tbl-wrap"><table className="tbl"><tbody>
           {[[L("تولیدکننده", "Producer"), rep.catalog.company.producer], [L("کارخانه", "Factory"), `${rep.catalog.company.factory}؛ ${rep.catalog.company.second_factory || ""}`],
             [L("برندها", "Brands"), (rep.catalog.company.brands || []).join(L("، ", ", "))],
@@ -116,9 +116,9 @@ export default function Brands({ notify }) {
           ].map(([k, v]) => <tr key={k}><td style={{ width: 140 }}><b>{k}</b></td><td>{v}</td></tr>)}
         </tbody></table></div>
         <div className="tbl-wrap"><table className="tbl">
-          <thead><tr><th>{L("دسته", "Category")}</th><th className="n">{L("محصول رسمی", "Official")}</th>{platforms.map((p) => <th key={p} className="n">{pl(p)}</th>)}</tr></thead>
+          <thead><tr><th>{L("دسته", "Category")}</th><th className="n">{L("در سایت اکتیو", "On active.ir")}</th>{platforms.map((p) => <th key={p} className="n">{pl(p)}</th>)}</tr></thead>
           <tbody>{rep.catalog.rows.map((r) => (
-            <tr key={r.kind}><td><b>{L(...KIND[r.kind])}</b>{r.not_official && <div className="sub neg">{L("در کاتالوگ رسمی نیست؛ این «اکتیو» را بررسی کنید", "Not in the official catalogue; check this “Active”")}</div>}
+            <tr key={r.kind}><td><b>{L(...KIND[r.kind])}</b>{r.not_official && <div className="sub neg">{L("در فهرست سایت اکتیو نیست؛ فهرست ممکن است قدیمی باشد", "Not in active.ir's list; the list may be out of date")}</div>}
               {r.kind === "other" && <div className="sub">{L("نرم‌کننده مو، ضدعفونی‌کننده و صابون: هنوز بخش مقایسه ندارند", "Hair conditioner, sanitiser and soap: no comparison league yet")}</div>}</td>
               <td className="n">{num(r.official)}</td>
               {platforms.map((p) => { const v = r.platforms[p];

@@ -125,5 +125,5 @@ Off by default, outside the graded demo; never used by other pages.
 (WooCommerce Store API `/wp-json/wc/store/v1/products`, public, no prices) through PoliteHttpClient and saves
 `market_checks/active_site/<date>.json` (88 products on 2 Dec 2026, company facts carried forward). The brand report
 uses it in two ways: (1) the card «اکتیو از زبان سایت خودش» compares the official products per category with how many
-distinct Active products each shop shows, and flags an "Active" category that is not in the official list (tissue);
-(2) every brand, including those of Active's parent group (Golrang, Softlan, Home Plus), is compared like any other rival; (3) a listing named «اکتیو» in a kind Active does not make (tissue paper, `brand_market.NOT_ACTIVE_KINDS`) is counted as unknown brand, not as Active. See `docs/ACTIVE_PROFILE.md`.
+distinct Active products each shop shows, and marks an Active category that is not in the site's list (tissue);
+(2) every brand, including those of Active's parent group (Golrang, Softlan, Home Plus), is compared like any other rival; (3) the site's list may be out of date (Active tissue paper is sold on all three shops but is not in it), so it is only a hint: any Active product seen on a shop counts as Active, and a category missing from the list is just marked. See `docs/ACTIVE_PROFILE.md`.

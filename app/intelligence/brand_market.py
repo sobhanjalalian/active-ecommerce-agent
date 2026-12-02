@@ -53,10 +53,6 @@ BRANDS: list[tuple[str, list[str]]] = [
     ("کوپاکلین", ["کوپاکلین"]), ("بی تا", ["بی تا"]), ("دنیم", ["دنیم"]), ("مانا", ["مانا"]), ("مالوچسکا", ["مالوچسکا"]),
     ("لروکس", ["لروکس"]), ("لطیفه", ["لطیفه"]), ("رخشا", ["رخشا"]), ("سانلایت", ["سانلایت"]),
 ]
-# Active makes no tissue paper: the official catalogue (active.ir, 88 products) has none, and the owner confirmed it.
-# A listing that only carries the word «اکتیو» in such a kind is another maker's product, so it counts as "unknown brand",
-# never as Active. Same rule in scripts/market_lib.js.
-NOT_ACTIVE_KINDS = ("tissue",)
 MISC = {"متفرقه", "سایر", "نامشخص", "بدون برند", "other", ""}
 KINDS = ["liquid", "liquid_baby", "powder", "softener", "pods", "dish", "hand_wash", "surface", "toilet",
          "body_shampoo", "hair_shampoo", "baby_shampoo", "tissue"]
@@ -170,11 +166,8 @@ def kind_of(title) -> str:
 def offer(brand, title, sale, list_, av, rank, store=None) -> dict:
     if list_ is not None and sale is not None and list_ <= sale:
         list_ = None                              # never invent a discount
-    kind = kind_of(title)
-    if brand == OWN and kind in NOT_ACTIVE_KINDS:
-        brand = OTHER
     return {"brand": brand, "title": title or "", "sale": sale, "list": list_, "av": av, "rank": rank,
-            "store": None if store is None else str(store), "unit": unit_price(sale, title), "kind": kind}
+            "store": None if store is None else str(store), "unit": unit_price(sale, title), "kind": kind_of(title)}
 
 
 # ---------------------------------------------------------------- connector records -> offers

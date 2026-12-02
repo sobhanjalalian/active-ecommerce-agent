@@ -58,8 +58,6 @@
   ALIAS.sort((a, b) => b[1].length - a[1].length);
   const MISC = new Set(["متفرقه", "سایر", "نامشخص", "بدون برند", "other", ""]);
   const OWN = "اکتیو";
-  const NOT_ACTIVE_KINDS = ["tissue"];      // Active makes no tissue paper (official catalogue): such a listing is another maker's, not Active's
-
   /** brand of an offer: the site's own brand field if it has one, else the brand named in the title. */
   function brandOf(field, title) {
     let f = norm(field).replace(/^\d+\s+/, "");
@@ -122,10 +120,8 @@
   const num = (v) => (typeof v === "number" && isFinite(v) ? v : (v === null || v === undefined || v === "" || typeof v === "boolean" ? null : (isFinite(Number(v)) ? Number(v) : null)));
   function offer(brand, title, sale, list, av, rank, store) {
     if (list != null && sale != null && list <= sale) list = null;        // never invent a discount
-    const kind = kindOf(title);
-    if (brand === OWN && NOT_ACTIVE_KINDS.indexOf(kind) >= 0) brand = "سایر/نامشخص";
     return { brand: brand, title: title || "", sale: sale, list: list, av: av, rank: rank, store: store == null ? null : String(store),
-             unit: unitPrice(sale, title), kind: kind };
+             unit: unitPrice(sale, title), kind: kindOf(title) };
   }
 
   // ---------------------------------------------------------------- parsers (answer object -> offers)
