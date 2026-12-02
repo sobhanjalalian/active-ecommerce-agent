@@ -30,15 +30,43 @@ def _keys(p, level):
     return {c["key"] for c in p["checks"] if c["level"] == level}
 
 
+def _set_unknown(block, share):
+    """Make `share` of this block's offers an unreadable brand (the row may be missing from a short list)."""
+    row = block["brands"].setdefault(OTHER, [0] * len(FIELDS))
+    row[I["n"]] = int(block["n"] * share)
+
+
+def _weak_snapp(docs, tmp_path=None):
+    """The 2 Azar picture before the brand list: 35% unreadable in Snapp, 51% in its cleaning-spray kind."""
+    docs = copy.deepcopy(docs)
+    cat = docs["snappmarket"]["scopes"]["category"]
+    _set_unknown(cat, 0.35)
+    _set_unknown(cat["kinds"]["surface"], 0.51)
+    if tmp_path is not None:
+        d = tmp_path / DAY
+        d.mkdir(parents=True)
+        for p, doc in docs.items():
+            (d / f"brands-{p}.json").write_text(__import__("json").dumps(doc, ensure_ascii=False), encoding="utf-8")
+    return docs
+
+
 def test_stored_day_levels_and_reasons():
     docs = _docs()
     q = dq.quality(DAY, docs, None, newest=True, config=dq.load_config(BASE), today=date(2026, 12, 2))
-    assert _levels(q) == {"okala": "high", "snappmarket": "medium", "digikala": "high"} and q["level"] == "medium"
+    assert _levels(q) == {"okala": "high", "snappmarket": "high", "digikala": "high"} and q["level"] == "high"   # after the brand list
+    snapp = next(p for p in q["platforms"] if p["platform"] == "snappmarket")
+    assert "brand" not in _keys(snapp, "warn") and "brand" not in _keys(snapp, "bad")
+    assert q["rules"]["level"] == "high" and q["rules"]["kind_pct"] == 100.0
+    assert all(c["text"] for p in q["platforms"] for c in p["checks"])
+
+
+def test_a_weak_brand_reading_is_medium_and_the_weak_kind_is_named():
+    docs = _weak_snapp(_docs())
+    q = dq.quality(DAY, docs, None, newest=True, config=dq.load_config(BASE), today=date(2026, 12, 2))
+    assert _levels(q)["snappmarket"] == "medium" and q["level"] == "medium"
     snapp = next(p for p in q["platforms"] if p["platform"] == "snappmarket")
     assert _keys(snapp, "warn") == {"brand"}
     assert snapp["kind_flags"]["surface"]["unknown"] >= 40                      # the weak spot is named, not hidden
-    assert q["rules"]["level"] == "high" and q["rules"]["kind_pct"] == 100.0
-    assert all(c["text"] for p in q["platforms"] for c in p["checks"])
 
 
 def test_a_shop_that_answered_half_the_pages_is_low():
@@ -81,7 +109,7 @@ def test_active_disappearing_is_called_out():
 def test_unreadable_brands_and_prices_lower_the_level():
     cur = copy.deepcopy(_docs()["okala"])
     cat = cur["scopes"]["category"]
-    cat["brands"][OTHER][I["n"]] = int(cat["n"] * 0.55)
+    _set_unknown(cat, 0.55)
     assert "brand" in _keys(dq.check_platform("okala", cur, None, None), "bad")
     cur = copy.deepcopy(_docs()["okala"])
     for b in cur["scopes"]["category"]["kinds"].values():
@@ -109,8 +137,9 @@ def test_rules_check_uses_the_golden_set(monkeypatch):
     assert r["level"] == "low" and r["kind_pct"] < 50
 
 
-def test_the_report_carries_the_gate_and_warns_beside_sentences():
-    rep = br.report(DAY, BASE)
+def test_the_report_carries_the_gate_and_warns_beside_sentences(tmp_path):
+    _weak_snapp(_docs(), tmp_path)
+    rep = br.report(DAY, tmp_path)
     q = rep["quality"]
     assert q["label"] == "متوسط" and {p["platform"] for p in q["platforms"]} == {"okala", "snappmarket", "digikala"}
     assert all("caution" in i for i in rep["insights"])
@@ -119,5 +148,11 @@ def test_the_report_carries_the_gate_and_warns_beside_sentences():
     assert any(i["kind"] == "surface" and "51" in i["caution"] for i in snapp if i["kind"] == "surface")
     assert all(i["caution"] is None for i in rep["insights"] if i["platform"] in ("okala", "digikala"))
     # the numbers themselves are untouched by the gate
-    again = br.report(DAY, BASE)
+    again = br.report(DAY, tmp_path)
     assert again["league"] == rep["league"] and again["overview"] == rep["overview"]
+
+
+def test_the_stored_day_has_no_caution_at_all():
+    rep = br.report(DAY, BASE)
+    assert rep["quality"]["label"] == "بالا"
+    assert all(i["caution"] is None for i in rep["insights"])

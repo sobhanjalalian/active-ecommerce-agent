@@ -14,9 +14,12 @@ Nothing in this module touches the network or the database; it is not used by th
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import statistics
+from collections import Counter
+from pathlib import Path
 from typing import Iterable
 
 OWN = "اکتیو"
@@ -77,7 +80,43 @@ def norm(s) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-_ALIAS = sorted(((c, " " + norm(a).lower() + " ") for c, al in BRANDS for a in al), key=lambda x: -len(x[1]))
+def _build_alias() -> list:
+    return sorted(((c, " " + norm(a).lower() + " ") for c, al in BRANDS for a in al), key=lambda x: -len(x[1]))
+
+
+_ALIAS = _build_alias()
+
+# The brand list can grow without touching the code: market_checks/brand_lexicon.json (see app/intelligence/brand_lexicon.py).
+# Same entries are given to the console version with MK.addLexicon(...).
+LEXICON_FILE = Path(__file__).resolve().parents[2] / "market_checks" / "brand_lexicon.json"
+
+
+def add_lexicon(entries) -> int:
+    """Add [[brand, [aliases...], origin?], ...]; a brand that is already known only gets its new aliases. Returns how many aliases were new."""
+    global _ALIAS
+    known = {c: al for c, al in BRANDS}
+    added = 0
+    for e in entries:
+        c, al = e[0], list(e[1])
+        have = {norm(a).lower() for a in known.get(c, [])}
+        new = [a for a in al if norm(a).lower() not in have]
+        if not new:
+            continue
+        added += len(new)
+        if c in known:
+            known[c].extend(new)
+        else:
+            known[c] = list(new)
+            BRANDS.append((c, known[c]))
+    _ALIAS = _build_alias()
+    return added
+
+
+def load_lexicon(path: Path | None = None) -> int:
+    f = path or LEXICON_FILE
+    if not f.exists():
+        return 0
+    return add_lexicon(json.loads(f.read_text(encoding="utf-8")).get("brands") or [])
 
 
 def brand_of(field, title) -> str:
@@ -129,9 +168,21 @@ def unit_price(sale, title) -> float | None:
     return sale / (s[0] * s[1]) if s and sale and sale > 0 else None
 
 
+# Things the shops put on the same shelf that are not detergents: they have no league, whatever words they share with one
+# («اسپری سوسک‌کش» is not a surface cleaner, «پد ظرفشویی» is not a dish liquid, «دستمال میکروفایبر» is not tissue paper).
+_NOT_DETERGENT = re.compile(
+    r"حشره ?کش|سوسک ?کش|مورچه|پشه ?کش|عنکبوت ?کش|بید ?کش|ضد ?بید|نفتالین|موش ?کش"
+    r"|خوشبو ?کننده (?:هوا|خودرو|ماشین|کمد|عروسکی|کارتی|لباس)(?!.*نرم ?کننده)|یدک خوشبو|ژل خوشبو|محلول خوشبو|بوگیر|(?:^| )عود(?: |$)|چوبین عود"
+    r"|(?:^| )(?:پد|سیم|اسکاچ|ابر|اسفنج|لیف|فرچه|دستکش)(?: |$)|ابر و سیم|شیشه ?شوی دسته|(?:^| )جارو(?: |$)"
+    r"|میکرو ?فایبر|دستمال (?:جادویی|مرطوب|نظافت|آبگیری|نانو|محافظ رنگ|جذب رنگ)|colour catcher"
+)
+
+
 def kind_of(title) -> str:
     """What kind of product a title is: comparisons only make sense inside one kind."""
     t = norm(title)
+    if _NOT_DETERGENT.search(t.lower()):
+        return "other"
     if re.search(r"ظرف ?شویی|شوینده ظروف", t):
         return "dish"
     if "شامپو" in t:
@@ -163,6 +214,14 @@ def kind_of(title) -> str:
     if re.search(r"اسپری|شیشه ?پاک|شیشه ?شوی|پاک ?کننده|چند ?منظوره|سطوح|تمیز ?کننده|چربی ?بر|فرش", t):
         return "surface"
     return "other"
+
+
+def evidence(offers: list[dict], top: int = 600) -> dict:
+    """What the brand list is learned from: every brand name the shop wrote, and the titles whose brand stayed unknown."""
+    names = Counter(o["brand"] for o in offers)
+    unk = Counter((norm(o["title"]), o["kind"]) for o in offers if o["brand"] == OTHER)
+    return {"brands": dict(names.most_common()), "unknown_total": sum(unk.values()), "unknown_distinct": len(unk),
+            "unknown": [[t, k, n] for (t, k), n in unk.most_common(top)]}
 
 
 def offer(brand, title, sale, list_, av, rank, store=None) -> dict:
@@ -280,7 +339,8 @@ def _pick(b: dict) -> list:
 
 def compact(agg: dict, keep: int) -> dict:
     rows = sorted(agg["brands"].items(), key=lambda kv: -kv[1]["n"])
-    brands = {name: _pick(v) for i, (name, v) in enumerate(rows) if i < keep or name == OWN}
+    # the own brand and the «unknown» row are always kept: the data-quality gate reads the unknown share from here
+    brands = {name: _pick(v) for i, (name, v) in enumerate(rows) if i < keep or name in (OWN, OTHER)}
     return {"n": agg["n"], "stores": agg["stores"], "brands": brands, "brands_total": len(rows)}
 
 
@@ -308,3 +368,6 @@ def kw_scope(offers: list[dict], extra: dict | None = None) -> dict:
 
 def active_rows(offers: list[dict]) -> list[list]:
     return [[p[f] for f in PFIELDS] for p in products_of(offers, OWN)]
+
+
+load_lexicon()                       # brands learned so far (market_checks/brand_lexicon.json), if the file exists

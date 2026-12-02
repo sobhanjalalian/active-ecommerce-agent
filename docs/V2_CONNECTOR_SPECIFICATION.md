@@ -92,7 +92,9 @@ Until then, campaign/sales/media data enters through **internal file import** (`
 ## Daily brand collection (Active and the other brands)
 `python -m app.connectors.daily_collect run` (or `run_daily.bat`) asks the three sites the same fixed questions
 (`market_checks/daily.json`) and saves per-brand numbers to `market_checks/<date>/brands-<platform>.json` plus the
-gzipped raw answers. The questions cover **every category Active sells**, not only laundry liquid:
+gzipped raw answers. Brand names that could not be read are saved beside it in `evidence-<platform>.json`
+(unknown titles with counts); the shared brand list lives in `market_checks/brand_lexicon.json` (see `docs/BRAND_LEXICON.md`).
+The questions cover **every category Active sells**, not only laundry liquid:
 
 | Site | What is read |
 |---|---|

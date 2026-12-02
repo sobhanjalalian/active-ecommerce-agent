@@ -37,7 +37,7 @@ def test_every_rule_is_right_on_the_golden_set():
 def test_brands_missing_from_our_list_are_counted_not_hidden():
     r = golden.score(DOC)
     assert r["brand_gaps"]["n"] == 3 and r["brand_gaps"]["found"] == 0            # when the list learns one, raise this
-    assert {g["brand"] for g in r["brand_gaps"]["missing"]} == {"پنتن", "هد اند شولدرز", "دتول"}
+    assert {g["brand"] for g in r["brand_gaps"]["missing"]} == {"هم", "سوسمی", "یکتا"}
 
 
 def test_the_score_notices_a_wrong_rule(monkeypatch):
@@ -53,12 +53,14 @@ def test_console_version_gives_the_same_answers_on_the_golden_set():
     js = r"""
 global.window = globalThis; require(process.argv[1]);
 const d = JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8'));
+MK.addLexicon(d.lexicon);                      // the saved brand list, as the browser run gets it
 console.log(JSON.stringify({
   kinds: d.titles.map(t => MK.kindOf(t)), sizes: d.titles.map(t => MK.parseSize(t)),
   brands: d.brands.map(([f, t]) => MK.brandOf(f, t))}));
 """
     tmp = ROOT / "tests" / "golden" / "_titles.json"
-    tmp.write_text(json.dumps({"titles": titles, "brands": brands}, ensure_ascii=False), encoding="utf-8")
+    lexicon = [[b[0], b[1]] for b in json.loads((ROOT / "market_checks" / "brand_lexicon.json").read_text(encoding="utf-8"))["brands"]]
+    tmp.write_text(json.dumps({"titles": titles, "brands": brands, "lexicon": lexicon}, ensure_ascii=False), encoding="utf-8")
     try:
         out = json.loads(subprocess.run([NODE, "-e", js, str(ROOT / "scripts" / "market_lib.js"), str(tmp)],
                                         capture_output=True, text=True, check=True).stdout)

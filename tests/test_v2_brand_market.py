@@ -146,6 +146,15 @@ def test_compact_keeps_the_own_brand_even_when_it_is_small():
     assert len(s["brands"][bm.OWN]) == len(bm.FIELDS)
 
 
+def test_compact_keeps_the_unknown_row_even_when_it_is_small():
+    """The data-quality gate reads the unknown-brand share from the saved row; it must not fall off the top-14 list."""
+    L = [bm.offer(f"b{i}", "x", 10, None, "in", i + 1) for i in range(20) for _ in range(3)] + [bm.offer(bm.OTHER, "x", 9, None, "in", 99)]
+    s = bm.scope(L)
+    assert bm.OTHER in s["brands"] and s["brands"][bm.OTHER][bm.FIELDS.index("n")] == 1
+    from app.intelligence import data_quality as dq
+    assert 0 < dq._unknown({"n": s["n"], "brands": s["brands"]}) < 0.02
+
+
 # ---------------------------------------------------------------- the console version gives the same numbers
 NODE = shutil.which("node")
 EXTRA_TITLES = ["مایع ظرفشویی اکتیو مدل Lemon حجم 750 گرم", "قرص ماشین ظرفشویی فینیش", "شامپو بدن کرمی اکتیو", "شامپو مو اکتیو", "شامپو بچه اکتیو", "شامپو فرش و موکت", "نرم کننده مو اکتیو", "مایع دستشویی اکتیو صدفی", "فوم دستشویی آبی", "دستمال کاغذی رولی", "مایع جرم گیر اکتیو", "مایع سفید کننده اکتیو", "اسپری چند منظوره سطوح", "شیشه پاک کن اکتیو", "نرم کننده مناسب موهای خشک و وز 300ml اکتیو", "نرم‌کننده مخصوص موهای معمولی ۴۰۰ گرمی اکتیو", "مایع تیره‌شوی ۱۵۰۰ گرمی اکتیو", "شیشه‌شوی ضدبخار ۵۰۰ میلی لیتری اکتیو"]

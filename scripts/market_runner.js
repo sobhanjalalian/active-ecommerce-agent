@@ -29,7 +29,7 @@
   function compact(agg, keep) {
     const rows = Object.entries(agg.brands).sort((a, b) => b[1].n - a[1].n);
     const out = {};
-    rows.forEach(([name, v], i) => { if (i < keep || name === MK.OWN) out[name] = pick(v); });
+    rows.forEach(([name, v], i) => { if (i < keep || name === MK.OWN || name === "سایر/نامشخص") out[name] = pick(v); });
     return { n: agg.n, stores: agg.stores, brands: out, brands_total: rows.length };
   }
   function scope(offers, extra) {
@@ -63,7 +63,7 @@
       for (const slug of SRC.okala) {
         const o = MK.parseOkala(await get(B + slug + P)); src.push([slug, o.length]); offers = offers.concat(o);
       }
-      return { platform: "okala", location: [35.737157, 51.41541], scopes: { category: scope(offers, { slug: SRC.okala.join(","), sources: src }) }, active_products: prods(offers) };
+      return { platform: "okala", location: [35.737157, 51.41541], scopes: { category: scope(offers, { slug: SRC.okala.join(","), sources: src }) }, active_products: prods(offers), evidence: MK.evidence(offers) };
     },
     async snappmarket() {
       const B = "https://svc.snapp.market", P = "&lat=35.773643&long=51.418311";
@@ -99,7 +99,7 @@
         const d = await get(B + "/mobile/v3/search/suggest?product_grouping_enabled=false&query=" + encodeURIComponent(q) + "&source=2" + P);
         sug.push({ q: q, words: d.suggested_keywords || d.top_keywords || [] });
       }
-      return { platform: "snappmarket", location: [35.773643, 51.418311], scopes: scopes, active_products: prods(offers), suggestions: sug };
+      return { platform: "snappmarket", location: [35.773643, 51.418311], scopes: scopes, active_products: prods(offers), suggestions: sug, evidence: MK.evidence(offers) };
     },
     async digikala() {
       const A = "https://api.digikala.com/discovery/api/";
@@ -122,7 +122,7 @@
         }
         scopes["kw:" + q] = Object.assign(kwScope(o), { total: tot, sponsored: sp });
       }
-      return { platform: "digikala", location: null, scopes: scopes, active_products: prods(offers) };
+      return { platform: "digikala", location: null, scopes: scopes, active_products: prods(offers), evidence: MK.evidence(offers) };
     },
   };
 

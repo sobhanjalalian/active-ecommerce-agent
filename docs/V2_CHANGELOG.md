@@ -1,5 +1,15 @@
 # V2 Changelog and Capability Status
 
+## Unreleased — 2026-12-02
+### Added
+* **Brand list (`brand_lexicon.json`, 161 brands, each with a proof)** learned from the brand fields of Okala/Digikala,
+  web checks and titles; `app/intelligence/brand_lexicon.py` proposes candidates from `evidence-<platform>.json`.
+  Unknown brands: Snapp Market 35% -> 4.6%, Okala 9.7% -> 2.1%, Digikala 9.4% -> 4.9%.
+* **«Not a detergent» kind** (insecticide, naphthalene, incense, pads, wire, cloths): kept out of brand leagues.
+* **Golden set** (`tests/golden/golden_set.json`) and **data-quality gate** (`app/intelligence/data_quality.py`).
+### Fixed
+* `compact` dropped the «unknown» row outside the top 14, so the gate read 0% unknown; it now always keeps it.
+
 ## 2.0.0-alpha.8 — 2026-12-01
 ### Added
 * **Language model in the agent (optional, off by default).** `core/llm.py` talks to the Anthropic Messages API or

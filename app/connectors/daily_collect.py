@@ -82,7 +82,7 @@ def collect_okala(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
     offers = bm.offers_from_records("okala", recs)
     return {"platform": "okala", "location": loc,
             "scopes": {"category": bm.scope(offers, {"slug": ",".join(c["categories"]), "sources": src})},
-            "active_products": bm.active_rows(offers)[:45]}
+            "active_products": bm.active_rows(offers)[:45], "evidence": bm.evidence(offers)}
 
 
 def collect_snapp(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
@@ -114,7 +114,7 @@ def collect_snapp(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
     for q in c["suggest"]:
         sugg.append({"q": q, "words": sm.parse_suggestions(f.get_text(sm.suggest_url(f.ps.public_base_url or sm.DEFAULT_BASE_URL, q)))})
     return {"platform": "snappmarket", "location": [sm.DEFAULT_LAT, sm.DEFAULT_LON], "scopes": scopes,
-            "active_products": bm.active_rows(offers)[:45], "suggestions": sugg}
+            "active_products": bm.active_rows(offers)[:45], "suggestions": sugg, "evidence": bm.evidence(offers)}
 
 
 def collect_digikala(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
@@ -134,7 +134,8 @@ def collect_digikala(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
         kw = bm.offers_from_records("digikala", part)
         scopes["kw:" + q] = bm.kw_scope(kw, {"total": _ctx_total(part),
                                              "sponsored": next((r["sponsored_brand"] for r in part if r.get("sponsored_brand")), None)})
-    return {"platform": "digikala", "location": None, "scopes": scopes, "active_products": bm.active_rows(offers)[:45]}
+    return {"platform": "digikala", "location": None, "scopes": scopes, "active_products": bm.active_rows(offers)[:45],
+            "evidence": bm.evidence(offers)}
 
 
 COLLECT = {"okala": collect_okala, "snappmarket": collect_snapp, "digikala": collect_digikala}
@@ -144,6 +145,10 @@ COLLECT = {"okala": collect_okala, "snappmarket": collect_snapp, "digikala": col
 def save(day: str, doc: dict, raw: list | None = None) -> Path:
     d = SNAP_DIR / day
     d.mkdir(parents=True, exist_ok=True)
+    doc = dict(doc)
+    evidence = doc.pop("evidence", None)             # the brand list is learned from it: kept in its own file
+    if evidence:
+        (d / f"evidence-{doc['platform']}.json").write_text(json.dumps(evidence, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     out = d / f"brands-{doc['platform']}.json"
     out.write_text(json.dumps(doc, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     if raw:

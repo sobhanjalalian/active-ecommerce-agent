@@ -1,0 +1,1163 @@
+{
+"version": 1,
+"note": "Brand names added to the built-in list in app/intelligence/brand_market.py. Each entry is [brand, [aliases], where the proof came from]. «ignore» holds names that look like brands but are not.",
+"brands": [
+[
+"رزمریم",
+[
+"رزمریم"
+],
+"brand field of okala"
+],
+[
+"کامان",
+[
+"کامان"
+],
+"brand field of digikala+okala"
+],
+[
+"اتک",
+[
+"اتک"
+],
+"brand field of digikala+okala"
+],
+[
+"پنبه ریز",
+[
+"پنبه ریز"
+],
+"brand field of okala"
+],
+[
+"الماس کرمانج",
+[
+"الماس کرمانج"
+],
+"brand field of digikala"
+],
+[
+"دوو",
+[
+"دوو"
+],
+"brand field of digikala"
+],
+[
+"ویت یو",
+[
+"ویت یو"
+],
+"brand field of digikala"
+],
+[
+"مورینگا",
+[
+"مورینگا"
+],
+"brand field of okala"
+],
+[
+"گلریز",
+[
+"گلریز"
+],
+"brand field of digikala+okala"
+],
+[
+"اورینتال واش",
+[
+"اورینتال واش"
+],
+"brand field of digikala"
+],
+[
+"هپی وایت",
+[
+"هپی وایت"
+],
+"brand field of digikala"
+],
+[
+"درمالیفت",
+[
+"درمالیفت"
+],
+"brand field of digikala"
+],
+[
+"اویدرم",
+[
+"اویدرم"
+],
+"brand field of digikala"
+],
+[
+"راپیدو",
+[
+"راپیدو"
+],
+"brand field of okala+digikala"
+],
+[
+"کالیون",
+[
+"کالیون"
+],
+"brand field of digikala"
+],
+[
+"کواکوا",
+[
+"کواکوا"
+],
+"brand field of digikala"
+],
+[
+"e اسپارت",
+[
+"e اسپارت"
+],
+"brand field of digikala"
+],
+[
+"ناتار",
+[
+"ناتار"
+],
+"brand field of digikala"
+],
+[
+"ژیروسان",
+[
+"ژیروسان"
+],
+"brand field of digikala"
+],
+[
+"اِف فُلا",
+[
+"اِف فُلا"
+],
+"brand field of digikala"
+],
+[
+"اسکلاره",
+[
+"اسکلاره"
+],
+"brand field of digikala"
+],
+[
+"آنورف",
+[
+"آنورف"
+],
+"brand field of digikala"
+],
+[
+"چیکو",
+[
+"چیکو"
+],
+"brand field of digikala"
+],
+[
+"مهرجو",
+[
+"مهرجو"
+],
+"brand field of digikala"
+],
+[
+"دتول",
+[
+"دتول",
+"dettol"
+],
+"brand field of okala"
+],
+[
+"شاوما",
+[
+"شاوما"
+],
+"brand field of okala"
+],
+[
+"سان سیلک",
+[
+"سان سیلک"
+],
+"brand field of okala"
+],
+[
+"نانسی",
+[
+"نانسی"
+],
+"brand field of okala"
+],
+[
+"اینکا",
+[
+"اینکا"
+],
+"brand field of digikala"
+],
+[
+"ناژه",
+[
+"ناژه"
+],
+"brand field of digikala"
+],
+[
+"کلینیش",
+[
+"کلینیش"
+],
+"brand field of digikala"
+],
+[
+"درفام",
+[
+"درفام"
+],
+"brand field of digikala"
+],
+[
+"فرانک",
+[
+"فرانک"
+],
+"brand field of digikala"
+],
+[
+"میامی",
+[
+"میامی"
+],
+"brand field of digikala"
+],
+[
+"آ.ب.ث",
+[
+"آ.ب.ث"
+],
+"brand field of digikala"
+],
+[
+"دیپافو",
+[
+"دیپافو"
+],
+"brand field of digikala"
+],
+[
+"توفیری",
+[
+"توفیری"
+],
+"brand field of digikala"
+],
+[
+"نیت لایف",
+[
+"نیت لایف"
+],
+"brand field of digikala"
+],
+[
+"البوگریس",
+[
+"البوگریس"
+],
+"brand field of digikala"
+],
+[
+"بودیت",
+[
+"بودیت"
+],
+"brand field of digikala"
+],
+[
+"تیرک",
+[
+"تیرک"
+],
+"brand field of digikala"
+],
+[
+"چینه",
+[
+"چینه"
+],
+"brand field of digikala"
+],
+[
+"آرومکس",
+[
+"آرومکس"
+],
+"brand field of digikala"
+],
+[
+"دکتر عیدی آلگا",
+[
+"دکتر عیدی آلگا"
+],
+"brand field of digikala"
+],
+[
+"ای آی ان",
+[
+"ای آی ان"
+],
+"brand field of digikala"
+],
+[
+"وچه",
+[
+"وچه"
+],
+"brand field of digikala"
+],
+[
+"نیوتیس",
+[
+"نیوتیس"
+],
+"brand field of digikala"
+],
+[
+"او پی دی هیرویت پلاس",
+[
+"او پی دی هیرویت پلاس"
+],
+"brand field of digikala"
+],
+[
+"نئودرم",
+[
+"نئودرم"
+],
+"brand field of digikala"
+],
+[
+"هرمودر",
+[
+"هرمودر"
+],
+"brand field of digikala"
+],
+[
+"ژاک آندرل پاریس",
+[
+"ژاک آندرل پاریس"
+],
+"brand field of digikala"
+],
+[
+"ثی ثه",
+[
+"ثی ثه"
+],
+"brand field of digikala"
+],
+[
+"بیبی فرست",
+[
+"بیبی فرست"
+],
+"brand field of digikala"
+],
+[
+"وی کر",
+[
+"وی کر"
+],
+"brand field of digikala"
+],
+[
+"شبره",
+[
+"شبره"
+],
+"brand field of digikala"
+],
+[
+"براوو",
+[
+"براوو"
+],
+"brand field of digikala"
+],
+[
+"هپی هوم",
+[
+"هپی هوم"
+],
+"brand field of digikala"
+],
+[
+"شکوه",
+[
+"شکوه"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"لمسر",
+[
+"لمسر",
+"lemser",
+"lamser"
+],
+"web: torob/emalls/shop pages show it as a brand"
+],
+[
+"ایفل",
+[
+"ایفل"
+],
+"web: torob/emalls/shop pages show it as a brand"
+],
+[
+"دریکس",
+[
+"دریکس",
+"درکس"
+],
+"web: listed among air-freshener brands (donya-e-eqtesad)"
+],
+[
+"بریتکس",
+[
+"بریتکس"
+],
+"web: torob/emalls/shop pages show it as a brand"
+],
+[
+"ریوا",
+[
+"ریوا"
+],
+"web: torob/emalls/shop pages show it as a brand"
+],
+[
+"هایپراستار",
+[
+"هایپراستار",
+"هایپر استار"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"تارومار",
+[
+"تارومار",
+"تار و مار"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"پاکناز",
+[
+"پاکناز"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"واش لند",
+[
+"واش لند",
+"واشلند"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"ویولت",
+[
+"ویولت"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"پیورکر",
+[
+"پیورکر"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"راشین",
+[
+"راشین"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"دارکوب",
+[
+"دارکوب"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"دارشان",
+[
+"دارشان",
+"درشان"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"آرئون",
+[
+"آرئون"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"کاتوس",
+[
+"کاتوس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"شوردن",
+[
+"شوردن"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"قهرمان",
+[
+"قهرمان"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"پریمکس",
+[
+"پریمکس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"رزواش",
+[
+"رزواش"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"پروشاین",
+[
+"پروشاین"
+],
+"brand field of digikala"
+],
+[
+"مهسان",
+[
+"مهسان"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"گلید",
+[
+"گلید"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"هایز",
+[
+"هایز"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"برایت",
+[
+"برایت"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"درمومد",
+[
+"درمومد"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"بنسر",
+[
+"بنسر"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"شبنم",
+[
+"شبنم"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"بنیکس",
+[
+"بنیکس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"افروز",
+[
+"افروز"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"بیوتی",
+[
+"بیوتی"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"تریستا",
+[
+"تریستا"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"هوبی",
+[
+"هوبی",
+"هابی"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"لورآل",
+[
+"لورآل",
+"لورال"
+],
+"brand field of digikala"
+],
+[
+"آکثی",
+[
+"آکثی"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"دکتر بکمن",
+[
+"دکتر بکمن"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"استلا",
+[
+"استلا"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"فبریز",
+[
+"فبریز",
+"فبرز"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"سافینا",
+[
+"سافینا"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"ساوادی",
+[
+"ساوادی"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"سافتکس",
+[
+"سافتکس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"پاکرخ",
+[
+"پاکرخ"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"آسپروکس",
+[
+"آسپروکس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"تاپ",
+[
+"تاپ"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"سن یو",
+[
+"سن یو",
+"سن‌یو"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"استارلوکس",
+[
+"استارلوکس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"اسپونتکس",
+[
+"اسپونتکس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"پرسان",
+[
+"پرسان"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"سپتونا",
+[
+"سپتونا"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"آلوکس",
+[
+"آلوکس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"کنز",
+[
+"کنز"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"پلیج",
+[
+"پلیج",
+"پلژ"
+],
+"title: other spelling of Pledge"
+],
+[
+"کوپکس",
+[
+"کوپکس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"نگزالوت",
+[
+"نگزالوت"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"هیرو",
+[
+"هیرو"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"داتیس",
+[
+"داتیس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"کابان باف",
+[
+"کابان باف",
+"کابان‌باف"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"پرونتو",
+[
+"پرونتو"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"سوناتا",
+[
+"سوناتا"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"ولناکس",
+[
+"ولناکس",
+"ولنکس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"لاتراس",
+[
+"لاتراس"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"ایرویک",
+[
+"ایرویک"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"کرپ سان",
+[
+"کرپ سان"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"کلین آپ",
+[
+"کلین آپ"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"پنتن",
+[
+"پنتن",
+"pantene"
+],
+"golden-set gap"
+],
+[
+"هد اند شولدرز",
+[
+"هد اند شولدرز",
+"هد اند شولدر",
+"head & shoulders",
+"head and shoulders"
+],
+"golden-set gap"
+],
+[
+"ژینهانگ",
+[
+"ژینهانگ",
+"ژینگ هانگ"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"لندی",
+[
+"لندی"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"آرمیتاژ",
+[
+"آرمیتاژ"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"ترنم",
+[
+"ترنم"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"پانو",
+[
+"پانو"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"لپیور",
+[
+"لاپیور",
+"لپیور"
+],
+"brand field of digikala (other spelling)"
+],
+[
+"ناتل",
+[
+"ناتل"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"کلییر",
+[
+"کلیر"
+],
+"brand field of okala (other spelling)"
+],
+[
+"هرباسنس",
+[
+"هرباسنس"
+],
+"brand field of digikala"
+],
+[
+"نانونیپ",
+[
+"نانونیپ"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"ووی",
+[
+"ووی"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"نانو واش",
+[
+"نانو واش"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"نیولیش",
+[
+"نیولیش"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"جلاسنج",
+[
+"جلاسنج"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"نانو تک",
+[
+"نانو تک",
+"نانوتک"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"اکتاویا",
+[
+"اکتاویا",
+"اوکتاویا",
+"اُکتاویا"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"بانو",
+[
+"بانو"
+],
+"brand field of digikala"
+],
+[
+"فیری",
+[
+"فایری"
+],
+"brand field of digikala (other spelling)"
+],
+[
+"داروگر",
+[
+"ریکا داروگر",
+"داروگر"
+],
+"title: same word sits in the brand place of several titles (read by a person)"
+],
+[
+"هارپیک",
+[
+"هارپیک"
+],
+"title: well-known brand, one title"
+],
+[
+"سانسیلک",
+[
+"سانسیلک"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"گلیس",
+[
+"گلیس"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"فینو",
+[
+"فینو"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"ملیکا",
+[
+"ملیکا"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"پانکول",
+[
+"پانکول"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"هومکس",
+[
+"هومکس"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"امحا",
+[
+"امحا"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"مگانول",
+[
+"مگانول"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"کالگونیت",
+[
+"کالگونیت"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"دیاهوم",
+[
+"دیاهوم"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"دوبرو",
+[
+"دوبرو"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"پور چوز",
+[
+"پورچز",
+"پورچوز"
+],
+"brand field of digikala (other spelling)"
+],
+[
+"سلپک",
+[
+"سلپک"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"پاکان",
+[
+"پاکان"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"لاکورا",
+[
+"لاکورا"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"لایتنس",
+[
+"لایتنس"
+],
+"title: one title only, read by a person (weak proof)"
+],
+[
+"اورال",
+[
+"اورال"
+],
+"title: one title only, read by a person (weak proof)"
+]
+],
+"ignore": [
+"سیو",
+"وایت"
+]
+}

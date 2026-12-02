@@ -73,6 +73,25 @@
     return hits.length ? OWN : "سایر/نامشخص";
   }
 
+  /** add [[brand, [aliases], origin?], ...] learned elsewhere (market_checks/brand_lexicon.json); same ordering as the Python version. */
+  function addLexicon(entries) {
+    const known = {};
+    BRANDS.forEach(([c, al]) => { known[c] = al; });
+    let added = 0;
+    entries.forEach((e) => {
+      const c = e[0], al = e[1];
+      const have = new Set((known[c] || []).map((a) => norm(a).toLowerCase()));
+      const fresh = al.filter((a) => !have.has(norm(a).toLowerCase()));
+      if (!fresh.length) return;
+      added += fresh.length;
+      if (known[c]) known[c].push.apply(known[c], fresh); else { known[c] = fresh.slice(); BRANDS.push([c, known[c]]); }
+    });
+    ALIAS.length = 0;
+    BRANDS.forEach(([c, al]) => al.forEach((a) => ALIAS.push([c, " " + norm(a).toLowerCase() + " "])));
+    ALIAS.sort((a, b) => b[1].length - a[1].length);
+    return added;
+  }
+
   /** size in kg or litre and pack count from a title; null when it cannot be read. */
   function parseSize(title) {
     const t = norm(title).toLowerCase();
@@ -96,8 +115,15 @@
   }
 
   /** what kind of product a title is: comparisons only make sense inside one kind. */
+  // Things the shops put on the same shelf that are not detergents: they have no league (same rule as app/intelligence/brand_market.py).
+  const NOT_DETERGENT = new RegExp(
+    "حشره ?کش|سوسک ?کش|مورچه|پشه ?کش|عنکبوت ?کش|بید ?کش|ضد ?بید|نفتالین|موش ?کش" +
+    "|خوشبو ?کننده (?:هوا|خودرو|ماشین|کمد|عروسکی|کارتی|لباس)(?!.*نرم ?کننده)|یدک خوشبو|ژل خوشبو|محلول خوشبو|بوگیر|(?:^| )عود(?: |$)|چوبین عود" +
+    "|(?:^| )(?:پد|سیم|اسکاچ|ابر|اسفنج|لیف|فرچه|دستکش)(?: |$)|ابر و سیم|شیشه ?شوی دسته|(?:^| )جارو(?: |$)" +
+    "|میکرو ?فایبر|دستمال (?:جادویی|مرطوب|نظافت|آبگیری|نانو|محافظ رنگ|جذب رنگ)|colour catcher");
   function kindOf(title) {
     const t = norm(title);
+    if (NOT_DETERGENT.test(t.toLowerCase())) return "other";
     if (/ظرف ?شویی|شوینده ظروف/.test(t)) return "dish";
     if (/شامپو/.test(t)) {
       if (/فرش|موکت|مبل|خودرو|ماشین/.test(t)) return "surface";
@@ -250,12 +276,24 @@
                rank_best: Math.min.apply(null, L.map((o) => o.rank)) };
     }).sort((a, b) => b.n - a.n || a.title.localeCompare(b.title));
   }
+  /** what the brand list is learned from: every brand name the shop wrote, and the titles whose brand stayed unknown. */
+  function evidence(offers, top) {
+    const names = {}, unk = {};
+    offers.forEach((o) => {
+      names[o.brand] = (names[o.brand] || 0) + 1;
+      if (o.brand === "سایر/نامشخص") { const k = norm(o.title) + "\u0000" + o.kind; unk[k] = (unk[k] || 0) + 1; }
+    });
+    const rows = Object.entries(unk).sort((a, b) => b[1] - a[1]);
+    return { brands: Object.fromEntries(Object.entries(names).sort((a, b) => b[1] - a[1])),
+             unknown_total: rows.reduce((s, r) => s + r[1], 0), unknown_distinct: rows.length,
+             unknown: rows.slice(0, top || 600).map(([k, n]) => { const [t, kind] = k.split("\u0000"); return [t, kind, n]; }) };
+  }
   /** first results of a search in order: [[rank, brand, sale]] */
   function topOf(offers, k) {
     return offers.slice().sort((a, b) => a.rank - b.rank).slice(0, k || 10).map((o) => [o.rank, o.brand, o.sale == null ? null : Math.round(o.sale)]);
   }
 
-  root.MK = { norm: norm, brandOf: brandOf, offer: offer, parseSize: parseSize, unitPrice: unitPrice, parseOkala: parseOkala, parseSnapp: parseSnapp,
+  root.MK = { norm: norm, brandOf: brandOf, offer: offer, addLexicon: addLexicon, evidence: evidence, parseSize: parseSize, unitPrice: unitPrice, parseOkala: parseOkala, parseSnapp: parseSnapp,
               parseDigikalaSearch: parseDigikalaSearch, parseDigikalaCategory: parseDigikalaCategory, aggregate: aggregate, aggregateAll: aggregateAll, kindOf: kindOf, KINDS: KINDS,
               productsOf: productsOf, topOf: topOf, median: median, OWN: OWN, BRANDS: BRANDS };
 })(typeof window !== "undefined" ? window : globalThis);
