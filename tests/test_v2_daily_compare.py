@@ -249,3 +249,24 @@ def test_daily_fetcher_uses_the_shops_public_address_when_env_is_empty(monkeypat
         f = dcol._Fetcher(p, s)
         assert f.ps.public_base_url == url
         assert f.connector.capability_status(Capability.SEARCH_RESULTS).status.value == "AVAILABLE"
+
+
+def test_digikala_listing_longer_than_five_pages_is_asked_for_in_chunks():
+    """daily.json asks for 8 pages of some Digikala categories; the collector serves at most 5 per request."""
+    from app.connectors import daily_collect as dcol
+    from app.connectors.digikala_public import MAX_PAGES
+
+    class F:
+        calls = []
+
+        def records(self, **p):
+            assert 1 <= p["pages"] <= MAX_PAGES
+            self.calls.append((p["page"], p["pages"]))
+            return [{"page": p["page"] + i} for i in range(p["pages"])]
+
+    f = F()
+    out = dcol.dk_pages(f, 8, category="clothes-detergents")
+    assert f.calls == [(1, 5), (6, 3)]
+    assert [r["page"] for r in out] == list(range(1, 9))
+    F.calls = []
+    assert len(dcol.dk_pages(F(), 2, q="اکتیو")) == 2 and F.calls == [(1, 2)]

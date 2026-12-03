@@ -147,11 +147,22 @@ def collect_snapp(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
             "keyword_doc": sw.keyword_doc("snappmarket", "", entries, sugg, [sm.DEFAULT_LAT, sm.DEFAULT_LON])}
 
 
+def dk_pages(f, pages: int, **params) -> list[dict]:
+    """Digikala serves at most MAX_PAGES pages per request, so a longer listing is asked for in chunks."""
+    from app.connectors.digikala_public import MAX_PAGES
+    out, page = [], 1
+    while page <= pages:
+        n = min(MAX_PAGES, pages - page + 1)
+        out += f.records(page=page, pages=n, **params)
+        page += n
+    return out
+
+
 def collect_digikala(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
     c = cfg["digikala"]
     offers, src, spons = [], [], {}
     for slug, pages in c["categories"]:
-        part = f.records(category=slug, pages=pages)
+        part = dk_pages(f, pages, category=slug)
         src.append([slug, len(part), _ctx_total(part)])
         sp = next((r["sponsored_brand"] for r in part if r.get("sponsored_brand")), None)
         if sp:
@@ -161,7 +172,7 @@ def collect_digikala(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
                                             "sponsored": spons.get("clothes-detergents"), "sponsored_by_category": spons})}
     entries = {}
     for q in kws:
-        part = f.records(q=q, pages=c["keyword_pages"])
+        part = dk_pages(f, c["keyword_pages"], q=q)
         kw = bm.offers_from_records("digikala", part)
         sponsored = next((r["sponsored_brand"] for r in part if r.get("sponsored_brand")), None)
         scopes["kw:" + q] = bm.kw_scope(kw, {"total": _ctx_total(part), "sponsored": sponsored})
