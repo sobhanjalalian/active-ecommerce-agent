@@ -16,6 +16,7 @@ All timestamps UTC (`DateTime(timezone=True)`); SQLite returns them naive and `a
 | media_placements | banner / slider / carousel / store-banner slots as seen (not as bought): type, page, position, advertiser, evidence file; migration 0003 | index (platform, observed_at); FK run_id, raw_id; duplicates are caught by the import, not by a unique key (position may be empty) |
 | media_performance_daily | spend, impressions, clicks, attributed sales, method | UNIQUE (platform, campaign_id, date) |
 | budget_optimization_runs | inputs + all scenario results | PK opt_id |
+| scrape_runs | one row per run of the daily web scraping (`daily_all`): trigger, status ok/partial/failed, steps, outcomes per site, issues (with fix and retry result), counts, the market agent's brief; migration 0004 | PK run_id; index started_at |
 | recommendations | agent output + human decision | UNIQUE dedup_key; index approval_status |
 | audit_events | who did what, secrets redacted | index at |
 

@@ -329,4 +329,6 @@ def report(day: str, base: Path | None = None) -> dict:
         "league": lg, "overview": overview(lg), "catalog": coverage(lg, catalog(base)), "keywords": kw, "products": products(docs), "insights": add_caution(insights(docs, lg, kw), q),
         "quality": q,
         "changes": changes(docs, prev_docs) if prev_docs else [],
+        "stores": (docs.get("okala") or {}).get("stores"),
+        "stores_before": ((prev_docs or {}).get("okala") or {}).get("stores"),
     }

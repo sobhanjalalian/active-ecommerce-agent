@@ -1,5 +1,49 @@
 # V2 Changelog and Capability Status
 
+## Unreleased — 2026-12-03
+### Added
+* **Brand agent: Active against its rivals.** `app/intelligence/brand_health.py` checks every shop and product kind
+  factor by factor (presence, shelf share, assortment and official catalogue, price per kg/l, discount frequency and
+  depth, stock, list position, change since the day before, search, data quality) and, on Okala, every store
+  (`brand_market.store_view`, new `stores` block in `brands-okala.json`: Active absent, core products missing, out of
+  stock, dearer than the other stores, rival leading the shelf). Each gap has the numbers, a likely cause, an action and
+  the benefit; plus strengths, a scorecard against the leader / main rival and a ranked plan to get ahead.
+  `app/agents/brand_agent.py` queues high and medium gaps one by one and the small ones per shop together (agent
+  `brand`), with the same dedup, 7-day cooldown after a rejection and 14-day follow-up (solved or not) as the market
+  agent. Runs in the `agent` step of `daily_all`; `scrape_runs.agent` now holds `{market, brand}`. Panel: top of
+  «وضعیت برند و بازار». API: `GET /market/brand-agent`, `POST /market/brand-agent/run`. Tests: `tests/test_v2_brand_agent.py`.
+* **Daily run → market agent → manager.** Each run of `daily_all` now finds its own problems
+  (`app/intelligence/run_health.py`: site down, rate limited, empty, site changed, login needed, robots, low volume,
+  unknown brands, no fresh run), retries the transient ones once after 3 minutes, stores itself in `scrape_runs`
+  (migration 0004, `run_store.py`; every run also in `market_checks/<date>/runs/`), then runs the **market agent**
+  (`app/agents/market_agent.py`): rule-based items in the approval queue (Active banner gone, new direct-rival banner,
+  banner-share jump, featured row lost, search rank drop or absence, word to buy, rival bought a word, unsolved
+  collection problem) with evidence and tool trace, deduplicated across runs, a rejected item not repeated for 7 days,
+  approved items followed up for 14 days; optional LLM summary dropped when it invents numbers. Panel: agent section
+  on «بنرها و کلمات جست‌وجو» (approve / edit / reject with a note). API: `GET /market/agent`, `POST /market/agent/run`.
+  Schedule: twice a day by default (09:00, 17:00), up to four times; one run at a time (lock, exit code 3 when
+  skipped). Tests: `tests/test_v2_market_agent.py`.
+* **One daily web-scraping run** (`python -m app.connectors.daily_all`, called by `run_daily.bat`;
+  `scripts\schedule_daily.bat` registers it as a daily Windows task). Steps: brands → banners → active.ir → comparison.
+  A failing step is logged and the rest still run; log in `market_checks/logs/<date>.log`, summary in `run.json`.
+  Exit code 0 all ok, 2 partial, 1 all failed. Guide: `docs/SCRAPING.md`.
+* **Banner collection** (`app/connectors/banner_sources.py` parsers, `placements_collect.py` CLI): Digikala home
+  sliders, fixed banners and the popular-brands row (brand from the «پارتنرشیپ-<brand>» title); Okala home, store and
+  search banners, read `--samples` times because B and C rotate (exposure 100/50/25 = A/B/C; brand from the banner name
+  or a learned advertiser id, `market_checks/banner_brands.json`). Snapp Market home banners answer 401 without a
+  session token: recorded as AUTH_REQUIRED, nothing forced. Digikala's «sponsored brand» rows are reused from the brand
+  file. Stored in `media_placements` with `--db`. Verified against the live sites on 2026-12-03; fixtures in
+  `tests/fixtures/banners/`.
+* **Search ranks per word** (`app/intelligence/search_watch.py`): `keywords-<shop>.json` every day (every brand, absolute
+  rank across pages), stored in `keyword_rankings` with `--db`; Digikala autocomplete suggestions next to Snapp Market's.
+  A plain buy-or-not label per word (free and Active low / free and Active high / a rival bought it / Active bought it
+  / Active absent): a lead for a person, not a price.
+* **Day-over-day comparison** (`app/intelligence/daily_compare.py`): banner share per brand today vs. the day before,
+  new and gone banners, empty slots, sponsored-row changes, rank moves, new suggested words; fixed-rule sentences in
+  simple Persian; `compare.json` + `compare.md` (Persian tables). API `GET /api/v2/market/ads[/{date}]`; panel page
+  **بنرها و کلمات جست‌وجو**.
+* Tests: `tests/test_v2_banners.py` (31), `tests/test_v2_daily_compare.py` (16, one needs FastAPI).
+
 ## Unreleased — 2026-12-02
 ### Added
 * **Brand list (`brand_lexicon.json`, 161 brands, each with a proof)** learned from the brand fields of Okala/Digikala,

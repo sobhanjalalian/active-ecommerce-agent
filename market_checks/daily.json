@@ -12,5 +12,5 @@
   "digikala": {"categories": [["clothes-detergents", 8], ["dishes-detergents", 8], ["surface-cleaner", 6],
                               ["washing-liquid", 6], ["body-shampoo", 5], ["hair-shampoo", 5], ["baby-shampoo", 3],
                               ["tissue-paper", 3]],
-               "keyword_pages": 2}
+               "keyword_pages": 2, "suggest": ["مایع لباسشویی", "پودر لباسشویی", "مایع ظرفشویی", "شامپو", "اکتیو"]}
 }

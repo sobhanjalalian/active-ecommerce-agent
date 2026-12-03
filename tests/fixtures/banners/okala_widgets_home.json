@@ -1,0 +1,18 @@
+[
+{"designType":0,"displayPriority":null,"items":[
+ {"name":"weekend","mediaType":0,"link":"offer/87001","fileAddress":"https://asset.okala.com/unsigned/rs:fill/size:0:0/plain/s3://cdn/media/bbffe30d-39d6-4bd0-","widgetProfileItemMediaBrandGuids":[],"exposure":100,"startDateTime":"2026-12-02T22:52:14","endDateTime":"2026-12-04T23:59:59","id":1235,"backgroundColor":null,"displayPriority":9,"categoryId":null},
+ {"name":"ad-service-uni-cif-sliderhome-azar-0903","mediaType":0,"link":"offer/112571","fileAddress":"https://asset.okala.com/unsigned/rs:fill/size:0:0/plain/s3://cdn/media/ecef527c-6398-4bbf-","widgetProfileItemMediaBrandGuids":["b355cd80-48c5-47df-b808-5d2beea7f739"],"exposure":100,"startDateTime":"2026-12-02T22:58:28","endDateTime":"2026-12-04T23:59:59","id":1110,"backgroundColor":null,"displayPriority":15,"categoryId":null},
+ {"name":"campagin-360mazmaz","mediaType":0,"link":"offer/112615","fileAddress":"https://asset.okala.com/unsigned/rs:fill/size:0:0/plain/s3://cdn/media/ae212e7f-d960-4160-","widgetProfileItemMediaBrandGuids":["3873d113-cfc7-487f-b2dc-04e0b7a16268"],"exposure":100,"startDateTime":"2026-12-02T22:57:11","endDateTime":"2026-12-04T23:59:59","id":1237,"backgroundColor":null,"displayPriority":20,"categoryId":null}
+]},
+{"designType":3,"displayPriority":null,"items":[
+ {"name":"اُپـک","mediaType":0,"link":"/offer/110765","fileAddress":"https://asset.okala.com/unsigned/rs:fill/size:0:0/plain/s3://cdn/media/a98f03e5-dcca-4931-","widgetProfileItemMediaBrandGuids":[],"exposure":100,"startDateTime":"2026-06-20T20:21:55","endDateTime":"2030-06-20T20:22:05","id":200,"backgroundColor":null,"displayPriority":1,"categoryId":null}
+]},
+{"designType":6,"displayPriority":1,"items":[
+ {"name":"ad-service-Henkel-pril-azar-w2-type a-fri","mediaType":0,"link":"/offer/112590","fileAddress":"https://asset.okala.com/unsigned/rs:fill/size:0:0/plain/s3://cdn/media/05a15813-3666-4c5c-","widgetProfileItemMediaBrandGuids":["821d7187-5aa0-49ec-8f9c-6c683a0f9133"],"exposure":100,"startDateTime":"2026-12-03T00:00:00","endDateTime":"2026-12-04T23:59:59","id":1149,"backgroundColor":null,"displayPriority":1,"categoryId":null},
+ {"name":"360-Azar-W1-Pril-HomeA","mediaType":0,"link":"/offer/112427","fileAddress":"https://asset.okala.com/unsigned/rs:fill/size:0:0/plain/s3://cdn/media/0168c8a2-4bfa-460a-","widgetProfileItemMediaBrandGuids":["821d7187-5aa0-49ec-8f9c-6c683a0f9133"],"exposure":50,"startDateTime":"2026-12-03T00:00:00","endDateTime":"2026-12-04T23:59:59","id":1096,"backgroundColor":null,"displayPriority":2,"categoryId":null}
+]},
+{"designType":6,"displayPriority":2,"items":[
+ {"name":"ad-service-uni-domestos-slider-azar-w1-we","mediaType":0,"link":"/offer/112578","fileAddress":"https://asset.okala.com/unsigned/rs:fill/size:0:0/plain/s3://cdn/media/c47df411-b82b-44a5-","widgetProfileItemMediaBrandGuids":["4b9172ef-4bf3-4ac8-b8c8-38c03fe60427"],"exposure":100,"startDateTime":"2026-12-03T00:00:00","endDateTime":"2026-12-04T23:59:59","id":1127,"backgroundColor":null,"displayPriority":1,"categoryId":null},
+ {"name":"360-Azar-W2-Pakanplast-HomeB","mediaType":0,"link":"/offer/112431","fileAddress":"https://asset.okala.com/unsigned/rs:fill/size:0:0/plain/s3://cdn/media/157e9ec7-3535-4a3b-","widgetProfileItemMediaBrandGuids":["118ccbd1-da61-45df-8883-3a810b8334b0"],"exposure":25,"startDateTime":"2026-12-03T00:00:00","endDateTime":"2026-12-04T23:59:59","id":1193,"backgroundColor":null,"displayPriority":2,"categoryId":null}
+]}
+]

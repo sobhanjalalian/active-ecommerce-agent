@@ -369,6 +369,68 @@ def kw_scope(offers: list[dict], extra: dict | None = None) -> dict:
     return out
 
 
+# ---------------------------------------------------------------- one row per store (Okala: every store that serves the point)
+CORE_SHARE = 0.5        # an Active product sold in at least this share of the stores is one every store should have
+DEAR = 1.05             # a price this much above the product's median over the stores (at least 3 prices) counts as dearer
+
+
+def store_view(offers: list[dict], meta: dict[str, dict] | None = None, top: int = 8) -> dict:
+    """Active in each store against the brands next to it: is it there, which of its usual products are missing,
+    which are out of stock or dearer than in the other stores, and who leads the shelf. Only Okala says which store
+    an offer is in; for the other shops this is empty."""
+    meta = meta or {}
+    by: dict[str, list[dict]] = {}
+    for o in offers:
+        if o["store"] is not None:
+            by.setdefault(o["store"], []).append(o)
+    if not by:
+        return {"stores": 0, "core": [], "rows": []}
+    own_in: dict[str, set] = {}
+    prices: dict[str, list[float]] = {}
+    for sid, L in by.items():
+        for o in L:
+            if o["brand"] == OWN:
+                t = norm(o["title"])
+                own_in.setdefault(t, set()).add(sid)
+                if o["sale"]:
+                    prices.setdefault(t, []).append(o["sale"])
+    need = max(2, math.ceil(CORE_SHARE * len(by)))
+    core = sorted((t for t, ss in own_in.items() if len(ss) >= need), key=lambda t: (-len(own_in[t]), t))
+    med = {t: median(v) for t, v in prices.items() if len(v) >= 3}
+    rows = []
+    for sid, L in by.items():
+        m = meta.get(sid) or {}
+        mine = [o for o in L if o["brand"] == OWN]
+        titles = {norm(o["title"]) for o in mine}
+        cnt = Counter(o["brand"] for o in L if o["brand"] not in (OWN, OTHER))
+        kinds_rival = Counter(o["kind"] for o in L if o["brand"] not in (OWN, OTHER))
+        kinds_own = {o["kind"] for o in mine}
+        dearer = []
+        for o in mine:
+            t = norm(o["title"])
+            if o["sale"] and t in med and med[t] and o["sale"] >= DEAR * med[t]:
+                dearer.append([t, _r0(o["sale"]), _r0(med[t])])
+        ranks = [o["rank"] for o in mine if o["rank"] is not None]
+        lead = cnt.most_common(1)[0] if cnt else None
+        rows.append({
+            "store": sid, "name": m.get("name"), "position": m.get("position"), "distance_km": m.get("distance_km"),
+            "rate": m.get("rate"), "offers": len(L), "brands": len(cnt) + (1 if mine else 0),
+            "own": len(mine), "own_products": len(titles),
+            "own_share": _r1(100 * len(mine) / len(L)) if L else None,
+            "own_in": sum(1 for o in mine if o["av"] == "in"), "own_out": sum(1 for o in mine if o["av"] == "out"),
+            "out_titles": sorted({norm(o["title"]) for o in mine if o["av"] == "out"})[:top],
+            "own_disc": sum(1 for o in mine if o["list"] is not None and o["sale"] is not None and o["list"] > o["sale"]),
+            "own_rank_best": min(ranks) if ranks else None, "own_rank_med": _r1(median(ranks)),
+            "leader": lead[0] if lead else None, "leader_n": lead[1] if lead else 0,
+            "rivals": [[b, n] for b, n in cnt.most_common(4)],
+            "missing_core": [t for t in core if t not in titles][:top], "missing_core_n": sum(1 for t in core if t not in titles),
+            "dearer": sorted(dearer, key=lambda d: -d[1] / d[2])[:top], "dearer_n": len(dearer),
+            "kinds_without_own": [k for k, n in kinds_rival.most_common() if k not in kinds_own and k != "other" and n >= 3][:top],
+        })
+    rows.sort(key=lambda r: (r["position"] is None, r["position"] or 0, r["store"]))
+    return {"stores": len(by), "core": core[:40], "core_n": len(core), "core_need": need, "rows": rows}
+
+
 def active_rows(offers: list[dict]) -> list[list]:
     return [[p[f] for f in PFIELDS] for p in products_of(offers, OWN)]
 

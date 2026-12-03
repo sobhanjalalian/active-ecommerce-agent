@@ -1,0 +1,15 @@
+{"data":{"container_id":7,"title":"Homepage - All","description":"هوم‌پیج اصلی","widgets":[
+{"id":6,"type":"dkms_banner","utm":"banner_slider_homepage_tab_all","data":{"has_background_color":false,"items":[
+ {"id":214599,"image":{"url":"https://dkstatics-public.digikala.com/digikala-adservice-banners/23037f84e367370d058a5aea4f025a8505208715_1795596496.jpg?x-oss-process=image/quality,q_95"},"title":"پارتنرشیپ-hpv","url":{"url":"https://dgka.me/gurdisun/?&promo_name=%D9%BE%D8%A7%D8%B1%D8%AA%D9%86%D8%B1%D8%B4%DB%8C%D9%BE-hpv&promo_position=home_slider_new_v2&promo_creative=214599&bCode=214599"}},
+ {"id":214046,"image":{"url":"https://dkstatics-public.digikala.com/digikala-adservice-banners/3c28387a9d2c64da430c73bff485106fcac6972b_1796194840.jpg?x-oss-process=image/quality,q_95"},"title":"طلا رو با تخفیفش بخر","url":{"url":"https://www.digikala.com/landing/gold-takhfif20/?&promo_position=home_slider_new_v2&promo_creative=214046&bCode=214046"}},
+ {"id":214104,"image":{"url":"https://dkstatics-public.digikala.com/digikala-adservice-banners/e08591e31848a807ae109ce78da4dea8f45ee5a8_1794214454.webp?x-oss-process=image/quality,q_95"},"title":"دیجی استایل","url":{"url":"https://www.digistyle.com/?tag=all&promo_position=home_slider_new_v2&promo_creative=214104&bCode=214104"}},
+ {"id":215349,"image":{"url":"https://dkstatics-public.digikala.com/digikala-adservice-banners/53cd46df4b7394f997de1c9bbae684aaf671e3c1_1796129412.jpg?x-oss-process=image/quality,q_95"},"title":"پارتنرشیپ-کسری","url":{"url":"https://www.digikala.com/landing/kasraproducts/?promo_position=home_slider_new_v2&promo_creative=211441&bCode=215349"}}
+],"show_type":"slider"}},
+{"id":8,"type":"circle_badge","utm":"circle_badge_homepage_tab_all","data":{"items":[
+ {"id":661,"image":{"url":"https://dkstatics-public.digikala.com/digikala-bellatrix/d2c00d299b5a47f6b522f235e3fca23f41d63499_1796132861.png"},"is_digikala_service":true,"title":"دیجی‌استایل","url":{"page":"","params":[],"queries":[],"url":"https://www.digikala.com/superapp/dkstyle/"}}
+]}},
+{"id":9,"type":"dkms_banner","utm":"dkms_top_homepage_tab_all","url":"https://api.digikala.com/discovery/api/v1/widget-factory/widget/9"},
+{"id":185,"type":"image_carousel","utm":"brands_web","url":"https://api.digikala.com/discovery/api/v1/widget-factory/widget/185"},
+{"id":26,"type":"dkms_banner","utm":"dkms_zone_middle_index_1_homepage_tab_all","url":"https://api.digikala.com/discovery/api/v1/widget-factory/widget/26"},
+{"id":15,"type":"horizontal_products","utm":"personalized_category_1_homepage_tab_all","url":"https://api.digikala.com/discovery/api/v1/widget-factory/widget/15"}
+]},"status":200}

@@ -294,6 +294,141 @@ def market_brand_report(day: str = Path_(..., pattern=r"^\d{4}-\d{2}-\d{2}$")):
         raise HTTPException(404, "no brand collection for that date")
 
 
+@router.get("/market/ads")
+def market_ad_days():
+    """Days with banner or search-rank files (python -m app.connectors.daily_all), newest first."""
+    from app.intelligence import daily_compare as dc
+    return dc.days()
+
+
+@router.get("/market/ads/{day}")
+def market_ad_report(day: str = Path_(..., pattern=r"^\d{4}-\d{2}-\d{2}$")):
+    """Banners, sponsored places and search ranks of every brand, compared with the day before (read-only)."""
+    from app.intelligence import daily_compare as dc
+    try:
+        rep = dc.report(day)
+    except FileNotFoundError:
+        raise HTTPException(404, "no banner or keyword collection for that date")
+    run = dc.SNAP_DIR / day / "run.json"
+    rep["run"] = json.loads(run.read_text(encoding="utf-8")) if run.exists() else None
+    return rep
+
+
+def _slim_run(r: dict) -> dict:
+    issues = r.get("issues") or []
+    return {"run_id": r["run_id"], "day": r["day"], "trigger": r["trigger"], "started_at": r["started_at"],
+            "finished_at": r["finished_at"], "status": r["status"], "steps": r.get("steps") or [],
+            "issues_open": sum(1 for i in issues if not i.get("resolved")),
+            "issues_fixed": sum(1 for i in issues if i.get("resolved")),
+            "created": len((run_store_brief(r, "market") or {}).get("created") or []),
+            "created_brand": len((run_store_brief(r, "brand") or {}).get("created") or [])}
+
+
+def run_store_brief(r: dict, name: str) -> dict | None:
+    from app.intelligence import run_store
+    return run_store.brief(r, name)
+
+
+@router.get("/market/agent")
+def market_agent_state(eng: Engine = Depends(engine)):
+    """The market agent's latest brief, the market items waiting for a decision, the runs of the daily web scraping
+    and whether the schedule is keeping up (NO_FRESH_RUN). Read-only."""
+    from datetime import datetime, timezone
+
+    from app.intelligence import run_health as rh
+    from app.intelligence import run_store
+    with eng.connect() as c:
+        runs = run_store.latest(c, 20)
+        last_ok = run_store.last_ok_at(c)
+        pending = reco.list_recommendations(c, status="PENDING", agent="market", limit=200)["items"]
+        decided = [r for s in ("APPROVED", "EDITED", "REJECTED")
+                   for r in reco.list_recommendations(c, status=s, agent="market", limit=20)["items"]]
+    decided.sort(key=lambda r: r["decided_at"] or r["created_at"], reverse=True)
+    latest = runs[0] if runs else None
+    stale = rh.stale(last_ok, datetime.now(timezone.utc))
+    brief = run_store.brief(latest, "market")
+    if latest:
+        latest = {k: v for k, v in latest.items() if k != "agent"}
+    return {"brief": brief, "latest_run": latest, "runs": [_slim_run(r) for r in runs],
+            "pending": pending, "decided": decided[:20], "stale": stale,
+            "last_ok_at": last_ok}
+
+
+@router.post("/market/agent/run")
+def market_agent_rerun(request: Request, eng: Engine = Depends(engine)):
+    """Let the market agent look again at the latest run (no scraping): e.g. after a decision or a fixed file."""
+    from app.agents import market_agent
+    from app.intelligence import daily_compare as dc
+    from app.intelligence import run_store
+    with eng.begin() as c:
+        runs = run_store.latest(c, 1)
+        if not runs:
+            raise HTTPException(404, "no run of the daily web scraping yet")
+        run = runs[0]
+        try:
+            report = dc.report(run["day"])
+        except FileNotFoundError:
+            report = {"date": run["day"], "banners": {}, "keywords": {}, "insights": [], "kpi": None}
+        brief = json.loads(market_agent.dumps(market_agent.run(c, report, {**run, "date": run["day"]})))
+        run_store.set_agent(c, run["run_id"], brief, "market")
+        audit(c, actor(request), "market_agent.run", "scrape_run", run["run_id"],
+              {"created": len(brief["created"]), "suppressed": len(brief["suppressed"])})
+    return brief
+
+
+@router.get("/market/brand-agent")
+def brand_agent_state(eng: Engine = Depends(engine)):
+    """The brand agent's latest brief (every gap against the rivals with cause and action, strengths, scorecard,
+    plan, Okala stores), the brand items waiting for a decision and the latest decisions. Read-only."""
+    from datetime import datetime, timezone
+
+    from app.intelligence import brand_report as br
+    from app.intelligence import run_health as rh
+    from app.intelligence import run_store
+    with eng.connect() as c:
+        runs = run_store.latest(c, 20)
+        last_ok = run_store.last_ok_at(c)
+        pending = reco.list_recommendations(c, status="PENDING", agent="brand", limit=200)["items"]
+        decided = [r for s in ("APPROVED", "EDITED", "REJECTED")
+                   for r in reco.list_recommendations(c, status=s, agent="brand", limit=20)["items"]]
+    decided.sort(key=lambda r: r["decided_at"] or r["created_at"], reverse=True)
+    run = next((r for r in runs if run_store.brief(r, "brand")), None)
+    brief = run_store.brief(run, "brand")
+    if brief is None:                                  # no run in the database yet: the file of the newest day, if any
+        for d in br.days():
+            f = br.SNAP_DIR / d / "brand_brief.json"
+            if f.exists():
+                brief = json.loads(f.read_text(encoding="utf-8"))
+                break
+    days = br.days()
+    return {"brief": brief, "run": _slim_run(run) if run else None, "pending": pending, "decided": decided[:20],
+            "stale": rh.stale(last_ok, datetime.now(timezone.utc)) if runs else None,
+            "newest_day": days[0] if days else None}
+
+
+@router.post("/market/brand-agent/run")
+def brand_agent_rerun(request: Request, eng: Engine = Depends(engine)):
+    """Let the brand agent look again (no scraping) at the newest day with brand files; the brief goes on that day's
+    latest run, if there is one, and into market_checks/<day>/brand_brief.json."""
+    from app.agents import brand_agent, market_agent
+    from app.intelligence import brand_report as br
+    from app.intelligence import run_store
+    days = br.days()
+    if not days:
+        raise HTTPException(404, "no brand collection yet")
+    day = days[0]
+    rep = br.report(day)
+    with eng.begin() as c:
+        run = next((r for r in run_store.latest(c, 20) if r["day"] == day), None)
+        brief = json.loads(market_agent.dumps(brand_agent.run(c, rep, run)))
+        if run:
+            run_store.set_agent(c, run["run_id"], brief, "brand")
+        audit(c, actor(request), "brand_agent.run", "brand_day", day,
+              {"created": len(brief["created"]), "suppressed": len(brief["suppressed"])})
+    (br.SNAP_DIR / day / "brand_brief.json").write_text(market_agent.dumps(brief), encoding="utf-8")
+    return brief
+
+
 # ------------------------------------------------------------------ promotions
 @router.get("/promotions")
 def promotions_(platform: str | None = None, status: Literal["ACTIVE", "ENDED"] | None = None,

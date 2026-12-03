@@ -216,6 +216,24 @@ budget_optimization_runs = Table(
     Column("result", JSON, nullable=False),
 )
 
+# one row per run of the daily web scraping (app.connectors.daily_all): what each part collected, what went
+# wrong, what was retried, and what the market agent proposed. The agent and the panel read this, never the files.
+scrape_runs = Table(
+    "scrape_runs", metadata,
+    Column("run_id", String(40), primary_key=True),
+    Column("day", String(10), nullable=False),
+    Column("trigger", String(40), nullable=False),          # schedule | manual | test
+    Column("started_at", TS, nullable=False),
+    Column("finished_at", TS),
+    Column("status", String(12), nullable=False),           # ok | partial | failed
+    Column("steps", JSON, nullable=False),                  # [{step, ok, error, seconds}]
+    Column("outcomes", JSON, nullable=False),               # [{part, platform, status, error, rows, keywords}]
+    Column("issues", JSON, nullable=False),                 # app.intelligence.run_health issues, with their resolution
+    Column("counts", JSON, nullable=False),                 # {"part:platform": rows} for the next run's volume check
+    Column("agent", JSON),                                  # the market agent's summary for this run
+    Index("ix_scrape_runs_started", "started_at"),
+)
+
 recommendations = Table(
     "recommendations", metadata,
     Column("recommendation_id", String(40), primary_key=True),
