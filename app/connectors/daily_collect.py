@@ -43,13 +43,21 @@ def load_config(path: Path | None = None) -> dict:
 
 
 # ---------------------------------------------------------------- one platform
+def default_base_url(platform: str) -> str:
+    """The public address each shop's own pages call; used when <P>_PUBLIC_BASE_URL is not set in .env."""
+    from app.connectors import digikala_public, okala_public, snappmarket_public
+    mods = {"digikala": digikala_public, "okala": okala_public, "snappmarket": snappmarket_public}
+    return mods[platform].DEFAULT_BASE_URL if platform in mods else ""
+
+
 class _Fetcher:
     """connector.fetch() with the platform switched on for this run only, and every raw answer remembered."""
 
     def __init__(self, platform: str, settings):
         from app.connectors.platforms import get_connector
-        ps = settings.platforms[platform]
-        self.s = replace(settings, platforms={**settings.platforms, platform: replace(ps, public_collection_enabled=True)})
+        ps = replace(settings.platforms[platform], public_collection_enabled=True,
+                     public_base_url=settings.platforms[platform].public_base_url or default_base_url(platform))
+        self.s = replace(settings, platforms={**settings.platforms, platform: ps})
         self.platform, self.connector, self.ps = platform, get_connector(platform, self.s), ps
         self.raw: list[dict] = []
 
@@ -58,7 +66,10 @@ class _Fetcher:
         res = self.connector.fetch(Capability.SEARCH_RESULTS, **params)
         if res.status.value != "AVAILABLE":
             from app.connectors.http import CollectionError
-            raise CollectionError(res.status.value, f"{self.platform} {params}: {res.reason}")
+            # the daily run uses the public pages only, so report why they are not usable (not the optional API)
+            reason = next((m.reason for m in self.connector.method_statuses(Capability.SEARCH_RESULTS)
+                           if m.method == "public_web"), res.reason)
+            raise CollectionError(res.status.value, f"{self.platform} {params}: {reason}")
         self.raw.extend(res.raw if isinstance(res.raw, list) else [res.raw])
         return res.records
 

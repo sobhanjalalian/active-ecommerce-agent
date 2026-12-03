@@ -232,3 +232,20 @@ def test_api_serves_the_day_with_its_run(two_days, monkeypatch, v2_engine, tmp_p
         assert c.get("/api/v2/market/ads/2026-01-01").status_code == 404
     finally:
         app.dependency_overrides.clear()
+
+
+# ---------------------------------------------------------------- shops' public address
+def test_daily_fetcher_uses_the_shops_public_address_when_env_is_empty(monkeypatch):
+    """The daily run must not need *_PUBLIC_BASE_URL in .env: it falls back to the address each shop's pages call."""
+    from app.config import load_settings
+    from app.connectors import daily_collect as dcol
+    from app.connectors.base import Capability
+    for p in ("OKALA", "SNAPPMARKET", "DIGIKALA"):
+        monkeypatch.delenv(f"{p}_PUBLIC_BASE_URL", raising=False)
+        monkeypatch.delenv(f"{p}_PUBLIC_COLLECTION_ENABLED", raising=False)
+    s = load_settings()
+    for p, url in (("okala", "https://apigateway.okala.com"), ("snappmarket", "https://svc.snapp.market"),
+                   ("digikala", "https://api.digikala.com")):
+        f = dcol._Fetcher(p, s)
+        assert f.ps.public_base_url == url
+        assert f.connector.capability_status(Capability.SEARCH_RESULTS).status.value == "AVAILABLE"
