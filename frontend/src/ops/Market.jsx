@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { L, api, getLang, num, pct, toman } from "../lib.jsx";
-import { BarChart, Card, Chip, Empty, Icon, Kpi, Loading } from "../ui.jsx";
+import { PillBars } from "../charts.jsx";
+import { Card, Chip, DataSource, Empty, Icon, Kpi, Loading } from "../ui.jsx";
 
 const QUERY_NAME = {
   "snapp-q-laundry": ["مایع لباسشویی", "laundry liquid"],
@@ -16,21 +17,70 @@ const delta = (a, b, better = "lower") => {
   return { tone: good ? "green" : "red", text: `${b > a ? "+" : "−"}${num(Math.abs(b - a))}` };
 };
 
-const SCALE = [0.7, 1.5];        // price relative to the product's own median
+const SCALE = [0.5, 1.5];        // price relative to the product's own median; the median sits in the middle
+const SAME = 0.05, WIDE = 0.2;   // spread = (max - min) / median: up to 5% nearly equal, up to 20% moderate, above that wide
+const spreadLevel = (s) => (s <= SAME ? { tone: "green", fa: "تقریباً یکسان", en: "Nearly equal" }
+  : s <= WIDE ? { tone: "amber", fa: "متوسط", en: "Moderate" } : { tone: "red", fa: "زیاد", en: "Wide" });
+const signed = (v) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${num(Math.abs(v) * 100, 0)}%`;
 const short = (t) => t.replace(/مایع لباسشویی |اکتیو |مدل |حجم |وزن /g, "").trim();
-function RangeRow({ name, p }) {
-  const W = (v) => `${Math.min(100, Math.max(0, ((v / p.median - SCALE[0]) / (SCALE[1] - SCALE[0])) * 100))}%`;
+
+function PriceRow({ name, p, spread }) {
+  const lv = spreadLevel(spread);
+  const X = (v) => Math.min(100, Math.max(0, ((v / p.median - SCALE[0]) / (SCALE[1] - SCALE[0])) * 100));
+  const lo = X(p.min), hi = X(p.max), same = p.max === p.min, merged = hi - lo < 9;
   return (
     <tr>
-      <td style={{ minWidth: 220 }}>{short(name)}<div className="sub">{L(`${num(p.stores)} فروشگاه`, `${num(p.stores)} stores`)}</div></td>
-      <td style={{ width: "34%", verticalAlign: "middle" }} title={L(`کمترین ${pct(p.min / p.median - 1, 0)} و بیشترین ${pct(p.max / p.median - 1, 0)} نسبت به میانه`, `min ${pct(p.min / p.median - 1, 0)}, max ${pct(p.max / p.median - 1, 0)} vs median`)}>
-        <div style={{ position: "relative", height: 10, background: "var(--line-2)", borderRadius: 5 }}>
-          <div style={{ position: "absolute", insetInlineStart: W(p.min), width: `calc(${W(p.max)} - ${W(p.min)})`, top: 0, bottom: 0, background: "var(--brand-soft)", border: "1px solid var(--brand)", borderRadius: 5 }} />
-          <div title={L("میانه", "median")} style={{ position: "absolute", insetInlineStart: W(p.median), top: -3, width: 3, height: 16, background: "var(--brand-2)", borderRadius: 2 }} />
+      <td style={{ minWidth: 190 }}>{short(name)}<div className="sub">{L(`${num(p.stores)} فروشگاه`, `${num(p.stores)} stores`)}</div></td>
+      <td style={{ whiteSpace: "nowrap" }}>
+        <Chip tone={lv.tone}>{L(lv.fa, lv.en)}</Chip>
+        <div className="sub">{same ? L("قیمت همه‌ی فروشگاه‌ها یکی است", "same price in every store") : L(`اختلاف ${pct(spread, 0)}`, `${pct(spread, 0)} apart`)}</div>
+      </td>
+      <td className="ps-cell" title={L(`ارزان‌ترین ${signed(p.min / p.median - 1)} و گران‌ترین ${signed(p.max / p.median - 1)} نسبت به قیمت معمول`, `cheapest ${signed(p.min / p.median - 1)}, priciest ${signed(p.max / p.median - 1)} vs the typical price`)}>
+        <div className="ps-track" dir="ltr">
+          <i className="ps-grid" style={{ left: "25%" }} /><i className="ps-grid" style={{ left: "75%" }} /><i className="ps-mid" />
+          <b className={"ps-bar " + lv.tone} style={{ left: `${same ? 50 : lo}%`, width: same ? 0 : `${hi - lo}%`, ...(same ? { minWidth: 0, width: 10, height: 10, marginLeft: -5, borderRadius: "50%" } : {}) }} />
+          {same ? <span className="ps-lbl" style={{ left: "50%" }}>{L("یکسان", "equal")}</span>
+            : merged ? <span className="ps-lbl" style={{ left: `${(lo + hi) / 2}%` }}>{signed(p.min / p.median - 1)} / {signed(p.max / p.median - 1)}</span>
+              : <><span className="ps-lbl" style={{ left: `${lo}%` }}>{signed(p.min / p.median - 1)}</span><span className="ps-lbl" style={{ left: `${hi}%` }}>{signed(p.max / p.median - 1)}</span></>}
         </div>
       </td>
       <td className="n">{toman(p.min)}</td><td className="n"><b>{toman(p.median)}</b></td><td className="n">{toman(p.max)}</td>
     </tr>
+  );
+}
+
+function PriceSpread({ ok }) {
+  const rows = Object.entries(ok.brand.prices).filter(([, p]) => p.stores >= 2 && p.median)
+    .map(([name, p]) => ({ name, p, spread: (p.max - p.min) / p.median })).sort((a, b) => b.spread - a.spread);
+  if (!rows.length) return null;
+  const cnt = (t) => rows.filter((r) => spreadLevel(r.spread).tone === t).length;
+  const top = rows[0];
+  return (
+    <Card pad={false} testid="market-okala-prices"
+      title={L("قیمت اکتیو در فروشگاه‌های اکالا", "Active's price across Okala stores")}
+      sub={L("هر محصول اکتیو در فروشگاه‌های مختلف اکالا چند تومان فروخته می‌شود و قیمت‌ها چقدر با هم فرق دارند. بیشترین اختلاف اول.",
+        "What each Active product costs in different Okala stores and how far the prices differ. Widest spread first.")}>
+      <div className="ps-guide">
+        <div>{L("«قیمت معمول» میانه‌ی قیمت همه‌ی فروشگاه‌هایی است که آن محصول را دارند (خط عمودی وسط نمودار). نوار از ارزان‌ترین تا گران‌ترین فروشگاه کشیده شده و هر چه بلندتر باشد، قیمت آن محصول بین فروشگاه‌ها بیشتر فرق می‌کند. عدد زیر نوار می‌گوید ارزان‌ترین فروشگاه چند درصد زیر و گران‌ترین چند درصد بالای قیمت معمول است.",
+          "The “typical price” is the median across the stores that carry the product (the vertical line in the middle). The bar runs from the cheapest to the priciest store; the longer it is, the more that product's price differs between stores. The numbers under the bar show how far the cheapest store sits below and the priciest above the typical price.")}</div>
+        <div className="ps-sum">
+          <span>{L(`از ${num(rows.length)} محصول:`, `Of ${num(rows.length)} products:`)}</span>
+          <Chip tone="red">{L(`${num(cnt("red"))} اختلاف زیاد`, `${num(cnt("red"))} wide`)}</Chip>
+          <Chip tone="amber">{L(`${num(cnt("amber"))} متوسط`, `${num(cnt("amber"))} moderate`)}</Chip>
+          <Chip tone="green">{L(`${num(cnt("green"))} تقریباً یکسان`, `${num(cnt("green"))} nearly equal`)}</Chip>
+          <span className="ps-rule">{L(`· بیشترین اختلاف: ${short(top.name)} (${pct(top.spread, 0)})`, `· widest: ${short(top.name)} (${pct(top.spread, 0)})`)}</span>
+        </div>
+        <div className="ps-rule">{L("اختلاف = (گران‌ترین − ارزان‌ترین) ÷ قیمت معمول. تا 5% تقریباً یکسان، تا 20% متوسط، بیشتر از 20% زیاد.",
+          "Spread = (priciest − cheapest) ÷ typical price. Up to 5% nearly equal, up to 20% moderate, above 20% wide.")}</div>
+      </div>
+      <table className="tbl"><thead><tr>
+        <th>{L("محصول", "Product")}</th>
+        <th>{L("اختلاف بین فروشگاه‌ها", "Spread across stores")}</th>
+        <th className="ps-cell"><div className="ps-axis" dir="ltr"><span>{L("ارزان‌تر", "cheaper")}</span><span>{L("قیمت معمول", "typical")}</span><span>{L("گران‌تر", "pricier")}</span></div></th>
+        <th className="n">{L("ارزان‌ترین", "Cheapest")}</th><th className="n">{L("قیمت معمول", "Typical")}</th><th className="n">{L("گران‌ترین", "Priciest")}</th>
+      </tr></thead>
+        <tbody>{rows.map((r) => <PriceRow key={r.name} name={r.name} p={r.p} spread={r.spread} />)}</tbody></table>
+    </Card>
   );
 }
 
@@ -67,14 +117,13 @@ export default function Market({ notify }) {
   const by = Object.fromEntries(snap.checks.map((c) => [c.id, c]));
   const pb = prev ? Object.fromEntries(prev.checks.map((c) => [c.id, c])) : {};
   const ok = by["okala-textile-detergent"], cat = by["snapp-cat-laundry"], sug = by["snapp-suggest-laundry"];
-  const prices = ok ? Object.entries(ok.brand.prices).filter(([, p]) => p.stores >= 2) : [];
   const comp = cat ? Object.entries(cat.competitors_in_top30).sort((a, b) => b[1] - a[1]).slice(0, 7) : [];
   const searches = Object.keys(QUERY_NAME).filter((k) => by[k]);
   const okBrands = ok ? Object.entries(ok.offers_by_brand).filter(([k]) => k !== "?").concat([["اکتیو", ok.brand.offers]]).sort((a, b) => b[1] - a[1]).slice(0, 6) : [];
 
   return (
     <>
-      {head}{banner}
+      {head}<DataSource origins={["LIVE"]} />{banner}
       <div className="muted" style={{ fontSize: 12.5, margin: "-6px 0 12px" }}>{L(`بررسی ${fmtDate(snap.date)} · ${num(snap.checks.length)} بررسی · نقطه‌ی پیش‌فرض هر سایت در تهران`, `Snapshot ${fmtDate(snap.date)} · ${num(snap.checks.length)} checks · each site's default point in Tehran`)}</div>
       <div className="grid g4">
         {cat && <Kpi label={L("اولین جایگاه اکتیو در قفسه‌ی اسنپ‌مارکت", "Active's first shelf position, Snapp Market")} value={num(cat.brand.first_position)} icon="accounts" testid="market-first"
@@ -90,10 +139,7 @@ export default function Market({ notify }) {
           delta={delta(pb["snapp-q-laundry-baby"]?.brand.first_position, by["snapp-q-laundry-baby"].brand.first_position)} />}
       </div>
 
-        {ok && <Card pad={false} title={L("قیمت اکتیو در فروشگاه‌های اکالا", "Active's price across Okala stores")} sub={L("کمترین، میانه و بیشترین قیمت هر محصول (تومان)، در فروشگاه‌هایی که آن را دارند. نوار: پراکندگی نسبت به میانه‌ی همان محصول (70% تا 150%)", "Lowest, median and highest price per product (IRT) across the stores that carry it. Bar: spread relative to the product's own median (70% to 150%)")} testid="market-okala-prices">
-          <table className="tbl"><thead><tr><th>{L("محصول", "Product")}</th><th>{L("پراکندگی", "Spread")}</th><th className="n">{L("کمترین", "Min")}</th><th className="n">{L("میانه", "Median")}</th><th className="n">{L("بیشترین", "Max")}</th></tr></thead>
-            <tbody>{prices.map(([t, p]) => <RangeRow key={t} name={t} p={p} />)}</tbody></table>
-        </Card>}
+        {ok && <PriceSpread ok={ok} />}
       <div className="grid g2">
         <Card pad={false} title={L("جست‌وجو در اسنپ‌مارکت", "Snapp Market search")} sub={L("جایگاه‌های اکتیو؛ بعد از صفحه‌ی اول تقریبی", "Active's positions; approximate after page 1")} testid="market-search">
           <table className="tbl"><thead><tr><th>{L("عبارت", "Query")}</th><th className="n">{L("کل نتایج", "Results")}</th><th className="n">{L("اولین جایگاه", "First")}</th><th>{L("جایگاه‌ها", "Positions")}</th></tr></thead>
@@ -111,11 +157,11 @@ export default function Market({ notify }) {
       </div>
       <div className="grid g2">
         {cat && <Card title={L("رقیب‌ها در 30 کالای اول قفسه", "Competitors in the shelf's top 30")} sub={L("اسنپ‌مارکت، دسته‌ی شستشوی لباس", "Snapp Market, laundry category")} testid="market-competitors">
-          <BarChart labels={comp.map(([k]) => k)} series={[{ values: comp.map(([, v]) => v), color: "var(--amber)" }]} height={200} format={(v) => num(v)} barWidth={0.5} />
+          <PillBars labels={comp.map(([k]) => k)} series={[{ values: comp.map(([, v]) => v), color: "#ff6a2b" }]} height={210} format={(v) => num(v)} />
           <div className="muted" style={{ fontSize: 12.5 }}>{L(`اکتیو در 30 کالای اول: ${num(cat.brand.positions.filter((x) => x <= 30).length)}`, `Active in the top 30: ${num(cat.brand.positions.filter((x) => x <= 30).length)}`)}</div>
         </Card>}
         {ok && <Card title={L("تعداد پیشنهاد هر برند در اکالا", "Offers per brand on Okala")} sub={L("همه‌ی فروشگاه‌ها، دسته‌ی شوینده‌ی لباس", "All stores, laundry category")}>
-          <BarChart labels={okBrands.map(([k]) => k)} series={[{ values: okBrands.map(([, v]) => v), color: "var(--brand)" }]} height={200} format={(v) => num(v)} barWidth={0.5} />
+          <PillBars labels={okBrands.map(([k]) => k)} series={[{ values: okBrands.map(([, v]) => v), color: "#7c5cff" }]} height={210} format={(v) => num(v)} />
           <div className="muted" style={{ fontSize: 12.5 }}>{L(`پیشنهادهای تخفیف‌دار: پرسیل ${num(ok.discounted_offers_by_brand["پرسیل"] || 0)}، اکتیو ${num(ok.brand.discounted_offers)}`, `Discounted offers: Persil ${num(ok.discounted_offers_by_brand["پرسیل"] || 0)}, Active ${num(ok.brand.discounted_offers)}`)}</div>
         </Card>}
       </div>

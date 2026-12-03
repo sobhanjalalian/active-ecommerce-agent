@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { L, accName, api, num, pct, post, toman, tv } from "../lib.jsx";
-import { BarChart, Btn, Card, Chip, Icon, Loading } from "../ui.jsx";
+import { PillBars } from "../charts.jsx";
+import { Btn, Card, Chip, Icon, Loading } from "../ui.jsx";
 
 export default function Budget({ notify }) {
   const [b, setB] = useState(null);
@@ -25,9 +26,9 @@ export default function Budget({ notify }) {
       <div className="grid g2">
         <Card title={L("مصرف بودجه در برابر زمان ماه", "Budget use vs. time elapsed")} sub={L("ستون کم‌رنگ = سهم سپری‌شده از ماه", "Light column = share of the month elapsed")}
           actions={<div className="legend"><span><i style={{ background: "var(--brand-2)" }} />{L("تخفیف", "Discount")}</span><span><i style={{ background: "var(--amber)" }} />{L("رسانه", "Media")}</span></div>}>
-          <BarChart labels={accs.map((a) => accName(a.account_id))} height={220} format={(v) => num(v) + L("%", "%")}
-            series={[{ ghost: true, values: accs.map((a) => a.pace * 100) }, { values: accs.map((a) => a.discount_usage * 100), color: "var(--brand-2)" },
-              { values: accs.map((a) => a.media_usage * 100), color: "var(--amber)" }]} />
+          <PillBars labels={accs.map((a) => accName(a.account_id))} height={230} format={(v) => num(v) + L("%", "%")}
+            series={[{ ghost: true, name: L("سهم سپری‌شده‌ی ماه", "Month elapsed"), values: accs.map((a) => a.pace * 100) }, { name: L("تخفیف", "Discount"), values: accs.map((a) => a.discount_usage * 100), color: "#7c5cff" },
+              { name: L("رسانه", "Media"), values: accs.map((a) => a.media_usage * 100), color: "#ff6a2b" }]} />
         </Card>
         <Card pad={false} title={L("ارقام", "Figures")}>
           <div style={{ height: 10 }} />

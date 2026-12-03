@@ -9,6 +9,7 @@ import Approvals from "./ops/Approvals.jsx";
 import Budget from "./ops/Budget.jsx";
 import BudgetOpt from "./ops/BudgetOpt.jsx";
 import Brands from "./ops/Brands.jsx";
+import Ads from "./ops/Ads.jsx";
 import Market from "./ops/Market.jsx";
 import Promotions from "./ops/Promotions.jsx";
 import Media from "./ops/Media.jsx";
@@ -34,10 +35,11 @@ const NAV = [
   ["pipeline", "pipeline", "زنجیره پردازش", "Pipeline"],
   ["agent", "agent", "عامل هوشمند", "Agent"],
   ["accounts", "accounts", "اکانت‌ها", "Accounts"],
-  ["promotions", "tag", "پروموشن‌ها", "Promotions"],
+  ["promotions", "promo", "پروموشن‌ها", "Promotions"],
   ["allocation", "budget", "تخصیص بودجه", "Budget allocation"],
   ["media", "media", "برنامه رسانه", "Media plan"],
   ["brands", "scale", "وضعیت برند و بازار", "Brand and market status"],
+  ["ads", "eye", "بنرها و کلمات جست‌وجو", "Banners and search words"],
   ["market", "globe", "بازار واقعی", "Real market"],
   ["budget", "results", "فروش و بودجه", "Sales & budget"],
   ["matching", "matching", "تطبیق کالا", "Product matching"],
@@ -71,9 +73,19 @@ function Shell({ user, onLogout, lang, setLang, theme, setTheme }) {
   const [tick, setTick] = useState(0);
   const [focusCase, setFocusCase] = useState(caseOf);
   const [tl, setTl] = useState(null);
+  const [retryKey, setRetryKey] = useState(0);
   const notify = useToast();
 
   useEffect(() => { const f = () => { setRoute(routeOf()); const c = caseOf(); if (c) setFocusCase(c); }; window.addEventListener("hashchange", f); return () => window.removeEventListener("hashchange", f); }, []);
+  // a stuck loader asked for a retry: re-mount the current page so it fetches again
+  useEffect(() => {
+    const f = () => {
+      setRetryKey((k) => k + 1);
+      if (route.startsWith("tl-")) api("/api/results").then(setTl).catch((e) => notify(e.message, true));
+    };
+    window.addEventListener("ui-retry", f);
+    return () => window.removeEventListener("ui-retry", f);
+  }, [route]);
   const go = (id) => { location.hash = id; setRoute(id); };
   const refresh = useCallback(() => { api("/api/ops/counts").then(setCounts).catch(() => {}); setTick((t) => t + 1); }, []);
   useEffect(refresh, [refresh]);
@@ -91,7 +103,8 @@ function Shell({ user, onLogout, lang, setLang, theme, setTheme }) {
   };
 
   const item = (id, icon, fa, en, extra) => (
-    <button key={id} className={"nav-item" + (route === id ? " active" : "")} onClick={() => go(id)} title={L(fa, en)} data-testid={`nav-${id}`}>
+    <button key={id} type="button" className={"nav-item" + (route === id ? " active" : "")} onClick={() => go(id)} title={L(fa, en)}
+      aria-current={route === id ? "page" : undefined} data-testid={`nav-${id}`}>
       {icon && <Icon name={icon} />}<span className="lbl">{L(fa, en)}</span>{extra}
     </button>
   );
@@ -100,18 +113,20 @@ function Shell({ user, onLogout, lang, setLang, theme, setTheme }) {
 
   return (
     <div className={"shell" + (collapsed ? " collapsed" : "")}>
+      <button type="button" className="skip" onClick={() => document.getElementById("main")?.focus()}>{L("پرش به محتوای صفحه", "Skip to content")}</button>
       <aside className="side">
         <div className="side-head">
           <img src="/brand/active-mark.jpg" alt="Active" />
           <div><div className="t">{L("پنل اکانت‌های ایکامرس", "E-commerce accounts")}</div><div className="v">Active · v2.0</div></div>
         </div>
-        <nav>
+        <nav aria-label={L("منوی اصلی", "Main menu")}>
           {NAV.map(([id, icon, fa, en]) => item(id, icon, fa, en,
             id === "approvals" && pending ? <span className="count" data-testid="pending-count">{num(pending)}</span> : null))}
           <div className="nav-sep">{L("تحلیل و مستندات", "Analysis & docs")}</div>
           {GROUPS.map(([g, icon, fa, en, items]) => (
             <div key={g}>
-              <button className={"nav-item" + (open[g] ? " open" : "")} onClick={() => setOpen({ ...open, [g]: !open[g] })} title={L(fa, en)}>
+              <button type="button" className={"nav-item" + (open[g] ? " open" : "")} onClick={() => setOpen({ ...open, [g]: !open[g] })} title={L(fa, en)}
+                aria-expanded={!!open[g]}>
                 <Icon name={icon} /><span className="lbl">{L(fa, en)}</span><Icon name="chevron" size={16} className="chev" />
               </button>
               {open[g] && <div className="nav-sub">{items.map(([id, ifa, ien]) => item(id, null, ifa, ien))}</div>}
@@ -121,30 +136,30 @@ function Shell({ user, onLogout, lang, setLang, theme, setTheme }) {
         <div className="side-foot">
           <div className="avatar">{user.picture ? <img src={user.picture} alt="" referrerPolicy="no-referrer" /> : initials}</div>
           <div className="who"><b>{uname}</b><span>{user.email}</span></div>
-          <button className="iconbtn" onClick={onLogout} title={L("خروج", "Sign out")} data-testid="logout"><Icon name="logout" /></button>
+          <button type="button" className="iconbtn" onClick={onLogout} title={L("خروج", "Sign out")} aria-label={L("خروج", "Sign out")} data-testid="logout"><Icon name="logout" /></button>
         </div>
       </aside>
 
       <div className="main">
         <header className="top">
-          <button className="iconbtn" onClick={() => setCollapsed(!collapsed)} aria-label="sidebar"><Icon name="panel" /></button>
+          <button type="button" className="iconbtn" onClick={() => setCollapsed(!collapsed)} aria-label={L("جمع یا باز کردن منو", "Collapse or expand the menu")} aria-expanded={!collapsed}><Icon name="panel" /></button>
           <span className="vsep" />
           <div className="crumb">
             {cur && cur[3] && <><span>{L(...cur[3])}</span><span className="faint">/</span></>}
             <b>{cur ? L(cur[1], cur[2]) : ""}</b>
           </div>
-          <button className="langbtn" onClick={() => setLang(lang === "fa" ? "en" : "fa")} data-testid="lang-toggle">
+          <button type="button" className="langbtn" onClick={() => setLang(lang === "fa" ? "en" : "fa")} aria-label={lang === "fa" ? "Switch to English" : "تغییر زبان به فارسی"} data-testid="lang-toggle">
             <Icon name="globe" size={15} />{lang === "fa" ? "EN" : "فا"}
           </button>
-          <button className="iconbtn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title={L("تغییر پوسته", "Toggle theme")}>
+          <button type="button" className="iconbtn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title={L("تغییر پوسته", "Toggle theme")} aria-label={L("تغییر پوسته", "Toggle theme")}>
             <Icon name={theme === "dark" ? "sun" : "moon"} />
           </button>
-          <button className="iconbtn" onClick={() => go("approvals")} title={L("در انتظار تأیید", "Pending approvals")}>
+          <button type="button" className="iconbtn" onClick={() => go("approvals")} title={L("در انتظار تأیید", "Pending approvals")} aria-label={L("در انتظار تأیید", "Pending approvals")}>
             <Icon name="bell" />{pending > 0 && <span className="dot" />}
           </button>
-          <button className="iconbtn" onClick={reset} title={L("بازنشانی داده نمایشی", "Reset demo data")}><Icon name="refresh" /></button>
+          <button type="button" className="iconbtn" onClick={reset} title={L("بازنشانی داده نمایشی", "Reset demo data")} aria-label={L("بازنشانی داده نمایشی", "Reset demo data")}><Icon name="refresh" /></button>
         </header>
-        <div className="content">
+        <div className="content" id="main" tabIndex={-1} key={retryKey}>
           {route === "dashboard" && <Dashboard {...ctx} />}
           {route === "approvals" && <Approvals {...ctx} />}
           {route === "cases" && <Cases key={focusCase || "x"} initial={focusCase} {...ctx} />}
@@ -155,6 +170,7 @@ function Shell({ user, onLogout, lang, setLang, theme, setTheme }) {
           {route === "promotions" && <Promotions {...ctx} />}
           {route === "allocation" && <BudgetOpt {...ctx} />}
           {route === "brands" && <Brands {...ctx} />}
+          {route === "ads" && <Ads {...ctx} />}
           {route === "market" && <Market {...ctx} />}
           {route === "media" && <Media {...ctx} />}
           {route === "matching" && <Matching {...ctx} />}
@@ -177,7 +193,7 @@ function Shell({ user, onLogout, lang, setLang, theme, setTheme }) {
 function App() {
   const [user, setUser] = useState(undefined);
   const [lang, setLangS] = useState(getLang());
-  const [theme, setThemeS] = useState(() => document.documentElement.dataset.theme || "light");
+  const [theme, setThemeS] = useState(() => document.documentElement.dataset.theme || "dark");
   const setLang = (l) => { applyLang(l); setLangS(l); };
   const setTheme = (t) => { document.documentElement.dataset.theme = t; try { localStorage.setItem("theme", t); } catch (_) { /* */ } setThemeS(t); };
 

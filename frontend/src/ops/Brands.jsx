@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { L, api, getLang, num } from "../lib.jsx";
-import { Card, Chip, Empty, Icon, Kpi, Loading, RunList } from "../ui.jsx";
+import { Card, Chip, DataSource, Empty, Icon, Kpi, Loading, Plat, RunList, pressableRow } from "../ui.jsx";
+import BrandAgent from "./BrandAgent.jsx";
 
 const fmtDate = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(getLang() === "fa" ? "fa-IR-u-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric" });
 const PLAT = { okala: ["اکالا", "Okala"], snappmarket: ["اسنپ‌مارکت", "Snapp Market"], digikala: ["دیجی‌کالا", "Digikala"] };
@@ -52,8 +53,8 @@ export default function Brands({ notify }) {
     </div>
   );
   if (!days) return <Loading />;
-  if (!days.length) return <>{head}{banner}<Empty>{L("هنوز جمع‌آوری‌ای ذخیره نشده است. دستور: python -m app.connectors.daily_collect run", "Nothing collected yet. Run: python -m app.connectors.daily_collect run")}</Empty></>;
-  if (!rep) return <>{head}<Loading /></>;
+  if (!days.length) return <>{head}{banner}<BrandAgent notify={notify} /><Empty>{L("هنوز جمع‌آوری‌ای ذخیره نشده است. دستور: python -m app.connectors.daily_collect run", "Nothing collected yet. Run: python -m app.connectors.daily_collect run")}</Empty></>;
+  if (!rep) return <>{head}<BrandAgent notify={notify} /><Loading /></>;
 
   const platforms = rep.platforms.map((p) => p.platform);
   const curPlat = platforms.includes(plat) ? plat : platforms[0];
@@ -66,7 +67,9 @@ export default function Brands({ notify }) {
 
   return (
     <>
-      {head}{banner}
+      {head}<DataSource origins={["LIVE"]} />{banner}
+      <BrandAgent notify={notify} />
+      <h2 className="sec-h" style={{ margin: "22px 0 8px", fontSize: 17 }}>{L("جزئیات روز", "The day in detail")}</h2>
       <div className="muted" style={{ fontSize: 12.5, margin: "-6px 0 12px" }}>
         {L(`جمع‌آوری ${fmtDate(rep.date)}${rep.previous ? ` · روز قبل: ${fmtDate(rep.previous)}` : " · روز قبلی برای مقایسه نیست"}`,
           `Collected ${fmtDate(rep.date)}${rep.previous ? ` · previous day: ${fmtDate(rep.previous)}` : " · no earlier day to compare"}`)}
@@ -87,9 +90,9 @@ export default function Brands({ notify }) {
         sub={L("هر سطر یک دسته است. در هر خانه: رتبه‌ی اکتیو بین برندها و سهم آن از پیشنهادها. زیرش: برند اول و قیمت پرتعدادترین رقیب نسبت به اکتیو. روی سطر بزنید تا جدول کامل همان دسته باز شود.",
           "One row per category. Each cell: Active's rank among brands and its share of offers. Below: the leading brand and the main rival's price against Active. Click a row to open that category's full table.")}>
         <div className="tbl-wrap"><table className="tbl">
-          <thead><tr><th>{L("دسته", "Category")}</th>{platforms.map((p) => <th key={p}>{pl(p)}</th>)}</tr></thead>
+          <thead><tr><th>{L("دسته", "Category")}</th>{platforms.map((p) => <th key={p}><Plat id={p} size={16}>{pl(p)}</Plat></th>)}</tr></thead>
           <tbody>{(rep.overview || []).map((o) => (
-            <tr key={o.kind} style={{ cursor: "pointer" }} onClick={() => { setKind(o.kind); const first = platforms.find((p) => o.platforms[p]); if (first) setPlat(first); }}>
+            <tr key={o.kind} style={{ cursor: "pointer" }} {...pressableRow(() => { setKind(o.kind); const first = platforms.find((p) => o.platforms[p]); if (first) setPlat(first); })}>
               <td><b>{L(...KIND[o.kind])}</b></td>
               {platforms.map((p) => { const x = o.platforms[p];
                 if (!x) return <td key={p} className="muted">—</td>;
@@ -118,7 +121,7 @@ export default function Brands({ notify }) {
           ].map(([k, v]) => <tr key={k}><td style={{ width: 140 }}><b>{k}</b></td><td>{v}</td></tr>)}
         </tbody></table></div>
         <div className="tbl-wrap"><table className="tbl">
-          <thead><tr><th>{L("دسته", "Category")}</th><th className="n">{L("در سایت اکتیو", "On active.ir")}</th>{platforms.map((p) => <th key={p} className="n">{pl(p)}</th>)}</tr></thead>
+          <thead><tr><th>{L("دسته", "Category")}</th><th className="n">{L("در سایت اکتیو", "On active.ir")}</th>{platforms.map((p) => <th key={p} className="n"><Plat id={p} size={16}>{pl(p)}</Plat></th>)}</tr></thead>
           <tbody>{rep.catalog.rows.map((r) => (
             <tr key={r.kind}><td><b>{L(...KIND[r.kind])}</b>{r.not_official && <div className="sub neg">{L("در فهرست سایت اکتیو نیست؛ فهرست ممکن است قدیمی باشد", "Not in active.ir's list; the list may be out of date")}</div>}
               {r.kind === "other" && <div className="sub">{L("نرم‌کننده مو، ضدعفونی‌کننده و صابون: هنوز بخش مقایسه ندارند", "Hair conditioner, sanitiser and soap: no comparison league yet")}</div>}</td>
@@ -155,7 +158,7 @@ export default function Brands({ notify }) {
       <Card pad={false} testid="brands-league" title={L("برندها در کنار هم", "Brands side by side")}
         sub={L("هر سطر یک برند است. «پیشنهاد» یعنی یک محصول در یک فروشگاه یا یک نتیجه. اکتیو با رنگ مشخص شده است.", "One row per brand. An “offer” is one product in one shop, or one result. Active is highlighted.")}
         actions={<div className="row">
-          <div className="seg">{platforms.map((p) => <button key={p} className={p === curPlat ? "active" : ""} onClick={() => setPlat(p)}>{pl(p)}</button>)}</div>
+          <div className="seg">{platforms.map((p) => <button key={p} className={p === curPlat ? "active" : ""} onClick={() => setPlat(p)}><Plat id={p} size={16}>{pl(p)}</Plat></button>)}</div>
           <select className="sel" value={kindShown} onChange={(e) => setKind(e.target.value)} data-testid="brands-kind">{rep.kinds.filter((k) => rep.league[curPlat]?.[k.key]).map((k) => <option key={k.key} value={k.key}>{L(...KIND[k.key])}</option>)}</select>
         </div>}>
         {curPlat === "snappmarket" && <div className="banner info" data-testid="brands-snapp-note" style={{ margin: 10 }}><Icon name="globe" size={16} /><span>{L("اسنپ‌مارکت فیلد برند ندارد؛ برند از روی نام کالا خوانده شده است. «برند نامشخص» یعنی در نام کالا برند شناخته‌شده‌ای نبود. این جدول جدا از دو سایت دیگر خوانده شود.", "Snapp Market has no brand field; the brand is read from the product name. “Unknown brand” means no known brand appeared in the name. Read this table apart from the other two sites.")}</span></div>}

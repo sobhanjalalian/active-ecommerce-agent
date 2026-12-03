@@ -1,6 +1,7 @@
+import { BubbleDonut } from "../charts.jsx";
 import { useEffect, useMemo, useState } from "react";
 import { ACCOUNT_COLOR, L, accName, api, getLang, num, pct, post, toman } from "../lib.jsx";
-import { Btn, Card, Chip, Donut, Empty, Icon, Kpi, Loading } from "../ui.jsx";
+import { Btn, Card, Chip, DataSource, Empty, Icon, Kpi, Loading, Plat, pressableRow } from "../ui.jsx";
 
 const ACC = { digikala: "ACC-DIGI", snappmarket: "ACC-SNAPP", okala: "ACC-OKALA" };
 const PLATFORMS = ["digikala", "okala", "snappmarket"];
@@ -144,6 +145,7 @@ export default function Promotions({ notify }) {
   return (
     <>
       {head}
+      <DataSource origins={rows.map((r) => r.origin)} />
       {simulated && <div className="banner warn" data-testid="promo-simulated"><Icon name="alert" size={16} />
         <span>{L("این پروموشن‌ها از فایل نمونه‌ی بوت‌کمپ‌اند (شبیه‌سازی)، نه از پلتفرم‌ها. تاریخ‌ها هم تقویم واقعی نیستند: روز 1 سناریو روی 1 مهر 1404 گذاشته شده.",
           "These promotions come from the bootcamp sample workbook (SIMULATED), not from the platforms. Dates are a convention: scenario day 1 is placed on 1 Mehr 1404.")}</span></div>}
@@ -159,21 +161,21 @@ export default function Promotions({ notify }) {
 
       <div className="grid g2">
         <Card title={L("پروموشن‌های فعال به تفکیک پلتفرم", "Active promotions by platform")} testid="promo-donut">
-          <Donut parts={PLATFORMS.map((p) => ({ label: pf(p), value: active.filter((r) => r.platform === p).length, color: color(p) }))}
+          <BubbleDonut cap="round" bubble="dark" parts={PLATFORMS.map((p) => ({ label: pf(p), value: active.filter((r) => r.platform === p).length, color: color(p) }))}
             centerLabel={L("پروموشن فعال", "active")} />
         </Card>
         <Card title={L("تخلف از سقف تخفیف", "Cap breaches")} sub={L("تخفیف نمایش‌داده‌شده بیشتر از سقف سیاست معتبر در آن روز", "Displayed discount above the policy cap valid on that day")} pad={false} testid="promo-breach-list">
           {breaches.length === 0 ? <Empty>{L("موردی نیست", "None")}</Empty> :
             <table className="tbl"><thead><tr><th>{L("کالا", "Product")}</th><th>{L("پلتفرم", "Platform")}</th><th className="n">{L("تخفیف", "Discount")}</th><th className="n">{L("سقف", "Cap")}</th></tr></thead>
-              <tbody>{breaches.map((r) => <tr key={r.promotion_id} className="click" onClick={() => setSel(r)}>
-                <td>{prodName(r.product_id, r.title)}<div className="sub">{r.platform_product_id} · {r.policy_id}</div></td><td>{pf(r.platform)}</td>
+              <tbody>{breaches.map((r) => <tr key={r.promotion_id} className="click" {...pressableRow(() => setSel(r))}>
+                <td>{prodName(r.product_id, r.title)}<div className="sub">{r.platform_product_id} · {r.policy_id}</div></td><td><Plat id={r.platform} size={16}>{pf(r.platform)}</Plat></td>
                 <td className="n" style={{ color: "var(--red)", fontWeight: 600 }}>{pct(r.discount_pct, 0)}</td><td className="n">{pct(r.policy_cap, 0)}</td></tr>)}</tbody></table>}
         </Card>
       </div>
 
       <Card pad={false} title={L("همه‌ی پروموشن‌ها", "All promotions")} sub={L("روی هر ردیف بزنید تا تاریخچه‌ی قیمت و رویدادها را ببینید", "Click a row for its price history and events")} testid="promo-table"
         actions={<div className="row">
-          <div className="seg">{["", ...PLATFORMS].map((p) => <button key={p || "all"} className={f.platform === p ? "active" : ""} onClick={() => setF({ ...f, platform: p })}>{p ? pf(p) : L("همه", "All")}</button>)}</div>
+          <div className="seg">{["", ...PLATFORMS].map((p) => <button key={p || "all"} className={f.platform === p ? "active" : ""} onClick={() => setF({ ...f, platform: p })}>{p ? <Plat id={p} size={16}>{pf(p)}</Plat> : L("همه", "All")}</button>)}</div>
           <div className="seg">{[["ACTIVE", "فعال", "Active"], ["ENDED", "تمام‌شده", "Ended"], ["", "همه", "All"]].map(([k, fa, en]) => <button key={k || "x"} className={f.status === k ? "active" : ""} onClick={() => setF({ ...f, status: k })}>{L(fa, en)}</button>)}</div>
           <div className="seg"><button className={f.only === "all" ? "active" : ""} onClick={() => setF({ ...f, only: "all" })}>{L("همه", "All")}</button>
             <button className={f.only === "breach" ? "active" : ""} onClick={() => setF({ ...f, only: "breach" })} data-testid="promo-filter-breach">{L("فقط تخلف", "Breaches")}</button></div>
@@ -182,9 +184,9 @@ export default function Promotions({ notify }) {
           <thead><tr><th>{L("کالا", "Product")}</th><th>{L("پلتفرم", "Platform")}</th><th className="n">{L("قیمت", "Price")}</th><th className="n">{L("تخفیف", "Discount")}</th>
             <th className="n">{L("سقف", "Cap")}</th><th>{L("وضعیت", "Status")}</th><th>{L("از", "Since")}</th><th>{L("آخرین مشاهده", "Last seen")}</th></tr></thead>
           <tbody>{(all ? shown : shown.slice(0, 15)).map((r) => { const c = COMPLIANCE[r.compliance] || ["gray", r.compliance, r.compliance]; return (
-            <tr key={r.promotion_id} className={"click" + (sel?.promotion_id === r.promotion_id ? " best" : "")} onClick={() => setSel(r)} data-testid="promo-row">
+            <tr key={r.promotion_id} className={"click" + (sel?.promotion_id === r.promotion_id ? " best" : "")} {...pressableRow(() => setSel(r))} data-testid="promo-row">
               <td>{prodName(r.product_id, r.title)}<div className="sub">{r.platform_product_id}</div></td>
-              <td><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><i style={{ width: 8, height: 8, borderRadius: 4, background: color(r.platform) }} />{pf(r.platform)}</span></td>
+              <td><Plat id={r.platform} size={18}>{pf(r.platform)}</Plat></td>
               <td className="n">{toman(r.displayed_price)}{r.original_price ? <div className="sub" style={{ textDecoration: "line-through" }}>{toman(r.original_price)}</div> : null}</td>
               <td className="n">{r.discount_pct == null ? "—" : pct(r.discount_pct, 0)}</td>
               <td className="n">{r.policy_cap == null ? "—" : pct(r.policy_cap, 0)}</td>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
+import { AreaTrend, BubbleDonut } from "../charts.jsx";
 import { ACCOUNT_COLOR, DECISION_TONE, L, accName, api, hourLabel, num, pct, timeAgo, tv, impactKind, impactLabel } from "../lib.jsx";
-import { BarChart, Btn, Card, Chip, Donut, Gauge, Icon, Kpi, Loading, PillRows, Ring, RunList, Segments, Spark, Txt, VChip } from "../ui.jsx";
+import { Btn, Card, Chip, Gauge, Icon, Kpi, Loading, PillRows, Ring, RunList, Spark, Txt, VChip, PlatformLogo, brandClass, hasLogo, pressable } from "../ui.jsx";
 
 const STATUS_COLORS = { "باز": "var(--red)", "در حال پیگیری": "var(--amber)", "در انتظار بازبینی": "var(--blue)", "بسته": "#9aa3af" };
 const STAGE_TONE = { ok: "green", warning: "amber", failed: "red", waiting: "blue", skipped: "gray" };
@@ -109,9 +110,9 @@ export default function Dashboard({ notify, tick, openCase, go, user }) {
             actions={<Btn icon="arrow" onClick={() => go("accounts")}>{L("نمای اکانت‌ها", "Account view")}</Btn>}>
             <div className="acc-grid">
               {accs.map((a) => (
-                <button key={a.account_id} className="acc-card" onClick={() => go("accounts")} data-testid={`dash-acc-${a.account_id}`}>
+                <button key={a.account_id} className={"acc-card " + brandClass(a.account_id)} onClick={() => go("accounts")} data-testid={`dash-acc-${a.account_id}`}>
                   <div className="top">
-                    <span className="tile" style={{ background: ACCOUNT_COLOR[a.account_id] }}>{accName(a.account_id).slice(0, 1)}</span>
+                    {hasLogo(a.account_id) ? <PlatformLogo id={a.account_id} size={36} /> : <span className="tile" style={{ background: ACCOUNT_COLOR[a.account_id] }}>{accName(a.account_id).slice(0, 1)}</span>}
                     <span className="nm">{accName(a.account_id)}<span>{L(`${num(a.open_cases)} پرونده باز`, `${num(a.open_cases)} open cases`)}</span></span>
                     <Ring value={a.realization} text={pct(a.realization, 0)} color={ACCOUNT_COLOR[a.account_id]} size={48} stroke={5} />
                   </div>
@@ -126,10 +127,10 @@ export default function Dashboard({ notify, tick, openCase, go, user }) {
 
           <div className="grid g2">
             <Card title={L("پرونده‌ها به تفکیک وضعیت", "Cases by status")} sub={L(`${num(statuses.length)} وضعیت · روی هر بخش بروید`, `${statuses.length} statuses · hover a segment`)} testid="donut-status">
-              <Donut parts={statuses.map((s) => ({ label: tv(s), value: d.case_status[s] || 0, color: STATUS_COLORS[s] }))} centerLabel={L("کل پرونده‌ها", "total cases")} />
+              <BubbleDonut cap="flat" bubble="dark" parts={statuses.map((s) => ({ label: tv(s), value: d.case_status[s] || 0, color: STATUS_COLORS[s] }))} centerLabel={L("کل پرونده‌ها", "total cases")} />
             </Card>
             <Card title={L("سهم هر اکانت از فروش", "Sales share by account")} sub={L("فروش خالص تا مقطع (عدد)", "Net sales to date (units)")} testid="donut-sales">
-              <Donut parts={accs.map((a) => ({ label: accName(a.account_id), value: a.sales_to_date, color: ACCOUNT_COLOR[a.account_id] }))} centerLabel={L("فروش کل (عدد)", "total units")} />
+              <BubbleDonut cap="flat" bubble="dark" parts={accs.map((a) => ({ label: accName(a.account_id), value: a.sales_to_date, color: ACCOUNT_COLOR[a.account_id] }))} centerLabel={L("اکانت", "accounts")} />
             </Card>
           </div>
 
@@ -140,17 +141,13 @@ export default function Dashboard({ notify, tick, openCase, go, user }) {
             </Card>
             <Card title={L("پرونده‌های باز", "Open cases")} sub={L("به تفکیک نوع مسئله", "By issue type")}>
               <PillRows rows={types.map((t) => ({ label: tv(t), value: d.open_by_type[t], max: Math.max(...Object.values(d.open_by_type)), color: "var(--brand-2)", text: num(d.open_by_type[t]) }))} />
-              <div style={{ height: 6 }} />
-              <Segments parts={statuses.map((s) => ({ label: tv(s), value: d.case_status[s] || 0, color: STATUS_COLORS[s] }))} />
             </Card>
           </div>
 
-          <Card title={L("فروش روزانه", "Daily sales")}
-            sub={L(`فروش خالص هر سه اکانت در ${num(d.daily.length)} روز آخر (شماره‌ی روز زیر هر ستون)، در برابر هدف روزانه (ستون کم‌رنگ)`,
-              `Net sales of all three accounts over the last ${num(d.daily.length)} days vs. the daily target (light column)`)}
-            actions={<div className="legend"><span><i style={{ background: "var(--green)" }} />{L("فروش", "Sales")}</span><span><i style={{ background: "var(--ghost)" }} />{L("هدف", "Target")}</span></div>}>
-            <BarChart labels={d.daily.map((x) => num(x.day))} height={230} barWidth={0.5}
-              series={[{ ghost: true, values: d.daily.map((x) => x.target) }, { values: d.daily.map((x) => x.sales), color: "var(--green)" }]} />
+          <Card title={L("روند فروش در برابر هدف", "Sales trend vs target")} testid="chart-daily"
+            sub={L(`فروش خالص هر سه اکانت در ${num(d.daily.length)} روز آخر. خط، فروش جمع‌شده تا هر روز است و خط‌چین هدف جمع‌شده؛ فاصله‌ی این دو یعنی چقدر از هدف عقب یا جلو هستید. ستون‌ها فروش همان روزند. موس را روی نمودار حرکت دهید.`,
+              `Net sales of all three accounts over the last ${num(d.daily.length)} days. The line is sales accumulated up to each day, the dashed line the accumulated target; the gap shows how far ahead or behind you are. Columns are that day's sales. Move the mouse over the chart.`)}>
+            <AreaTrend days={d.daily} />
           </Card>
 
           {run && (
@@ -168,7 +165,7 @@ export default function Dashboard({ notify, tick, openCase, go, user }) {
           sub={L(`${num(d.counts.drafts ? d.pending.length : 0)} مورد با بالاترین اولویت`, `${num(d.pending.length)} highest-priority items`)} testid="rail">
           {d.pending.length === 0 && <div className="empty">{L("پیش‌نویسی منتظر تصمیم نیست.", "Nothing is waiting for you.")}</div>}
           {d.pending.map((p) => (
-            <div className="item" key={p.draft_id} onClick={() => openCase(p.case_id)}>
+            <div className="item" key={p.draft_id} {...pressable(() => openCase(p.case_id))}>
               <div className="t"><span>{accName(p.account_id)}</span><span className="ring" /></div>
               <div className="s">{p.case_id} · {tv(p.issue_type)} · <span className="ltr">{p.scope_id}</span></div>
               <div className="a"><Txt>{p.action}</Txt></div>

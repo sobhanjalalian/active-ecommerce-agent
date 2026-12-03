@@ -1,6 +1,7 @@
+import { BubbleDonut, PillBars } from "../charts.jsx";
 import { useEffect, useState } from "react";
 import { ACCOUNT_COLOR, L, accName, api, compact, getLang, num, pct, post, toman } from "../lib.jsx";
-import { BarChart, Btn, Card, Chip, Donut, Empty, Icon, Kpi, Loading, Stepper } from "../ui.jsx";
+import { Btn, Card, Chip, DataSource, Empty, Icon, Kpi, Loading, Plat, Stepper } from "../ui.jsx";
 import { SampleLoader } from "./Promotions.jsx";
 
 const ACC = { digikala: "ACC-DIGI", snappmarket: "ACC-SNAPP", okala: "ACC-OKALA" };
@@ -86,6 +87,7 @@ export default function BudgetOpt({ notify }) {
   return (
     <>
       {head}
+      <DataSource origins={kpi.flatMap((k) => k.data_origins || [])} />
       {sim && <div className="banner warn" data-testid="budget-simulated"><Icon name="alert" size={16} />
         <span>{L("هزینه و کلیک‌ها از «اجرای رسانه»ی فایل نمونه‌اند. فایل نمونه فروشِ منتسب به تبلیغ ندارد؛ برای این‌که روش قابل نمایش باشد، فروش منتسب یک فرض است (کلمه‌ی کلیدی 7 برابر هزینه، بنر 4.5 و پیامک 3 برابر) و برچسب «برآوردی» دارد. با گزارش واقعی پلتفرم‌ها جایگزین شود.",
           "Spend and clicks come from the sample's media execution sheet. The sample has no ad-attributed sales; to demonstrate the method, attributed sales are an assumption (keywords 7× spend, banners 4.5×, SMS 3×), flagged as estimated. Replace with the platforms' real reports.")}</span></div>}
@@ -93,7 +95,7 @@ export default function BudgetOpt({ notify }) {
       <Card pad={false} title={L("سابقه‌ی هر پلتفرم", "History per platform")} sub={L("ورودی عامل بودجه", "What the budget agent starts from")} testid="budget-history">
         <table className="tbl"><thead><tr><th>{L("پلتفرم", "Platform")}</th><th>{L("دوره", "Period")}</th><th className="n">{L("هزینه", "Spend")}</th><th className="n">{L("کلیک", "Clicks")}</th>
           <th className="n">{L("هزینه هر کلیک", "CPC")}</th><th className="n">{L("فروش منتسب", "Attributed sales")}</th><th className="n">ROAS</th></tr></thead>
-          <tbody>{kpi.map((k) => <tr key={k.platform}><td><span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><i style={{ width: 8, height: 8, borderRadius: 4, background: color(k.platform) }} />{pf(k.platform)}</span></td>
+          <tbody>{kpi.map((k) => <tr key={k.platform}><td><Plat id={k.platform} size={18}>{pf(k.platform)}</Plat></td>
             <td className="sub">{num(k.rows)} {L("گزارش", "reports")}</td><td className="n">{toman(k.spend)}</td><td className="n">{num(k.clicks)}</td>
             <td className="n">{k.cpc == null ? "—" : toman(k.cpc)}</td><td className="n">{toman(k.attributed_revenue)}{k.estimated_rows ? <div className="sub">{L("برآوردی", "estimated")}</div> : null}</td>
             <td className="n">{k.roas == null ? "—" : num(k.roas, 2)}</td></tr>)}</tbody></table>
@@ -143,11 +145,11 @@ export default function BudgetOpt({ notify }) {
         {chosen?.status === "OPTIMAL" && <div className="grid g2">
           <Card title={L("تقسیم بودجه در سه سناریو", "Allocation in the three scenarios")} sub={L("میلیون تومان، به تفکیک پلتفرم", "Million IRT, per platform")}
             actions={<div className="legend">{SCEN.map(([k, fa, en, c]) => <span key={k}><i style={{ background: c }} />{L(fa, en)}</span>)}</div>} testid="budget-bars">
-            <BarChart labels={form.platforms.map(pf)} height={230} format={(v) => num(v)} barWidth={0.6}
-              series={SCEN.map(([k, , , c]) => ({ color: c, values: form.platforms.map((p) => (res.scenarios[k].by_platform?.[p] || 0) / 1e6) }))} />
+            <PillBars variant="thin" labels={form.platforms.map(pf)} height={230} format={(v) => num(v)}
+              series={SCEN.map(([k, fa, en, c]) => ({ name: L(fa, en), color: c, values: form.platforms.map((p) => (res.scenarios[k].by_platform?.[p] || 0) / 1e6) }))} />
           </Card>
           <Card title={L("سناریوی پیشنهادی", "Proposed scenario")} sub={L("سهم هر پلتفرم از بودجه‌ی تخصیص‌یافته", "Each platform's share of the allocated budget")} testid="budget-donut">
-            <Donut parts={Object.entries(chosen.by_platform).map(([p, v]) => ({ label: pf(p), value: v, color: color(p) }))} format={compact} centerLabel={L("تخصیص", "allocated")} />
+            <BubbleDonut cap="flat" bubble="light" parts={Object.entries(chosen.by_platform).map(([p, v]) => ({ label: pf(p), value: v, color: color(p) }))} format={compact} centerLabel={L("تخصیص", "allocated")} />
           </Card>
         </div>}
 
@@ -156,7 +158,7 @@ export default function BudgetOpt({ notify }) {
             <thead><tr><th>{L("خط", "Line")}</th><th>{L("وضعیت", "Status")}</th><th className="n">{L("بازه مجاز", "Allowed range")}</th><th className="n">{L("مبلغ پیشنهادی", "Proposed")}</th>
               <th className="n">{L("فروش موردانتظار", "Expected sales")}</th><th className="n">ROAS</th><th className="n">{L("ROAS نهایی", "Marginal ROAS")}</th></tr></thead>
             <tbody>{(chosen.lines || []).map((l) => <tr key={l.line_id}>
-              <td>{pf(l.platform)}{l.campaign_id && <div className="sub">{l.campaign_id}</div>}</td>
+              <td><Plat id={l.platform} size={16}>{pf(l.platform)}</Plat>{l.campaign_id && <div className="sub">{l.campaign_id}</div>}</td>
               <td>{chip(LINE_ST, l.status)}{l.reasons?.length ? <div className="sub">{l.reasons.map(reason).join("، ")}</div> : null}</td>
               <td className="n sub">{compact(l.lower)} – {compact(l.upper)}</td><td className="n"><b>{toman(l.allocation)}</b></td>
               <td className="n">{l.expected_revenue == null ? "—" : toman(l.expected_revenue)}</td>

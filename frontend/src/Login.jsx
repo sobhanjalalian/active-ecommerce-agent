@@ -25,6 +25,24 @@ function loadGsi() {
   });
 }
 
+// Quiet network of drifting points behind the card. Static when the system asks for less motion.
+// a soft light that follows the mouse (desktop only; off for reduced motion and touch screens)
+function CursorGlow() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.matchMedia("(pointer: fine)").matches) return;
+    let raf = 0, x = 0, y = 0;
+    const draw = () => { raf = 0; el.style.transform = `translate(${x}px, ${y}px)`; el.style.opacity = "1"; };
+    const move = (e) => { x = e.clientX; y = e.clientY; if (!raf) raf = requestAnimationFrame(draw); };
+    const leave = () => { el.style.opacity = "0"; };
+    window.addEventListener("mousemove", move, { passive: true });
+    document.addEventListener("mouseleave", leave);
+    return () => { window.removeEventListener("mousemove", move); document.removeEventListener("mouseleave", leave); if (raf) cancelAnimationFrame(raf); };
+  }, []);
+  return <div ref={ref} className="login-glow" aria-hidden="true" />;
+}
+
 export default function Login({ onLogin, lang, setLang, theme, setTheme }) {
   const [cfg, setCfg] = useState(null);
   const [email, setEmail] = useState("");
@@ -52,13 +70,13 @@ export default function Login({ onLogin, lang, setLang, theme, setTheme }) {
       if (gsiRef.current) {
         gsiRef.current.innerHTML = "";
         window.google.accounts.id.renderButton(gsiRef.current, {
-          theme: theme === "dark" ? "filled_black" : "outline", size: "large", shape: "rectangular",
-          text: "signin_with", width: 380, locale: getLang(),
+          theme: "filled_black", size: "large", shape: "rectangular",
+          text: "signin_with", width: 348, locale: getLang(),
         });
         setGsiReady(true);
       }
     }).catch(() => setGsiReady(false));
-  }, [cfg, lang, theme]);
+  }, [cfg, lang]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -70,37 +88,15 @@ export default function Login({ onLogin, lang, setLang, theme, setTheme }) {
 
   return (
     <div className="login">
-      <aside className="login-brand">
-        <svg className="swoosh" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 90 C 300 20, 700 20, 1200 70" stroke="#e3262f" strokeWidth="10" fill="none" opacity=".85" />
-          <path d="M0 104 C 320 40, 720 40, 1200 86" stroke="#ffffff" strokeWidth="5" fill="none" opacity=".55" />
-        </svg>
-        <div />
-        <div className="mark-wrap">
-          <img className="mark" src="/brand/active-logo.png" alt="Active" />
-          <div>
-            <h1>{L("پنل مدیریت یکپارچه اکانت‌های فروش آنلاین", "Unified e-commerce accounts panel")}</h1>
-            <p style={{ marginTop: 10 }}>
-              {L("فروش، تخفیف، موجودی و رسانه دیجی‌کالا، اکالا و اسنپ‌مارکت در یک نما؛ هر اقدام فقط پس از تأیید شما.",
-                "Sales, discounts, stock and media for Digikala, Okala and Snapp Market in one view. Nothing is executed without your approval.")}
-            </p>
-          </div>
-          <div className="dots"><i /><i /><i /></div>
-        </div>
-        <div className="foot">© Active · {L("ویژه مدیر ایکامرس", "For the e-commerce manager")}</div>
-      </aside>
-
+      <CursorGlow />
+      <div className="login-tools">
+        <button type="button" className="langbtn" onClick={() => setLang(lang === "fa" ? "en" : "fa")} data-testid="lang-toggle">
+          <Icon name="globe" size={15} />{lang === "fa" ? "English" : "فارسی"}
+        </button>
+      </div>
       <main className="login-form">
-        <div className="tools">
-          <button className="langbtn" onClick={() => setLang(lang === "fa" ? "en" : "fa")} data-testid="lang-toggle">
-            <Icon name="globe" size={15} />{lang === "fa" ? "English" : "فارسی"}
-          </button>
-          <button className="iconbtn" onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label="theme">
-            <Icon name={theme === "dark" ? "sun" : "moon"} />
-          </button>
-        </div>
         <div className="login-card">
-          <img className="logo-sm" src="/brand/active-logo.png" alt="Active" />
+          <div className="login-logo"><img src="/brand/active-logo.png" alt="Active" /></div>
           <h2>{L("ورود به پنل مدیریت", "Sign in to the manager panel")}</h2>
           <p className="lead">{L("با حساب گوگل سازمانی یا ایمیل و رمز عبور وارد شوید.", "Use your organisation's Google account or your email and password.")}</p>
 
@@ -124,7 +120,7 @@ export default function Login({ onLogin, lang, setLang, theme, setTheme }) {
           <div className="or">{L("یا", "or")}</div>
 
           <form onSubmit={submit}>
-            {err && <div className="form-err" data-testid="login-error">{errText(err)}</div>}
+            {err && <div className="form-err" role="alert" data-testid="login-error">{errText(err)}</div>}
             <div className="field">
               <label htmlFor="email">{L("ایمیل", "Email")}</label>
               <div className="input">
@@ -139,7 +135,7 @@ export default function Login({ onLogin, lang, setLang, theme, setTheme }) {
                 <Icon name="lock" size={16} />
                 <input id="pw" type={show ? "text" : "password"} autoComplete="current-password" required value={pw}
                   onChange={(e) => setPw(e.target.value)} />
-                <button type="button" className="toggle" onClick={() => setShow(!show)} aria-label="show password"><Icon name="eye" size={16} /></button>
+                <button type="button" className="toggle" onClick={() => setShow(!show)} aria-label={L("نمایش رمز عبور", "Show password")} aria-pressed={show}><Icon name="eye" size={16} /></button>
               </div>
             </div>
             <button className="submit" disabled={busy} data-testid="login-submit">{busy ? L("در حال ورود…", "Signing in…") : L("ورود", "Sign in")}</button>
@@ -154,6 +150,7 @@ export default function Login({ onLogin, lang, setLang, theme, setTheme }) {
           )}
           <div className="legal">{L("دسترسی فقط برای مدیر ایکامرس اکتیو", "Access restricted to Active's e-commerce manager")}</div>
         </div>
+        <p className="login-foot">© Active · {L("ویژه مدیر ایکامرس", "For the e-commerce manager")}</p>
       </main>
     </div>
   );

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ACCOUNT_COLOR, L, accName, api, compact, num, pct, post, toman } from "../lib.jsx";
-import { BarChart, Btn, Card, Chip, Donut, Empty, Icon, Kpi, Loading, Stepper } from "../ui.jsx";
+import { BubbleDonut } from "../charts.jsx";
+import { Btn, Card, Chip, DataSource, Empty, Icon, Kpi, Loading, Plat, Stepper } from "../ui.jsx";
 
 const ACC = { digikala: "ACC-DIGI", snappmarket: "ACC-SNAPP", okala: "ACC-OKALA" };
 const pf = (p) => accName(ACC[p] || p);
@@ -30,8 +31,7 @@ const VERDICT = { buy: ["green", "بخرید", "Buy"], skip: ["gray", "نخری�
 const BUDGETS = [100, 250, 500, 1000];
 
 function PfDot({ p }) {
-  return <span style={{ display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" }}>
-    <i style={{ width: 8, height: 8, borderRadius: 4, background: ACCOUNT_COLOR[ACC[p]] || "var(--faint)" }} />{pf(p)}</span>;
+  return <Plat id={p} size={18}>{pf(p)}</Plat>;
 }
 
 export default function Media({ notify }) {
@@ -82,6 +82,7 @@ export default function Media({ notify }) {
           <p className="desc">{L("برای هر بنر و کلمه‌ی کلیدی، بازدید، کلیک، سفارش، درآمد و سود موردانتظار برآورد می‌شود و بهترین ترکیب در حد بودجه انتخاب می‌شود. خروجی فقط پیش‌نویس است و هیچ جایگاهی رزرو نمی‌شود.",
             "Expected impressions, clicks, orders, revenue and contribution are estimated for every banner and keyword, and the best mix within the budget is chosen. The output is a draft; nothing is booked.")}</p></div>
       </div>
+      <DataSource origins={[card.origin]} />
       {card.origin === "SIMULATED" && <div className="banner warn" data-testid="media-simulated"><Icon name="alert" size={16} />
         <span>{L("تعرفه‌ها، ترافیک صفحه‌ها و نرخ‌های کلیک و خرید نمونه و ساختگی‌اند؛ عددها فقط روش را نشان می‌دهند. با تعرفه‌ی واقعی پلتفرم‌ها و نتیجه‌ی کمپین‌های قبلی جایگزین شوند.",
           "Rates, page traffic and click/purchase rates are invented samples; the numbers only demonstrate the method. Replace them with the platforms' real rate cards and past campaign results.")}</span></div>}
@@ -131,11 +132,11 @@ export default function Media({ notify }) {
         </div>
         {p.selected.length > 0 && <div className="grid g2">
           <Card title={L("بودجه به تفکیک پلتفرم", "Spend by platform")} sub={L("هزینه‌ی جایگاه‌های انتخاب‌شده (تومان)", "Cost of the selected placements (IRT)")} testid="media-donut-platform">
-            <Donut parts={Object.entries(p.by_platform).map(([k, v]) => ({ label: pf(k), value: v.spend, color: ACCOUNT_COLOR[ACC[k]] || "var(--faint)" }))}
+            <BubbleDonut cap="round" bubble="light" parts={Object.entries(p.by_platform).map(([k, v]) => ({ label: pf(k), value: v.spend, color: ACCOUNT_COLOR[ACC[k]] || "var(--faint)" }))}
               format={compact} centerLabel={L("کل هزینه", "total spend")} />
           </Card>
           <Card title={L("بودجه به تفکیک نوع جایگاه", "Spend by placement type")} sub={L("اسلایدر، کاروسل، بنر فروشگاه و کلمه کلیدی", "Sliders, carousels, store banners and keywords")} testid="media-donut-placement">
-            <Donut parts={Object.entries(p.by_placement).map(([k, v]) => ({ label: placeName(k), value: v.spend, color: PLACE_COLOR[k] || "var(--faint)" }))}
+            <BubbleDonut cap="round" bubble="light" parts={Object.entries(p.by_placement).map(([k, v]) => ({ label: placeName(k), value: v.spend, color: PLACE_COLOR[k] || "var(--faint)" }))}
               format={compact} centerLabel={L("کل هزینه", "total spend")} />
           </Card>
         </div>}
@@ -192,7 +193,7 @@ function SliderExplainer({ items, plan }) {
       sub={L("اسلایدر یک قاب بنر بالای صفحه است که چند بنر به نوبت در آن نشان داده می‌شوند", "A slider is one banner frame at the top of a page that rotates several banners")}>
       <div className="grid g2" style={{ marginBottom: 16, alignItems: "start" }}>
           <div className="explain">
-            {L(<>هر بار که کسی صفحه را باز می‌کند، قاب اسلایدر فقط <b>یک</b> بنر نشان می‌دهد. نوع A یعنی قاب <b>فقط مال شماست</b>؛ B یعنی با <b>یک برند دیگر</b> شریک هستید؛ C یعنی با <b>سه برند دیگر</b>. پس C ارزان‌تر است ولی کمتر دیده می‌شود. سؤال درست این است: <b>هر هزار بار دیده شدن واقعی چند تومان تمام می‌شود؟</b></>,
+            {L(<>هر بار که کسی صفحه را باز می‌کند، قاب اسلایدر فقط <b>یک</b> بنر نشان می‌دهد. نوع A یعنی قاب <b>فقط مال شماست</b>؛ B یعنی با <b>یک برند دیگر</b> شریک هستید؛ C یعنی با <b>سه برند دیگر</b>. پس C ارزان‌تر است ولی کمتر دیده می‌شود. سؤال درست این است: <b>هر 1000 بار دیده شدن واقعی چند تومان تمام می‌شود؟</b></>,
               <>Each time someone opens the page, the slider frame shows <b>one</b> banner. Type A: the frame is <b>yours alone</b>; B: you share it with <b>one other brand</b>; C: with <b>three others</b>. C is cheaper but seen less. The right question: <b>what does each thousand real views cost?</b></>)}
           </div>
         <div>
@@ -200,7 +201,7 @@ function SliderExplainer({ items, plan }) {
           {Object.keys(pattern).map((k) => (
             <div className="loads" key={k}><span className="lbl">{placeName(k)}</span>
               {pattern[k].map((u, i) => <span key={i} className={"cell " + (u ? "us" : "other")}>{u ? L("بنر شما", "yours") : L("دیگری", "other")}</span>)}</div>))}
-          <div className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>{L("در 8 بار باز شدن صفحه، بنر شما با A هشت بار، با B چهار بار و با C دو بار دیده می‌شود.", "In 8 page loads your banner is seen 8 times with A, 4 with B, 2 with C.")}</div>
+          <div className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>{L("از هر 8 بار باز شدن صفحه، بنر شما با اسلایدر A در 8 بار، با B در 4 بار و با C در 2 بار دیده می‌شود.", "In 8 page loads your banner is seen 8 times with A, 4 with B, 2 with C.")}</div>
         </div>
       </div>
       <div className="grid g2" style={{ marginBottom: 0, alignItems: "start" }}>
@@ -212,17 +213,17 @@ function SliderExplainer({ items, plan }) {
               <div key={g} style={{ marginBottom: 14 }}>
                 <div style={{ fontWeight: 600, marginBottom: 6 }}><PfDot p={xs[0].platform} /> · {pageName(xs[0].page)}</div>
                 <div className="tbl-wrap"><table className="tbl"><thead><tr><th>{L("نوع", "Type")}</th><th className="n">{L("سهم", "Share")}</th>
-                  <th className="n">{L("دیده شدن", "Views")}</th><th className="n">{L("قیمت", "Price")}</th><th className="n">{L("هر 1000 دیده شدن", "Per 1,000 views")}</th></tr></thead>
+                  <th className="n">{L("دیده شدن", "Views")}</th><th className="n">{T("قیمت", "Price")}</th><th className="n">{T("هر 1000 بار دیده شدن", "Per 1,000 views")}</th></tr></thead>
                   <tbody>{sorted.map((x) => (
                     <tr key={x.item_id} className={x.item_id === cheapest.item_id ? "best" : ""}><td style={{ whiteSpace: "nowrap" }}>{placeName(x.placement)}{chosen.has(x.item_id) && <div style={{ marginTop: 4 }}><Chip tone="green">{L("در برنامه", "in plan")}</Chip></div>}</td><td className="n">{share[x.placement]}</td>
-                      <td className="n">{compact(x.impressions)}</td><td className="n">{compact(x.price)}</td><td className="n">{num(x.cpm)} {L("ت", "")}</td></tr>))}</tbody></table></div>
+                      <td className="n">{compact(x.impressions)}</td><td className="n">{compact(x.price)}</td><td className="n">{num(x.cpm)}</td></tr>))}</tbody></table></div>
                 {a && cheapest.item_id !== a.item_id && <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>
-                  {L(`${placeName(cheapest.placement)} هر هزار بار دیده شدن را ${num((1 - cheapest.cpm / a.cpm) * 100)}% ارزان‌تر از A می‌خرد، ولی ${num(a.impressions / cheapest.impressions)} برابر کمتر دیده می‌شود.`,
-                    `${placeName(cheapest.placement)} buys views ${num((1 - cheapest.cpm / a.cpm) * 100)}% cheaper than A, but is seen ${num(a.impressions / cheapest.impressions)}× less.`)}</div>}
+                  {L(`${placeName(cheapest.placement)} هر 1000 بار دیده شدن را ${num((1 - cheapest.cpm / a.cpm) * 100)}% ارزان‌تر از اسلایدر A می‌خرد، ولی ${num(a.impressions / cheapest.impressions)} برابر کمتر دیده می‌شود.`,
+                    `${placeName(cheapest.placement)} buys views ${num((1 - cheapest.cpm / a.cpm) * 100)}% cheaper than slider A, but is seen ${num(a.impressions / cheapest.impressions)}× less.`)}</div>}
               </div>);
           })}
         </div>
-      <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>{L("ردیف رنگی = ارزان‌ترین «هر 1000 دیده شدن» در آن صفحه. برنامه گاهی با این حال A را برمی‌دارد: A گران‌تر است ولی چند برابر بیشتر دیده می‌شود، پس اگر بودجه باشد سود کل بیشتری می‌دهد. روی هر صفحه فقط یکی از A، B یا C خریده می‌شود.",
+      <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>{L("ردیف رنگی = ارزان‌ترین «هر 1000 بار دیده شدن» در آن صفحه. برنامه ممکن است باز هم اسلایدر A را انتخاب کند: A گران‌تر است ولی چند برابر بیشتر دیده می‌شود، پس اگر بودجه کافی باشد سود کل بیشتری می‌دهد. روی هر صفحه فقط یکی از A، B یا C خریده می‌شود.",
         "Highlighted row = cheapest per 1,000 views on that page. The plan may still pick A: it costs more but is seen several times more, so with enough budget it earns more in total. Only one of A, B or C is bought per page.")}</div>
     </Card>
   );
@@ -254,11 +255,11 @@ function PlanTable({ rows }) {
   if (!rows.length) return <Empty>{L("موردی نیست", "None")}</Empty>;
   return (
     <div className="tbl-wrap"><table className="tbl"><thead><tr><th>{L("جایگاه", "Placement")}</th><th>{L("پلتفرم", "Platform")}</th><th>{L("نوع", "Type")}</th>
-      <th className="n">{T("قیمت", "Price")}</th><th className="n">{L("نمایش", "Impressions")}</th><th className="n">{L("سفارش", "Orders")}</th>
+      <th className="n">{T("قیمت", "Price")}</th><th className="n">{L("دیده شدن", "Views")}</th><th className="n">{L("سفارش", "Orders")}</th>
       <th className="n">{T("فروش", "Sales")}</th><th className="n">{T("سود", "Contribution")}</th><th className="n">{L("بازده", "ROAS")}</th><th>{L("دلیل", "Reason")}</th></tr></thead>
       <tbody>{rows.map((x) => (
         <tr key={x.item_id}><td>{ttl(x)}</td><td><PfDot p={x.platform} /></td><td>{placeName(x.placement)}</td>
-          <td className="n">{compact(x.price)}</td><td className="n">{num(x.impressions)}</td><td className="n">{num(x.orders)}</td>
+          <td className="n">{compact(x.price)}</td><td className="n">{compact(x.impressions)}</td><td className="n">{num(x.orders)}</td>
           <td className="n">{compact(x.revenue)}</td><td className="n" style={{ color: x.contribution < 0 ? "var(--red)" : null }}>{compact(x.contribution)}</td>
           <td className="n">{num(x.roas, 2)}</td><td className="muted" style={{ fontSize: 12.5, minWidth: 180 }}>{reason(x.reason)}</td></tr>))}</tbody></table></div>
   );

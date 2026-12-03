@@ -29,7 +29,21 @@ export function latin(v) {
   return v;
 }
 
+// A failed read is announced on window so a loader that is still on screen can turn into an error with a retry button.
 export async function api(path, opts) {
+  try {
+    return await request(path, opts);
+  } catch (e) {
+    const isRead = !opts || !opts.method || opts.method === "GET";
+    if (isRead && !(e instanceof ApiError && e.status === 401)) {
+      const message = e instanceof ApiError ? e.message : L("اتصال به سرور برقرار نشد", "Could not reach the server");
+      window.dispatchEvent(new CustomEvent("apierror", { detail: { path, message } }));
+    }
+    throw e;
+  }
+}
+
+async function request(path, opts) {
   const r = await fetch(path, { credentials: "same-origin", ...opts });
   if (!r.ok) {
     let detail = r.statusText;
@@ -50,11 +64,12 @@ export const num = (x, d = 0) => (x == null || Number.isNaN(x) ? L("نامشخص
 export const pct = (x, d = 2) => (x == null || Number.isNaN(x) ? L("نامشخص", "n/a") : fmt(x * 100, d) + (LANG === "fa" ? "%" : "%"));
 // LRI ... PDI keeps the sign on the left inside RTL text
 export const signedPct = (x, d = 2) => "⁦" + (x > 0 ? "+" : x < 0 ? "−" : "") + pct(Math.abs(x), d) + "⁩";
+const one = (v) => num(v, 1).replace(/\.0$/, "");        // 90.0 -> 90, 21.5 stays 21.5
 export const compact = (x) => {
   if (x == null) return "—";
-  if (Math.abs(x) >= 1e9) return num(x / 1e9, 1) + L(" میلیارد", "B");
-  if (Math.abs(x) >= 1e6) return num(x / 1e6, 1) + L(" میلیون", "M");
-  if (Math.abs(x) >= 1e3 && LANG === "en") return num(x / 1e3, 1) + "k";
+  if (Math.abs(x) >= 1e9) return one(x / 1e9) + L(" میلیارد", "B");
+  if (Math.abs(x) >= 1e6) return one(x / 1e6) + L(" میلیون", "M");
+  if (Math.abs(x) >= 1e3 && LANG === "en") return one(x / 1e3) + "k";
   return num(x);
 };
 // The agent's estimate of what a problem costs per day (toman), or null when it cannot be sized.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ACCOUNTS, APPROVAL_TONE, DECISION_TONE, L, STATUS_TONE, accName, api, hourLabel, num, post, tv, impactKind, impactLabel } from "../lib.jsx";
-import { Author, Btn, Card, Chip, Empty, Loading, VChip, Reason, Txt } from "../ui.jsx";
+import { Author, Btn, Card, Chip, Empty, Loading, VChip, Reason, Txt, pressable } from "../ui.jsx";
 
 export function Trace({ trace }) {
   if (!trace || !trace.length) return null;
@@ -177,7 +177,7 @@ export default function Cases({ notify, tick, refresh, initial }) {
           {!list ? <Loading /> : (
             <div className="list" data-testid="case-list">
               {list.map((c) => (
-                <div key={c.case_id} className={"it" + (sel === c.case_id ? " sel" : "")} onClick={() => setSel(c.case_id)}>
+                <div key={c.case_id} className={"it" + (sel === c.case_id ? " sel" : "")} aria-pressed={sel === c.case_id} {...pressable(() => setSel(c.case_id))}>
                   <div className="t"><span>{c.case_id} · {tv(c.issue_type)}</span><VChip value={c.status} tones={STATUS_TONE} /></div>
                   <div className="s">{accName(c.account_id)} · <span className="ltr">{c.scope_id}</span>{c.location ? ` · ${c.location}` : ""}</div>
                   {c.last_draft && <div className="s" style={{ marginTop: 2 }}><Chip tone={APPROVAL_TONE[c.last_draft.approval_status] || "gray"}>{tv(c.last_draft.approval_status)}</Chip> {tv(c.last_draft.decision)}</div>}
