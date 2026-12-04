@@ -7,13 +7,14 @@ rem   problems found and retried once, comparison with the day before -> market_
 rem   the run stored in the database and the market agent's items in the manager's approval queue (panel).
 rem Needs HTTP_CONTACT in .env. Polite: robots.txt, 5 s gap, no login. Takes about 10-20 minutes.
 rem   run_daily.bat          run now and keep the window open at the end
-rem   run_daily.bat auto     the same without the pause (used by the scheduled tasks, see scripts\schedule_daily.bat)
+rem   run_daily.bat auto     run only if a slot is due or was missed, no pause (the scheduled tasks,
+rem                          scripts\schedule_daily.bat; the Docker service does the same: docs\SCRAPING.md)
 set PY=python
 if exist .venv\Scripts\python.exe set PY=.venv\Scripts\python.exe
 set AUTO=
 set TRIGGER=manual
 if /i "%~1"=="auto" (set AUTO=1& set TRIGGER=schedule)
-%PY% -m app.connectors.daily_all --trigger %TRIGGER%
+if defined AUTO (%PY% -m app.connectors.collector check) else (%PY% -m app.connectors.daily_all --trigger %TRIGGER%)
 set FAIL=%errorlevel%
 if "%FAIL%"=="0" echo Everything collected.
 if "%FAIL%"=="2" echo Collected with problems: the market agent put them in the panel (page: Banners and search words).

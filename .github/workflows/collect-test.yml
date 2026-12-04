@@ -1,0 +1,55 @@
+# One full run of the daily web scraping on GitHub's servers, started by hand (Actions -> Collection test ->
+# Run workflow). It answers one question before renting a server: do the shops answer requests from a data-centre IP?
+# The run's files and log are attached to the workflow run for download. It never runs on a schedule.
+name: Collection test
+
+on:
+  workflow_dispatch:
+    inputs:
+      retry_wait:
+        description: "seconds before a failed part is tried again"
+        default: "60"
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      TZ: Europe/Berlin
+      HTTP_CONTACT: ${{ secrets.HTTP_CONTACT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Collect (anonymous, robots.txt, 5 s between requests)
+        run: python -m app.connectors.daily_all --trigger test --retry-wait "${{ inputs.retry_wait }}"
+        continue-on-error: true
+      - name: What answered
+        if: always()
+        run: |
+          d=$(date +%F)
+          python - "$d" <<'PY'
+          import json, sys
+          doc = json.load(open(f"market_checks/{sys.argv[1]}/run.json", encoding="utf-8"))
+          print("status:", doc["status"])
+          for o in doc["outcomes"]:
+              print(f'{o["part"]:12} {o["platform"]:12} {o["status"]:22} rows={o["rows"]} {o["error"] or ""}')
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: collection-test
+          path: |
+            market_checks/*/run.json
+            market_checks/*/runs/
+            market_checks/*/brands-*.json
+            market_checks/*/placements-*.json
+            market_checks/logs/
+          if-no-files-found: warn
+          retention-days: 7

@@ -1,5 +1,20 @@
 # V2 Changelog and Capability Status
 
+## Unreleased — 2026-12-04
+### Added
+- Automatic collection without a fixed clock: `app/connectors/collector.py` decides when to collect (slots 08:30, 13:00, 19:00 from `market_checks/daily.json` `"schedule"` or `COLLECT_TIMES`), makes up missed slots, retries partial, failed or interrupted runs 30 min later (at most 2 more times per slot) and never collects a slot twice, whoever started the run.
+- Docker service `collector` (`docker compose up -d`) running the collector loop, with a heartbeat healthcheck; backend and db restart on their own.
+- Runs are recorded as `running` from their first second; a run cut off by shutdown, sleep or a closed window turns `interrupted` with an issue in the panel.
+- The run lock records its owner (pid, host, started); a dead owner on the same machine frees it at once.
+- Weekly zip backup (`backups/`, newest 8 kept): last 7 days of files and every database table.
+- `python -m app.db_copy SOURCE_URL [TARGET_URL]`: copies the SQLite database into PostgreSQL; safe to run twice.
+- `GET/POST /api/v2/market/collect` and the "Collect now" card on the banner and brand pages.
+- `.github/workflows/collect-test.yml`: one manual run on GitHub's servers, to see whether the shops answer a data-centre IP before renting a server.
+
+### Changed
+- `run_daily.bat auto` (the Windows schedule) asks the collector instead of always collecting.
+- Daily folders, logs and backups are no longer tracked by git (`.gitignore`); 2026-12-01 and 2026-12-02 stay as test samples.
+
 ## Unreleased — 2026-12-03
 ### Added
 * **Brand agent: Active against its rivals.** `app/intelligence/brand_health.py` checks every shop and product kind

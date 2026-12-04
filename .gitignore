@@ -6,3 +6,12 @@ data/runtime/
 .env
 .vscode/
 results/llm_cache/
+# daily web scraping: each day stays on this computer (database + weekly backup in backups/);
+# 2026-12-01 and 2026-12-02 are kept in git as samples for the tests
+market_checks/20*/
+market_checks/active_site/20*.json
+market_checks/logs/
+market_checks/.run.lock
+market_checks/.run_request
+market_checks/.collector.json
+backups/

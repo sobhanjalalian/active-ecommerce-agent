@@ -33,6 +33,8 @@ from __future__ import annotations
 import argparse
 import io
 import json
+import os
+import socket
 import sys
 import time
 from contextlib import redirect_stdout
@@ -80,9 +82,12 @@ def previous_run(day: str, base: Path | None = None) -> dict | None:
     files = sorted(base.glob("????-??-??/runs/*.json"), key=lambda f: f.name)
     for f in reversed(files):
         try:
-            return json.loads(f.read_text(encoding="utf-8"))
+            doc = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             continue
+        if doc.get("status") in ("running", "interrupted"):           # no counts: never finished
+            continue
+        return doc
     return None
 
 
@@ -112,6 +117,8 @@ def run(day: str, steps: list[str], db: bool = True, raw: bool = False, samples:
     run_id = "RUN-" + started_dt.strftime("%Y%m%d-%H%M%S")
     started = started_dt.isoformat(timespec="seconds")
     print(f"daily web scraping {day} · {run_id} · trigger {trigger} (database {'on' if db else 'off'})")
+    _mark_running(day, {"run_id": run_id, "date": day, "trigger": trigger, "started_at": started, "database": db,
+                        "status": "running", "steps": [], "outcomes": [], "issues": [], "counts": {}}, db)
     parts = parts or _parts(day, db, raw, samples)
     outcomes: list[dict] = []
     results = []
@@ -251,6 +258,22 @@ def _save(day: str, doc: dict) -> None:
     (d / "run.json").write_text(text, encoding="utf-8")
 
 
+def _mark_running(day: str, doc: dict, db: bool) -> None:
+    """Record the run as `running` before any scraping, so that a run cut off half-way (computer off or asleep,
+    window closed, Docker stopped) is not lost: app.connectors.collector finds it later and marks it `interrupted`."""
+    d = SNAP_DIR / day / "runs"
+    try:
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{doc['run_id']}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
+    except OSError as e:
+        print(f"run start not saved: {e}")
+    if db:
+        try:
+            _record(doc)
+        except Exception as e:                                       # noqa: BLE001 - the run goes on without it
+            print(f"run start not stored in the database: {type(e).__name__}: {e}")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--date", default=datetime.now().strftime("%Y-%m-%d"))
@@ -259,7 +282,7 @@ def main(argv=None) -> int:
     ap.add_argument("--no-db", action="store_true", help="no database: no ranks, banners, run record or agent")
     ap.add_argument("--raw", action="store_true", help="also keep the sites' answers (gzipped)")
     ap.add_argument("--samples", type=int, default=4, help="Okala: loads per banner page (B and C banners rotate)")
-    ap.add_argument("--trigger", default="manual", help="who started the run: manual | schedule")
+    ap.add_argument("--trigger", default="manual", help="who started the run: manual | schedule | retry | panel | test")
     ap.add_argument("--retry-wait", type=float, default=RETRY_WAIT_S, help="seconds before a failed part is tried again")
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):
@@ -282,13 +305,47 @@ LOCK = SNAP_DIR / ".run.lock"
 LOCK_HOURS = 2
 
 
+def lock_info() -> dict | None:
+    """Who holds the run lock: {pid, host, started, age_s}, or None when no run holds it."""
+    try:
+        text, age = LOCK.read_text(encoding="utf-8"), time.time() - LOCK.stat().st_mtime
+    except OSError:
+        return None
+    try:
+        info = json.loads(text)
+        if not isinstance(info, dict):
+            raise ValueError
+    except ValueError:                                  # a lock written before the owner was recorded
+        info = {"started": text.strip()}
+    return {**info, "age_s": round(age)}
+
+
+def lock_alive(info: dict | None = None) -> bool:
+    """The lock belongs to a run that is still going. A lock older than LOCK_HOURS is stale. On the same Linux
+    host (the Docker service) a lock whose process has ended is stale at once; a lock written by another host
+    (Windows next to Docker share market_checks) is trusted until LOCK_HOURS."""
+    info = info if info is not None else lock_info()
+    if not info or info.get("age_s", 0) >= LOCK_HOURS * 3600:
+        return False
+    if os.name == "posix" and info.get("pid") and info.get("host") == socket.gethostname():
+        try:
+            os.kill(int(info["pid"]), 0)
+        except ProcessLookupError:
+            return False
+        except OSError:                                 # exists, owned by someone else
+            return True
+    return True
+
+
 def _lock() -> bool:
-    """One run at a time (a manual run during a scheduled one). A lock older than LOCK_HOURS is stale and taken over."""
+    """One run at a time (a manual run during a scheduled one, the panel button, the Docker service)."""
     try:
         LOCK.parent.mkdir(parents=True, exist_ok=True)
-        if LOCK.exists() and time.time() - LOCK.stat().st_mtime < LOCK_HOURS * 3600:
+        if lock_alive():
             return False
-        LOCK.write_text(datetime.now().astimezone().isoformat(timespec="seconds"), encoding="utf-8")
+        LOCK.write_text(json.dumps({"pid": os.getpid(), "host": socket.gethostname(),
+                                    "started": datetime.now().astimezone().isoformat(timespec="seconds")}),
+                        encoding="utf-8")
         return True
     except OSError:
         return True

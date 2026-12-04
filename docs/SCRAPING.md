@@ -17,20 +17,68 @@ run_daily.bat
 
 هر اجرا حدود 10 تا 20 دقیقه طول می‌کشد. دلیلش فاصله‌ی 5 ثانیه‌ای بین درخواست‌ها به هر سایت است.
 
-## اجرای خودکار هر روز (ویندوز)
+## اجرای خودکار: collector
+
+بخش `app/connectors/collector.py` خودش تصمیم می‌گیرد کی جمع‌آوری انجام شود. به ساعت دقیق وابسته نیست.
+
+| قاعده | توضیح |
+|---|---|
+| نوبت‌ها | هر روز 08:30، 13:00 و 19:00. در `market_checks/daily.json` بخش `"schedule"` تنظیم می‌شود، یا با `COLLECT_TIMES=08:30,13:00,19:00` در `.env`. |
+| هر نوبت یک اجرای کامل | اجرایی که تا 90 دقیقه قبل از نوبت شروع شده باشد هم برای آن نوبت حساب می‌شود. پس اجرای جبرانی ساعت 12:40 باعث اجرای دوباره در 13:00 نمی‌شود. |
+| نوبت جامانده | اگر ساعت نوبت کامپیوتر خاموش یا در خواب بوده، اولین باری که collector دوباره نگاه کند جبران می‌شود. |
+| اجرای مشکل‌دار | اجرای `partial` یا `failed` یا قطع‌شده، 30 دقیقه بعد دوباره امتحان می‌شود. هر نوبت حداکثر 2 بار. بعد از آن مشکل‌ها در پنل می‌ماند. |
+| اجرای قطع‌شده | هر اجرا اول کار خودش را `running` ثبت می‌کند. اگر وسط کار بسته شود (خاموشی، خواب، بستن پنجره، توقف Docker)، collector آن را `interrupted` می‌کند و در پنل با مشکل «نیمه‌کاره ماند» نشان می‌دهد. |
+| دکمه‌ی پنل | «همین الان جمع‌آوری کن» در صفحه‌ی بنرها و صفحه‌ی برندها. اگر collector روشن باشد، اجرا تا یک دقیقه بعد شروع می‌شود. اگر نباشد، خود سرور پنل اجرا را شروع می‌کند. |
+| یک اجرا در هر لحظه | قفل `market_checks/.run.lock` صاحبش را ثبت می‌کند. قفلِ برنامه‌ای که بسته شده، روی همان ماشین فوراً آزاد می‌شود. |
+| پشتیبان هفتگی | هر 7 روز یک فایل zip در `backups/`: فایل‌های 7 روز آخر و همه‌ی جدول‌های پایگاه داده. 8 فایل آخر نگه داشته می‌شوند. با `BACKUP_DIR`، `BACKUP_EVERY_DAYS` و `BACKUP_KEEP` در `.env` عوض می‌شود. |
+
+تصمیم از روی فایل‌های `market_checks/<date>/runs/` گرفته می‌شود. ویندوز، Docker و پنل همه همین پوشه را می‌بینند، پس یک نوبت دو بار جمع نمی‌شود.
 
 ```bat
-scripts\schedule_daily.bat                     :: هر روز دو بار: 09:00 و 17:00
-scripts\schedule_daily.bat 08:30               :: یک بار، ساعت دلخواه
+python -m app.connectors.collector status    :: الان چه می‌کند و چرا
+python -m app.connectors.collector check     :: یک بار نگاه کن و اگر وقتش است اجرا کن
+python -m app.connectors.collector request   :: درخواست اجرا، مثل دکمه‌ی پنل
+python -m app.connectors.collector backup    :: همین الان پشتیبان بگیر
+```
+
+### روش پیشنهادی: Docker
+
+```bat
+docker compose up -d --build
+```
+
+سه سرویس بالا می‌آیند: `db` (PostgreSQL)، `backend` (پنل در http://localhost:8000) و `collector`. هر سه با Docker Desktop خودشان روشن می‌شوند و اگر خطا بدهند دوباره بالا می‌آیند (`restart: unless-stopped`).
+پوشه‌های `market_checks/` و `backups/` همین پوشه‌های پروژه هستند. ساعت با `TZ` در `.env` تنظیم می‌شود و پیش‌فرض `Europe/Berlin` است.
+
+یک بار، قبل از اولین `up`، داده‌های SQLite قبلی را به PostgreSQL منتقل کنید:
+
+```bat
+docker compose up -d db
+docker compose run --rm -v ./data/runtime:/import:ro collector python -m app.db_copy sqlite:////import/v2.db
+docker compose up -d --build
+```
+
+اجرای دوباره‌ی انتقال ضرری ندارد، چون ردیف تکراری کپی نمی‌شود. وقتی Docker کار می‌کند، زمان‌بندی ویندوز را بردارید (`scripts\schedule_daily.bat remove`). وگرنه اجرای ویندوز در SQLite ثبت می‌شود و در پنل Docker دیده نمی‌شود.
+
+```bat
+docker compose logs -f collector      :: تصمیم‌ها و اجراها
+docker compose ps                     :: collector باید healthy باشد
+```
+
+**روی سرور (VPS):** همین دستورها. فقط روی لینوکس، اول پوشه‌ها را به کاربر container بدهید: `sudo chown -R 10001 market_checks backups`.
+پیش از خرید سرور، workflow «Collection test» در GitHub (`.github/workflows/collect-test.yml`) را از صفحه‌ی Actions اجرا کنید. این اجرا یک جمع‌آوری کامل روی سرورهای GitHub انجام می‌دهد و فایل‌ها را برای دانلود می‌گذارد. نتیجه‌اش نشان می‌دهد سایت‌ها به IP دیتاسنتر جواب می‌دهند یا نه.
+
+### بدون Docker: زمان‌بندی ویندوز
+
+```bat
 scripts\schedule_daily.bat 08:30 13:00 19:00   :: تا 4 بار در روز
 scripts\schedule_daily.bat status              :: کارها، آخرین اجرا و نتیجه
 scripts\schedule_daily.bat remove              :: حذف همه‌ی کارها
 ```
 
-اسم کارها در Task Scheduler این است: `Active daily web scraping 1` تا `4`.
-در ساعت اجرا، کامپیوتر باید روشن باشد، به اینترنت وصل باشد و ویندوز باز باشد.
-اگر اجرایی جا بماند، پنل بعد از 30 ساعت هشدار «جمع‌آوری موفق انجام نشده» نشان می‌دهد.
-هر بار فقط یک اجرا انجام می‌شود. اگر اجرای قبلی هنوز در جریان باشد، اجرای تازه کاری نمی‌کند و با کد 3 بیرون می‌رود.
+این کارها `run_daily.bat auto` را صدا می‌زنند، که همان `collector check` است: فقط وقتی اجرا می‌کند که نوبتی رسیده یا جا مانده باشد.
+در این حالت، نوبتی که کامپیوتر خاموش بوده در اولین نوبت بعدی جبران می‌شود.
+`run_daily.bat` بدون `auto` همیشه همان لحظه اجرا می‌کند.
 
 ## هر اجرا از اول تا آخر
 
@@ -238,5 +286,5 @@ python -m app.intelligence.daily_compare --print            :: جمله‌های
 ## تست‌ها
 
 ```bat
-python -m pytest -q tests/test_v2_banners.py tests/test_v2_daily_compare.py tests/test_v2_market_agent.py tests/test_v2_brand_agent.py
+python -m pytest -q tests/test_v2_banners.py tests/test_v2_daily_compare.py tests/test_v2_market_agent.py tests/test_v2_brand_agent.py tests/test_v2_collector.py
 ```

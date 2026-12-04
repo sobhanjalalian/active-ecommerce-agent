@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { L, api, num, post } from "../lib.jsx";
 import { Btn, Card, Chip, Empty, Icon, RunList } from "../ui.jsx";
-import { Item, SEV, ago, when } from "./MarketAgent.jsx";
+import { Collect, Item, SEV, ago, when } from "./MarketAgent.jsx";
 
 // The brand agent's part of the «brand and market status» page: Active against its rivals on every shop, every gap
 // (also the small ones) with its likely cause and what to do, the plan to get ahead, the scorecard, Okala's stores,
@@ -96,15 +96,17 @@ export default function BrandAgent({ notify }) {
     catch (e) { notify(e.message, true); } finally { setBusy(false); }
   };
   const look = d.newest_day && <Btn icon="refresh" disabled={busy} onClick={rerun}>{L("ایجنت دوباره نگاه کند", "Let the agent look again")}</Btn>;
-  if (!b) return (
+  if (!b) return (<>
+    <Collect notify={notify} onDone={load} />
     <Card testid="brand-agent" title={L("ایجنت برند", "Brand agent")} actions={look}>
       <Empty>{d.newest_day ? L("ایجنت هنوز این روز را بررسی نکرده است. دکمه‌ی «ایجنت دوباره نگاه کند» را بزنید.", "The agent has not looked at this day yet. Press the button.")
-        : L("هنوز داده‌ی برندها جمع نشده است. run_daily.bat را بزنید.", "No brand data yet. Run run_daily.bat.")}</Empty>
-    </Card>);
+        : L("هنوز داده‌ی برندها جمع نشده است. دکمه‌ی «همین الان جمع‌آوری کن» را بزنید.", "No brand data yet. Press «Collect now».")}</Empty>
+    </Card></>);
   const sc = b.scorecard || [];
   const scKinds = [...new Set(sc.map((r) => `${r.platform}|${r.kind}`))];
   return (
     <>
+      <Collect notify={notify} onDone={load} />
       <Card testid="brand-agent" title={L("گزارش ایجنت برند: اکتیو در برابر رقبا", "Brand agent: Active against the rivals")}
         sub={L(`داده‌ی ${b.day}${b.previous ? `، در مقایسه با ${b.previous}` : ""} · بررسی ایجنت: ${when(b.at)} (${ago(b.at)})`,
           `Data of ${b.day}${b.previous ? `, against ${b.previous}` : ""} · agent looked: ${when(b.at)} (${ago(b.at)})`)} actions={look}>

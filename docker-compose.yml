@@ -1,6 +1,9 @@
-# Local / single-host deployment: PostgreSQL + backend (with the in-process scheduler).
+# Local / single-host deployment: PostgreSQL + backend (panel and API) + collector (daily web scraping on its own).
 #   copy .env.example .env   (set ACTIVE_ADMIN_PASSWORD, SESSION_SECRET, POSTGRES_PASSWORD)
-#   docker compose up -d --build
+#   docker compose up -d --build        then open http://localhost:8000
+# The collector decides when to scrape (slots in market_checks/daily.json, missed slots made up, failed runs tried
+# again) and backs up once a week; see docs/SCRAPING.md. market_checks/ and backups/ are folders of this project,
+# shared with Windows: on a Linux server give them to the container user first: sudo chown -R 10001 market_checks backups
 # No Redis/Celery: V2's workload (a few imports and collections per hour) does not need a queue yet;
 # see docs/V2_ARCHITECTURE.md, decision D4.
 services:
@@ -17,19 +20,45 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    restart: unless-stopped
 
   backend:
     build: .
     env_file: .env
     environment:
       DATABASE_URL: postgresql+psycopg://active:${POSTGRES_PASSWORD}@db:5432/active
+      TZ: ${TZ:-Europe/Berlin}
     ports:
       - "8000:8000"
     volumes:
       - runtime:/app/data/runtime
+      - ./market_checks:/app/market_checks
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
+
+  collector:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://active:${POSTGRES_PASSWORD}@db:5432/active
+      TZ: ${TZ:-Europe/Berlin}
+      BACKUP_DIR: /app/backups
+    command: ["python", "-m", "app.connectors.collector", "loop"]
+    volumes:
+      - ./market_checks:/app/market_checks
+      - ./backups:/app/backups
+    healthcheck:                       # alive = it looked in the last 3 minutes (or a run is going)
+      test: ["CMD", "python", "-c", "import sys; from app.connectors import collector as c, daily_all as d; b = c.heartbeat(); sys.exit(0 if (b and b['alive']) or d.lock_alive() else 1)"]
+      interval: 60s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    depends_on:
+      backend:                         # the backend brings the database schema up to date first
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pgdata:
