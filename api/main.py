@@ -15,7 +15,7 @@ from pydantic import BaseModel
 
 from core.cases import CaseError
 
-from app import api_v2
+from app import api_copilot, api_v2
 
 from . import auth, ops, service
 
@@ -60,6 +60,7 @@ async def lifespan(_app):
 
 app = FastAPI(title="Active e-commerce accounts – manager panel", lifespan=lifespan)
 app.include_router(api_v2.router)          # V2: connectors, ingestion, promotions, analytics, budget, agents
+app.include_router(api_copilot.router)      # manager copilot: read-only, deterministic
 app.add_middleware(auth.AuthGate)
 app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_methods=["*"],
                    allow_headers=["*"], allow_credentials=True)

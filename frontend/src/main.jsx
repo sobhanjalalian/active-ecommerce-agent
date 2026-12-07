@@ -16,6 +16,7 @@ import Media from "./ops/Media.jsx";
 import Cases from "./ops/Cases.jsx";
 import Compare from "./ops/Compare.jsx";
 import Dashboard from "./ops/Dashboard.jsx";
+import Copilot from "./ops/Copilot.jsx";
 import Demo from "./ops/Demo.jsx";
 import Matching from "./ops/Matching.jsx";
 import Pipeline from "./ops/Pipeline.jsx";
@@ -186,6 +187,7 @@ function Shell({ user, onLogout, lang, setLang, theme, setTheme }) {
           {tl && route === "tl-method" && <Method data={tl} onRerun={() => api("/api/results").then(setTl)} />}
         </div>
       </div>
+      <Copilot route={route} go={go} />
     </div>
   );
 }
