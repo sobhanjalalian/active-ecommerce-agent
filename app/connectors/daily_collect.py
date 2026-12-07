@@ -43,13 +43,21 @@ def load_config(path: Path | None = None) -> dict:
 
 
 # ---------------------------------------------------------------- one platform
+def default_base_url(platform: str) -> str:
+    """The public address each shop's own pages call; used when <P>_PUBLIC_BASE_URL is not set in .env."""
+    from app.connectors import digikala_public, okala_public, snappmarket_public
+    mods = {"digikala": digikala_public, "okala": okala_public, "snappmarket": snappmarket_public}
+    return mods[platform].DEFAULT_BASE_URL if platform in mods else ""
+
+
 class _Fetcher:
     """connector.fetch() with the platform switched on for this run only, and every raw answer remembered."""
 
     def __init__(self, platform: str, settings):
         from app.connectors.platforms import get_connector
-        ps = settings.platforms[platform]
-        self.s = replace(settings, platforms={**settings.platforms, platform: replace(ps, public_collection_enabled=True)})
+        ps = replace(settings.platforms[platform], public_collection_enabled=True,
+                     public_base_url=settings.platforms[platform].public_base_url or default_base_url(platform))
+        self.s = replace(settings, platforms={**settings.platforms, platform: ps})
         self.platform, self.connector, self.ps = platform, get_connector(platform, self.s), ps
         self.raw: list[dict] = []
 
@@ -58,7 +66,10 @@ class _Fetcher:
         res = self.connector.fetch(Capability.SEARCH_RESULTS, **params)
         if res.status.value != "AVAILABLE":
             from app.connectors.http import CollectionError
-            raise CollectionError(res.status.value, f"{self.platform} {params}: {res.reason}")
+            # the daily run uses the public pages only, so report why they are not usable (not the optional API)
+            reason = next((m.reason for m in self.connector.method_statuses(Capability.SEARCH_RESULTS)
+                           if m.method == "public_web"), res.reason)
+            raise CollectionError(res.status.value, f"{self.platform} {params}: {reason}")
         self.raw.extend(res.raw if isinstance(res.raw, list) else [res.raw])
         return res.records
 
@@ -136,11 +147,22 @@ def collect_snapp(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
             "keyword_doc": sw.keyword_doc("snappmarket", "", entries, sugg, [sm.DEFAULT_LAT, sm.DEFAULT_LON])}
 
 
+def dk_pages(f, pages: int, **params) -> list[dict]:
+    """Digikala serves at most MAX_PAGES pages per request, so a longer listing is asked for in chunks."""
+    from app.connectors.digikala_public import MAX_PAGES
+    out, page = [], 1
+    while page <= pages:
+        n = min(MAX_PAGES, pages - page + 1)
+        out += f.records(page=page, pages=n, **params)
+        page += n
+    return out
+
+
 def collect_digikala(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
     c = cfg["digikala"]
     offers, src, spons = [], [], {}
     for slug, pages in c["categories"]:
-        part = f.records(category=slug, pages=pages)
+        part = dk_pages(f, pages, category=slug)
         src.append([slug, len(part), _ctx_total(part)])
         sp = next((r["sponsored_brand"] for r in part if r.get("sponsored_brand")), None)
         if sp:
@@ -150,7 +172,7 @@ def collect_digikala(f: _Fetcher, cfg: dict, kws: list[str]) -> dict:
                                             "sponsored": spons.get("clothes-detergents"), "sponsored_by_category": spons})}
     entries = {}
     for q in kws:
-        part = f.records(q=q, pages=c["keyword_pages"])
+        part = dk_pages(f, c["keyword_pages"], q=q)
         kw = bm.offers_from_records("digikala", part)
         sponsored = next((r["sponsored_brand"] for r in part if r.get("sponsored_brand")), None)
         scopes["kw:" + q] = bm.kw_scope(kw, {"total": _ctx_total(part), "sponsored": sponsored})

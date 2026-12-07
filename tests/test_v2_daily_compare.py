@@ -232,3 +232,41 @@ def test_api_serves_the_day_with_its_run(two_days, monkeypatch, v2_engine, tmp_p
         assert c.get("/api/v2/market/ads/2026-01-01").status_code == 404
     finally:
         app.dependency_overrides.clear()
+
+
+# ---------------------------------------------------------------- shops' public address
+def test_daily_fetcher_uses_the_shops_public_address_when_env_is_empty(monkeypatch):
+    """The daily run must not need *_PUBLIC_BASE_URL in .env: it falls back to the address each shop's pages call."""
+    from app.config import load_settings
+    from app.connectors import daily_collect as dcol
+    from app.connectors.base import Capability
+    for p in ("OKALA", "SNAPPMARKET", "DIGIKALA"):
+        monkeypatch.delenv(f"{p}_PUBLIC_BASE_URL", raising=False)
+        monkeypatch.delenv(f"{p}_PUBLIC_COLLECTION_ENABLED", raising=False)
+    s = load_settings()
+    for p, url in (("okala", "https://apigateway.okala.com"), ("snappmarket", "https://svc.snapp.market"),
+                   ("digikala", "https://api.digikala.com")):
+        f = dcol._Fetcher(p, s)
+        assert f.ps.public_base_url == url
+        assert f.connector.capability_status(Capability.SEARCH_RESULTS).status.value == "AVAILABLE"
+
+
+def test_digikala_listing_longer_than_five_pages_is_asked_for_in_chunks():
+    """daily.json asks for 8 pages of some Digikala categories; the collector serves at most 5 per request."""
+    from app.connectors import daily_collect as dcol
+    from app.connectors.digikala_public import MAX_PAGES
+
+    class F:
+        calls = []
+
+        def records(self, **p):
+            assert 1 <= p["pages"] <= MAX_PAGES
+            self.calls.append((p["page"], p["pages"]))
+            return [{"page": p["page"] + i} for i in range(p["pages"])]
+
+    f = F()
+    out = dcol.dk_pages(f, 8, category="clothes-detergents")
+    assert f.calls == [(1, 5), (6, 3)]
+    assert [r["page"] for r in out] == list(range(1, 9))
+    F.calls = []
+    assert len(dcol.dk_pages(F(), 2, q="اکتیو")) == 2 and F.calls == [(1, 2)]

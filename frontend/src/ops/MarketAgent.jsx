@@ -11,8 +11,10 @@ const KIND = {
   banner: ["بنر", "Banner"], banner_share: ["سهم بنر", "Banner share"], featured: ["برند ویژه", "Featured brand"],
   keyword: ["جست‌وجو", "Search"], keyword_buy: ["خرید کلمه", "Buy a word"], data_issue: ["مشکل جمع‌آوری", "Collection problem"],
 };
-const RUN = { ok: ["کامل", "Complete", "green"], partial: ["با مشکل", "With problems", "amber"], failed: ["ناموفق", "Failed", "red"] };
-const TRIG = { schedule: ["خودکار", "Scheduled"], manual: ["دستی", "Manual"] };
+const RUN = { ok: ["کامل", "Complete", "green"], partial: ["با مشکل", "With problems", "amber"], failed: ["ناموفق", "Failed", "red"],
+  running: ["در حال اجرا", "Running", "blue"], interrupted: ["نیمه‌کاره ماند", "Interrupted", "red"] };
+const TRIG = { schedule: ["خودکار", "Scheduled"], retry: ["تلاش دوباره‌ی خودکار", "Automatic retry"], panel: ["از پنل", "From the panel"],
+  manual: ["دستی", "Manual"], test: ["آزمایشی", "Test"] };
 const STATUS = { APPROVED: ["تأیید شد", "Approved", "green"], EDITED: ["ویرایش و تأیید شد", "Edited and approved", "green"], REJECTED: ["رد شد", "Rejected", "red"] };
 const sec = (ts) => (ts ? Date.parse(String(ts).replace(" ", "T")) / 1000 : null);
 export const ago = (ts) => (sec(ts) ? timeAgo(sec(ts)) : "—");
@@ -80,6 +82,50 @@ function Problem({ i }) {
   );
 }
 
+const hm = (ts) => (ts ? String(ts).slice(11, 16) : "");
+
+// Collecting: is the automatic collection on, what it does next and why, the run going now, and «collect now».
+// Reads /api/v2/market/collect every 20 s; when a run ends, onDone reloads the page's data.
+export function Collect({ notify, onDone }) {
+  const [s, setS] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [was, setWas] = useState(false);
+  const load = () => api("/api/v2/market/collect").then(setS).catch(() => {});
+  useEffect(() => { load(); const t = setInterval(load, 20000); return () => clearInterval(t); }, []);
+  useEffect(() => { if (!s) return; if (was && !s.running && onDone) onDone(); setWas(!!s.running); }, [s]);
+  if (!s) return null;
+  const go = async () => {
+    setBusy(true);
+    try {
+      const r = await post("/api/v2/market/collect", {});
+      notify(r.how === "collector"
+        ? L("درخواست ثبت شد. جمع‌آوری تا یک دقیقه‌ی دیگر شروع می‌شود و حدود 20 دقیقه طول می‌کشد.", "Requested. Collecting starts within a minute and takes about 20 minutes.")
+        : L("جمع‌آوری شروع شد و حدود 20 دقیقه طول می‌کشد.", "Collecting started; it takes about 20 minutes."));
+      await load();
+    } catch (e) { notify(e.message, true); } finally { setBusy(false); }
+  };
+  const on = s.collector?.alive;
+  const dec = s.decision || {};
+  return (
+    <Card testid="market-collect" title={L("جمع‌آوری داده", "Data collection")}
+      sub={L(`نوبت‌های هر روز: ${s.times.join("، ")} · نوبت بعدی: ${hm(s.next_slot)}. نوبتی که کامپیوتر خاموش بوده بعداً جبران می‌شود و اجرای مشکل‌دار تا 2 بار دوباره امتحان می‌شود.`,
+        `Daily slots: ${s.times.join(", ")} · next: ${hm(s.next_slot)}. A slot missed while the computer was off is made up later; a run with problems is tried again up to 2 times.`)}
+      actions={<Btn kind="primary" icon="refresh" disabled={busy || !!s.running || !!s.requested} onClick={go}>{L("همین الان جمع‌آوری کن", "Collect now")}</Btn>}>
+      <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+        {s.running ? <Chip tone="blue">{L(`در حال جمع‌آوری از ساعت ${hm(s.running.started)}`, `Collecting since ${hm(s.running.started)}`)}</Chip>
+          : s.requested ? <Chip tone="amber">{L("درخواست شما در صف است", "Your request is queued")}</Chip>
+          : on ? <Chip tone="green">{L("جمع‌آوری خودکار روشن است", "Automatic collection is on")}</Chip>
+          : <Chip tone="gray">{L("سرویس جمع‌آوری خودکار دیده نشد", "No automatic collection service seen")}</Chip>}
+        {!s.running && dec.why_fa && <span className="muted">{on || !dec.run ? L(`${dec.why_fa}.`, `${dec.why}.`)
+          : L("یک نوبت جا مانده است؛ دکمه‌ی «همین الان جمع‌آوری کن» را بزنید.", "A slot was missed; press «Collect now».")}</span>}
+      </div>
+      {!on && !s.running && <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>
+        {L(<>برای جمع‌آوری خودکار، Docker را روشن کنید (<code dir="ltr">docker compose up -d</code>) یا زمان‌بندی ویندوز را ثبت کنید (<code dir="ltr">scripts\schedule_daily.bat</code>). دکمه‌ی بالا در هر حال کار می‌کند.</>,
+          <>For automatic collection, start Docker (<code>docker compose up -d</code>) or register the Windows schedule (<code>scripts\schedule_daily.bat</code>). The button above works either way.</>)}</div>}
+    </Card>
+  );
+}
+
 export default function MarketAgent({ notify }) {
   const [d, setD] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -99,13 +145,15 @@ export default function MarketAgent({ notify }) {
   const runs = allRuns ? d.runs : d.runs.slice(0, 6);
   return (
     <>
+      <Collect notify={notify} onDone={load} />
+
       {d.stale && <div className="banner info" data-testid="market-stale" style={{ marginBottom: 12, borderColor: "var(--red, #d33)", color: "var(--red, #b42318)" }}><Icon name="alert" size={16} />
         <span><b>{d.stale.title}.</b> {d.stale.detail} {d.stale.fix}</span></div>}
 
       <Card testid="market-agent" title={L("گزارش ایجنت بازار", "Market agent report")}
         sub={lr ? L(`آخرین اجرا: ${when(lr.started_at)} (${TRIG[lr.trigger] ? TRIG[lr.trigger][0] : lr.trigger}) · ${ago(lr.finished_at || lr.started_at)}`,
           `Latest run: ${when(lr.started_at)} (${TRIG[lr.trigger] ? TRIG[lr.trigger][1] : lr.trigger}) · ${ago(lr.finished_at || lr.started_at)}`)
-          : L("هنوز اجرایی ثبت نشده است. run_daily.bat را بزنید یا زمان‌بندی را روشن کنید.", "No run recorded yet. Run run_daily.bat or set up the schedule.")}
+          : L("هنوز اجرایی ثبت نشده است. دکمه‌ی «همین الان جمع‌آوری کن» را بزنید.", "No run recorded yet. Press «Collect now».")}
         actions={lr && <Btn icon="refresh" disabled={busy} onClick={rerun}>{L("ایجنت دوباره نگاه کند", "Let the agent look again")}</Btn>}>
         {!lr ? <Empty>{L("بعد از اولین اجرا، این‌جا می‌آید: چه چیزی تصمیم شما را می‌خواهد و چه مشکلی پیش آمد.", "After the first run: what needs your decision and what went wrong.")}</Empty> : <>
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", marginBottom: 8 }}>

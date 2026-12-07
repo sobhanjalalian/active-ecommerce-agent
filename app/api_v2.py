@@ -346,7 +346,7 @@ def market_agent_state(eng: Engine = Depends(engine)):
     decided.sort(key=lambda r: r["decided_at"] or r["created_at"], reverse=True)
     latest = runs[0] if runs else None
     stale = rh.stale(last_ok, datetime.now(timezone.utc))
-    brief = run_store.brief(latest, "market")
+    brief = next((b for b in (run_store.brief(r, "market") for r in runs) if b), None)   # a run going now has none yet
     if latest:
         latest = {k: v for k, v in latest.items() if k != "agent"}
     return {"brief": brief, "latest_run": latest, "runs": [_slim_run(r) for r in runs],
@@ -374,6 +374,44 @@ def market_agent_rerun(request: Request, eng: Engine = Depends(engine)):
         audit(c, actor(request), "market_agent.run", "scrape_run", run["run_id"],
               {"created": len(brief["created"]), "suppressed": len(brief["suppressed"])})
     return brief
+
+
+@router.get("/market/collect")
+def market_collect_state():
+    """Collecting: the run going now, a request from the panel, whether the collector service is alive, the time
+    slots and what the collector will do next and why (app.connectors.collector)."""
+    from app.connectors import collector as col
+    return col.state()
+
+
+@router.post("/market/collect")
+def market_collect_now(request: Request, eng: Engine = Depends(engine)):
+    """Collect now (the panel button). With the collector service alive (Docker) the request is left for it and the
+    run starts within a minute; without it the backend starts the run itself in the background. 409 while a run
+    is going."""
+    import subprocess
+    import sys
+
+    from app.connectors import collector as col
+    from app.connectors import daily_all as da
+    if da.lock_alive():
+        raise HTTPException(409, "a run of the daily web scraping is going now")
+    who = actor(request)
+    beat = col.heartbeat()
+    if col.pending_request():
+        how = "collector"
+    elif beat and beat.get("alive"):
+        col.request(who)
+        how = "collector"
+    else:
+        flags = {"start_new_session": True} if sys.platform != "win32" else \
+            {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS}
+        subprocess.Popen([sys.executable, "-m", "app.connectors.daily_all", "--trigger", "panel"], cwd=str(da.ROOT),
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, **flags)
+        how = "backend"
+    with eng.begin() as c:
+        audit(c, who, "collect.request", "scrape_run", None, {"how": how})
+    return {"requested": True, "how": how, "state": col.state()}
 
 
 @router.get("/market/brand-agent")

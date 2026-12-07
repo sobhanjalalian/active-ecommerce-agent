@@ -21,11 +21,16 @@ echo Logs: market_checks\logs\   Run one now to check:  schtasks /Run /TN "%TASK
 goto :end
 
 :add
+set T=%1
+rem schtasks needs HH:MM, so 8:30 becomes 08:30
+if "%T:~1,1%"==":" set T=0%T%
 set /a N+=1
-if %N% GTR 4 (echo At most four times a day; %1 skipped. & goto :eof)
-schtasks /Create /F /SC DAILY /ST %1 /TN "%TASK% %N%" /TR "\"%CD%\run_daily.bat\" auto" >nul
-if errorlevel 1 (echo Could not create the task for %1. & goto :eof)
-echo Scheduled: "%TASK% %N%" every day at %1.
+if %N% GTR 4 (echo At most four times a day; %T% skipped. & goto :eof)
+schtasks /Create /F /SC DAILY /ST %T% /TN "%TASK% %N%" /TR "\"%CD%\run_daily.bat\" auto" >nul
+rem check the task really exists: schtasks does not always set the error level
+schtasks /Query /TN "%TASK% %N%" >nul 2>&1
+if errorlevel 1 (echo Could not create the task for %T%: write the time as HH:MM, e.g. 08:30. & set /a N-=1 & goto :eof)
+echo Scheduled: "%TASK% %N%" every day at %T%.
 goto :eof
 
 :remove_quiet
